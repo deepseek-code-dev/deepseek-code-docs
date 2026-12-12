@@ -64,4 +64,8 @@ dcl -m deepseek-flash --api-format anthropic --base-url https://api.deepseek.com
 
 ## 保存为提供商
 
-未限定提供商且没有匹配的已保存模型时，上述命令使用临时连接，不写入配置。长期使用官方预设可输入 `/provider add deepseek`。需要 Messages 时请用上面的显式参数：即使通用向导补上了 `/anthropic`，重新加载地址含 `deepseek` 的手工连接时仍可能按 OpenAI 接口处理。切换网关前检查 `DEEPSEEK_BASE_URL`，它也可能覆盖已保存连接的地址。见[模型与提供商](./providers.md#启动参数)。
+未限定提供商且没有匹配的已保存模型时，上述命令使用临时连接，不写入配置。长期使用官方预设可输入 `/provider add deepseek`。
+
+要保存 Messages 连接，输入 `/provider add`，在 **API** 选择 `3`（Anthropic Messages），确认地址为 `https://api.deepseek.com/anthropic`。保存后重新启动仍用 Messages。要切回 Chat Completions，输入 `/provider edit <提供商ID>`，选择 `2`，地址改为 `https://api.deepseek.com`。
+
+切换网关前检查 `DEEPSEEK_BASE_URL`，它也可能覆盖已保存连接的地址。见[模型与提供商](./providers.md#启动参数)。

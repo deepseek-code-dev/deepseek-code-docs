@@ -117,6 +117,7 @@ dcl requests $sessionId
 查看 `.meta.json` 的 `sends`。它按顺序列出同一次尝试中的发送，例如续接被拒后重新发送完整输入，或回退到 HTTP。顶层同名字段只描述最后一次发送：
 
 - `transport` 是传输方式；`incremental` 表示是否只发送新增项；`previous_response_id` 指向续接的响应；`full_reason` 说明改发完整输入的原因（如有）。
+- `full_reason` 为 `connection_age` 表示连接已满 55 分钟，下次发送时主动换连接；`continuation_reset` 表示连接到期或上次响应找不到，已重连并重发。这两种完整发送都可以走 WebSocket，不能据此判断已回退到 HTTP。见 [Codex Responses 自动连接](./providers.md#codex-responses-自动连接)。
 - `bytes_sent` 计算请求载荷的 UTF-8 字节数，不含 TLS、HTTP 或 WebSocket 的封装开销。不要用 `.request.json` 的文件大小估算增量流量。
 
 ### 上下文压缩

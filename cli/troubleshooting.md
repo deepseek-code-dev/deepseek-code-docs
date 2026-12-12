@@ -152,6 +152,8 @@ Anthropic Messages 接口要求工具调用之后紧接配对的结果。并行�
 
 普通模型请求遇到可恢复的连接或传输错误、超时、HTTP 408、临时限流的 429 和 5xx 时可重试。认证失败、余额或额度耗尽、参数错误、上下文超限和其他明确的 4xx 不按传输故障重复发送。[原生压缩](./context-and-cost.md#responses-原生压缩)和[上下文超限恢复](./context-and-cost.md#长任务中的自动处理)有独立处理方式。
 
+Codex WebSocket 报 400 时先看错误码。`websocket_connection_limit_reached` 表示连接到期，`previous_response_not_found` 表示找不到上次响应。两者都可以[自动恢复](./providers.md#codex-responses-自动连接)，不必因此缩短提示词或手动重发整轮。
+
 默认连续失败后的等待依次为 2、4、8、16、32、64、128 秒，第 8 次尝试失败后结束。优先采用有效的 `Retry-After`，等待最多 300 秒，请求耗时另计。按 `Esc` 或 `Ctrl+C` 取消等待，不再发下一次。`[http]` 的 `max_retries` 和 `retry_base_backoff_ms` 可调整次数和基础间隔。内容前断流共用这份预算，内容开始后默认不重放；例外和配置位置见[流式请求超时与重试](./providers.md#流式请求超时与重试)。
 
 重连提示跟随 `/config language`：首次为“正在重连”或 `Reconnecting`，后续为“第2次重连”或 `Reconnect #2` 等，并显示等待时间、取消提示和脱敏目标地址。代理连接或隧道失败时优先显示代理地址。
