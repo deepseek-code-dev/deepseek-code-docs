@@ -16,7 +16,7 @@
 
 找不到会话时，点侧栏**搜索**或按 `Ctrl+K`（macOS 为 `⌘K`）打开或关闭搜索。输入关键字筛选，↑/↓ 选择，Enter 打开，Esc 关闭；切换页面时搜索框会自动关闭。窗口标题栏左侧有侧边栏开关、后退/前进和工具菜单，右侧有使用统计、帮助和右侧栏开关。开启编码视图后还可看到 **Agent 工作树**。
 
-**联网搜索未配置**（`Web search not configured`）不妨碍普通聊天。可以关闭横幅，或点**去配置**（`Configure`）打开[联网搜索](../configuration/models.md#联网搜索)。
+看到**未单独配置搜索服务**（`No separate search service configured`）时，可以关闭提醒，继续聊天。支持搜索的模型供应商仍可提供联网查询。要单独设置搜索服务，点**去配置**（`Configure`）打开[联网搜索](../configuration/models.md#联网搜索)。
 
 ## 项目与工具
 
