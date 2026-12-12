@@ -30,5 +30,5 @@
 ## 维护和开发
 
 - 更换机器或升级前，先看[数据备份](../maintenance/data.md#备份步骤)。
-- 要从其他设备或客户端使用工具，区分[服务器网页](./web-and-mobile.md)、[远程 MCP 端点](./remote-mcp.md)和[自建远程中继](./remote-server.md)。
+- 从其他设备访问 `dc-server`，用[服务器网页](./web-and-mobile.md)或[远程 MCP 端点](./remote-mcp.md)。[自建远程中继](./remote-server.md)适用于 DS Go，不适用于 `dc-server`。
 - 调试应用：[从源码运行](./quick-start.md) → [通信架构](../development/architecture.md) → [源码导航](../development/source.md) → [浏览器调试](../development/browser.md)。

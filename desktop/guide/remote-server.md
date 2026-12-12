@@ -1,8 +1,8 @@
 # 自建远程中继服务（Cloudflare Workers）
 
-没有直接访问主机的网络路径时，可以用独立项目 [deepseek-remote-server](https://github.com/io-nexus/deepseek-remote-server) 部署中继。主机主动连接中继，兼容的远程客户端再通过中继找到主机。如果只想从浏览器或 DeepSeek Code 应用登录 `dc-server`，请用[服务器网页或 HTTPS 反向代理](./web-and-mobile.md)，不用部署中继。
+**`dc-server` 不支持 DS Go 中继。** 要从浏览器或 DeepSeek Code 应用访问 `dc-server`，请用[服务器网页或 HTTPS 反向代理](./web-and-mobile.md#让其他设备访问)。
 
-**先区分三种身份**：中继使用自己的一组邮箱和密码，不是 `dc-server` 的[成员账号](./accounts.md)，也不是服务器访问令牌。中继登录成功、主机在线、能读取项目是三个不同的检查点。`dc-server` 能发起主机注册，但不能据此判定 DS Go 的文件、对话和工具通道都能使用。
+以下步骤适用于 `ds-go` 主机和手机端 DS Go。没有直接访问主机的网络路径时，可以用独立项目 [deepseek-remote-server](https://github.com/io-nexus/deepseek-remote-server) 部署中继。主机主动连接中继，兼容的远程客户端再通过中继找到主机。中继使用自己的邮箱和密码，不是 `dc-server` 的[成员账号](./accounts.md)，也不是服务器访问令牌。
 
 ## 通过 Cloudflare 控制台部署
 
@@ -38,22 +38,7 @@ npx wrangler secret put DS_SERVER_PASSWORD
 
 ### dc-server
 
-在启动服务的环境中安全地提供 `DS_REMOTE_PASSWORD`，值与中继的 `DS_SERVER_PASSWORD` 一致。避免把密码放进命令历史或进程参数。默认只监听本机端口 `30085`，不必为了注册主机而开放入站端口。
-
-```bash
-dc-server --remote-server https://relay.example.com --remote-email owner@example.com --remote-name my-dc-server
-```
-
-四个参数也可分别用环境变量提供：
-
-| 命令行参数 | 环境变量 | 未指定时 |
-|---|---|---|
-| `--remote-server` | `DS_REMOTE_SERVER` | 不连接中继 |
-| `--remote-email` | `DS_REMOTE_EMAIL` | 自建中继需要与账号匹配的邮箱 |
-| `--remote-password` | `DS_REMOTE_PASSWORD` | 缺少邮箱或密码且无可用缓存时，主机会尝试另一种授权流程，不是本页的密码登录 |
-| `--remote-name` | `DS_REMOTE_NAME` | 尝试取主机名，取不到时用 `dc-server` |
-
-`Remote Host: connecting to ...` 只表示开始连接。要查看主机指纹、`online on ...` 和断线原因，可在启动前设置 `RUST_LOG=info`（Linux/macOS：`export RUST_LOG=info`；PowerShell：`$env:RUST_LOG='info'`）。不要公开启动日志，其中可能包含访问令牌。
+`dc-server` 不能注册为中继主机。带有下文的 `--remote-*` 连接参数时会拒绝启动；设置 `DS_REMOTE_SERVER` 会收到忽略该变量的提示。请移除这些参数，按[服务器登录指南](./accounts.md#从桌面版和手机登录)直接连接。
 
 ### ds-go 与手机端 DS Go
 
@@ -67,7 +52,7 @@ dc-server --remote-server https://relay.example.com --remote-email owner@example
 
 Worker 使用 Durable Objects（SQLite）和 WebSocket 休眠机制，连接表和会话写入持久存储。主机与客户端通过 `Noise_IK_25519_ChaChaPoly_SHA256` 保护业务内容。中继仍处理登录、设备信息和转发。与常驻 VPS 相比，Workers 不必自行维护中继进程，但仍要考虑路由延迟、连接稳定性和高频流式消息的计费。按实际网络和服务商当前配额选择。
 
-下列设置供支持 WebRTC 的客户端使用。`dc-server` 的主机连接使用 WebSocket，填写 STUN 或 TURN 不会让它自动改走点对点连接。
+下列设置供支持 WebRTC 的客户端使用。
 
 - `DS_SERVER_STUN_URLS`（Text）：逗号分隔，仓库预设 `stun:stun.cloudflare.com:3478`。
 - Cloudflare Realtime TURN：填写 `CF_TURN_KEY_ID`（Text）和 `CF_TURN_API_TOKEN`（Secret）。
@@ -88,8 +73,6 @@ curl -i -X POST https://relay.example.com/api/v1/auth/login -H 'content-type: ap
 
 **登录成功，主机列表为空**：先检查账号和主机的在线日志，再核对 `GET /api/v1/devices` 返回的设备是否带 `membershipId`。旧中继缺少这个字段时，客户端可能过滤掉设备。
 
-**主机在线但无法打开项目**：注册成功不代表本机接口兼容。若日志报告本机 `/api/remote.mux` 连接失败，或本机请求被拒绝，先核对主机是否支持客户端协议。要访问 `dc-server` 的项目，可改用[直接连接服务器](./accounts.md#从桌面版和手机登录)。不要关闭鉴权或公开本机端口来排查。
+**主机在线但无法打开项目**：先核对主机是否支持客户端协议。不要关闭鉴权或公开本机端口来排查。
 
 **空闲后出现 `CONNECTION_NOT_FOUND`**：检查中继是否将连接表和会话持久化。只保存在内存中的旧版本会在休眠唤醒后丢失状态。
-
-**重新部署后频繁断线**：检查主机日志。`dc-server` 的心跳默认 25 秒，可按服务端通知调整到 10–60 秒。认证或连接失败时重试间隔从 2 秒逐步增加到最多 30 秒，收到关闭码 `4001` 时会清除失效的缓存凭据并重新登录。
