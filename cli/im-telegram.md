@@ -17,7 +17,9 @@ dcl im run
 
 PowerShell 登录命令：`dcl im login telegram --token "$env:TELEGRAM_BOT_TOKEN" --robot-code "$env:TELEGRAM_BOT_USERNAME"`。
 
-`--token` 必填。`--robot-code` 用来识别群内提及，不填就不能靠用户名匹配。`login` 只保存配置，不验证令牌。在私聊发 `/help` 确认收发。改备注用 `dcl im rename telegram "账号ID" "个人助手"`。
+`--token` 必填。`--robot-code` 用来识别群内提及，不填就不能靠用户名匹配。`login` 只保存配置，不验证令牌。在私聊发 `/help` 确认收发。
+
+登录时加 `--name "个人助手"` 可指定显示名。不填时优先显示 `--robot-code` 提供的用户名，否则显示账号 ID。登录后可用 `dcl im rename telegram "账号ID" "个人助手"` 改名。
 
 可多次登录绑定不同 Bot，和微信共用一个监听进程。监听约每 2 秒检查一次新账号，无需重启。多人共用一个 Bot 前先[限制发送者](./im.md#限制谁能使用机器人)。
 

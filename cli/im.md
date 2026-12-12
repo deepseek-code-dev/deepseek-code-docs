@@ -26,7 +26,7 @@ dcl im run
 dcl im run --workspace "/path/to/project" --model "模型 ID"
 ```
 
-Windows 可将路径换为 `"D:\projects\demo"`。首次没有默认工作区时，`--workspace` 指定初值，不传用当前目录。**已有 `settings.default_workspace` 时不会覆盖它**，也不会搬迁已绑定的会话。要切换当前聊天的工作区，用下文的 `/workspace`。
+Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已有目录保存为新会话的全局默认工作区，覆盖 `settings.default_workspace`。省略时沿用已保存的目录，没有才用当前目录。账号单独设置的工作区优先，已绑定的会话不会搬迁。要切换当前聊天的工作区，用下文的 `/workspace`。
 
 在另一个终端执行 `dcl im restart` 可停止旧监听并在前台重启。也接受 `--workspace` 和 `--model`，省略时优先沿用上次的启动参数；`dcl im restart --detach`（`-d`）在后台启动后返回。重启会影响这个进程监听的所有账号。
 

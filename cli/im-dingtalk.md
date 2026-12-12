@@ -6,7 +6,7 @@
 
 1. 打开 [钉钉开放平台](https://open-dev.dingtalk.com/)，创建企业内部应用并添加 **机器人** 能力。
 2. 获取 **AppKey**、**AppSecret** 和 **RobotCode**。
-3. 使用 `dcl im login dingtalk` 保存凭据：
+3. 使用 `dcl im login dingtalk` 保存凭据。不用 Webhook 时，`--app-id` 和 `--app-secret` 缺一不可：
    ```bash
    dcl im login dingtalk --app-id "$DING_APP_KEY" --app-secret "$DING_APP_SECRET" --robot-code "$DING_ROBOT_CODE"
    ```
@@ -24,7 +24,7 @@
    ```
    PowerShell：`dcl im login dingtalk --webhook-url "$env:DING_WEBHOOK_URL"`。
 
-仅用 Webhook 登录的账号 ID 固定为 `webhook`。再次这样登录会替换原地址，不会新增第二个群。设置备注用 `dcl im rename dingtalk webhook "研发通知群"`。
+仅用 Webhook 登录的账号 ID 固定为 `webhook`。再次这样登录会替换原地址，不会新增第二个群。两种登录方式都可加 `--name "研发通知群"` 设置显示名，不填时显示账号 ID。登录后也可改名，例如 `dcl im rename dingtalk webhook "研发通知群"`。
 
 ## 使用 `ImNotify` 推送消息
 
@@ -39,7 +39,7 @@
 ```
 
 - 上例用 Open API 的 `/v1.0/robot/oToMessages/batchSend` 给一个员工发送，不要填群 ID。
-- 用群机器人时，将 `account_id` 换为 `webhook`。工具仍要求非空 `chat_id`，可填群名作标记；**真正的收件群由已保存的 URL 决定**，消息格式为 Markdown。
+- 用群机器人时，将 `account_id` 换为 `webhook`。`ImNotify` 要求非空 `chat_id`，可填群名作标记；**真正的收件群由已保存的 URL 决定**，消息格式为 Markdown。[Desktop 手动发送](../desktop/advanced/im.md#验证发送和接收)使用独立的配置，在那里不要填聊天 ID。
 
 ## 断开连接
 
