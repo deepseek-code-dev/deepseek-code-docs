@@ -53,10 +53,22 @@ dcl -m openrouter::anthropic/claude-sonnet-4.5
 在 **provider** 页按 `Ctrl+A` 新增连接。用 `Tab` 或 `↑` / `↓` 在 `name`、`api`、`protocol`、`address`、`key` 间移动；在 `api` 或 `protocol` 行用 `←` / `→` 或空格切换选项。`Ctrl+N` 可改为手动添加，跳过自动获取模型列表。
 
 1. 填好凭据按 `Enter` 验证并拉取模型。地址不通、超时或请求被拒（400/401/403）会停在出错字段，与文字向导不同。端点能访问但没有列表时可以手填模型。
-2. 查看上下文预算和识图能力（未声明时显示 `capabilities not declared`）。输入关键词筛选，按空格多选，`Enter` 到确认页。
-3. 用 `Ctrl+O` 调整上下文预算、最大输出和识图开关，`Ctrl+F` 重新拉取。按 `Ctrl+S`（`save only`）仅保存，或 `Enter`（`connect and use`）保存、测试并切换。
+2. 查看上下文预算和输入类型。输入关键词筛选，按空格多选，`Enter` 到确认页。
+3. 用 `Ctrl+O` 调整上下文预算、最大输出和[输入类型](#输入类型)，`Ctrl+F` 重新拉取。按 `Ctrl+S`（`save only`）仅保存，或 `Enter`（`connect and use`）保存、测试并切换。
 
 **只改一个已保存模型的上下文预算**：在 `connected` 上按 `Enter` 进入该提供商的模型列表，筛选并选中模型，按 `Ctrl+E`（`Edit context budget`）。输入正整数（单位 token），留空恢复默认。`Enter` 保存，`Esc` 取消。只更新这个提供商的这一项；若正使用该模型，会尝试同步到当前会话。看到 `Saved, but session refresh failed` 表示已写入配置，但会话未能刷新。这不会修改单次输出上限，也不能提高服务端限制。在该列表中还可用 `Ctrl+A` 拉取模型、`Ctrl+N` 手动添加、`Ctrl+D` 删除。
+
+### 输入类型
+
+已知模型保留**自动（模型目录）**。自定义提供商也能按模型 ID 和协议匹配。例如 `gpt-6.3-astra` 使用 `openai-codex-responses` 时，默认支持文本、图片和音频，能看[视频采样画面](./file-mentions.md#media)。
+
+如果确认模型和接口都能接收录音，却看到 `Audio not sent: enable Audio`：
+
+1. 输入 `/provider`，在 **connected** 下选中提供商，按 `Enter` 进入模型列表。选中模型，按 `Ctrl+O`（`Inputs`）。新增模型时，在确认页按 `Ctrl+O`，用 `Tab` 移到**输入类型**。
+2. 按 `4` 勾选**音频**，检查还需要的**文本**和**图片**也已勾选。`1`–`5` 依次切换文本、图片、PDF、音频、视频。手动选择会替换整份列表，至少保留一项；刷新列表时同 ID 模型保留手动设置。
+3. 按 `Ctrl+S` 保存，不测试连接。要恢复自动识别，按 `0` 后再保存。`6` 单独切换**PDF 仅发送文本**，不随 `0` 重置。
+
+`?` 表示**未知**，不是明确不支持。默认仍会像发送普通图片一样尝试发送 PDF 页面图片和视频帧，但不假定支持 PDF 原件、音频或视频原件。已知列表里的空框才表示不包含该项。Desktop 的操作见[设置 → 模型](../desktop/configuration/models.md#输入类型)。
 
 ### 从 models.dev 添加第三方提供商
 
@@ -123,8 +135,6 @@ dcl config set model 'local::qwen3-32b'
           "name": "DeepSeek Flash",
           "enabled": true,
           "max_tokens": 8192,
-          "supports_vision": false,
-          "supports_text": true,
           "supports_tools": true,
           "supports_streaming": true,
           "context_window": 128000,
@@ -147,8 +157,7 @@ dcl config set model 'local::qwen3-32b'
           "name": "Qwen3 32B",
           "enabled": true,
           "max_tokens": 8192,
-          "supports_vision": false,
-          "supports_text": true,
+          "input": ["text"],
           "supports_tools": true,
           "supports_streaming": true,
           "context_window": 131072,
@@ -165,8 +174,9 @@ dcl config set model 'local::qwen3-32b'
 ```
 
 - 提供商 `id` 唯一，切换时用它（如 `/provider local`）。`enabled: false` 停用整个提供商。`default_provider_id` 指定默认项，未填时查找 `is_default: true`。
-- `provider_type` 表示接口类别（`openai`、`anthropic`、`gemini`）。`models[].api` 指定具体协议。Responses、Gemini 等还需要相应的 `settings.builtinId`，建议用向导生成后再编辑。地址和凭据规则见[保存一个提供商](#保存一个提供商-provider-add)。
+- `provider_type` 表示接口类别（`openai`、`anthropic`、`gemini`）。`models[].api` 指定具体协议。标准 Responses、Gemini 等还需要相应的 `settings.builtinId`，建议用向导生成后再编辑。自定义 OpenAI 连接已提供地址和密钥、模型明确指定 `openai-codex-responses` 时，无需补 `builtinId`。地址和凭据规则见[保存一个提供商](#保存一个提供商-provider-add)。
 - `models[].id` 是实际请求的模型 ID，`name` 仅供显示，`enabled: false` 的模型不在 `/model` 列表中。
+- `models[].input` 省略时自动识别，手填时写完整的[输入类型](#输入类型)，例如 `["text", "image", "pdf", "audio"]`。旧的 `supports_text`、`supports_vision` 不再决定输入类型。`pdf_text_only` 默认 `false`，`image_mode` 控制[图片直传或本地 OCR](./ocr.md)。
 - `context_window` 是上下文预算，`max_tokens` 是单次输出上限。显式值优先。CLI 新建的 `gpt-` 模型模板填入 258000；已保存但缺少窗口的模型按运行时能力或目录补值，例如 `gpt-6-astra` 为 256000、`gpt-6.2-astra` 为 258000。缺少输出上限时也可从目录补值，见[默认上限](./output-limit.md#默认上限)。
 - `models[].reasoning_replay` 控制[推理状态回放](#responses-推理状态与跨轮回放)。
 
@@ -191,7 +201,8 @@ JSON 写错时启动会报 `Invalid config` 并指出文件位置，不会用默
 一条连接一次只处理一个请求，子代理使用独立连接。取消回合、结束会话或连接空闲 5 分钟会关闭连接。换账号或凭据后不会续接原响应。
 
 - 目标地址匹配 HTTP(S) 代理时直接用 HTTP，不绕过代理。
-- 服务不支持升级、连接失败或首个事件前断开时，在同一次尝试中改用 HTTP 提交完整请求。本会话后续访问该端点继续用 HTTP。认证、权限、限流和 API 错误按正常错误和重试规则处理。
+- 服务不支持升级、连接失败或首个事件前就断开时，在同一次尝试中改用 HTTP 提交完整请求。本会话后续访问该端点继续用 HTTP。认证、权限和限流错误按正常规则处理。
+- 只收到开始事件、元数据或加密推理，还没有可见输出或工具调用时，断流会触发[常规重试](#流式请求超时与重试)。dcl 重连后发送完整输入。代理返回 `websocket_error`（即使带 502）也按断流处理。**同一会话在同一端点第二次断流后，从下一次尝试起改用 HTTP**，不影响其他会话，也不增加重试次数。
 - 内容开始前，若服务找不到上次响应或连接达到寿命上限，dcl 会重连并重发一次完整输入。不会为此重放已经开始的回答或工具调用。
 
 需要固定 HTTP 或重新尝试自动连接，见[传输设置](./settings.md#codex-responses-传输方式)。判断实际传输和发送量，见[核对增量发送](./request-recording.md#核对增量发送)。
