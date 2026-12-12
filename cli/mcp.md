@@ -117,7 +117,7 @@ dcl mcp add --transport ws live wss://mcp.example.com/ws
 
 交互终端中，只有会话 worker 启动和管理 MCP 服务。安装或修改 MCP 服务、插件或技能后，可以继续使用当前会话，下一轮请求会看到更新。
 
-回合执行中也能打开 `/mcp`，使用 `list`、`state`、`enable`、`disable` 或 `reconnect`，包括修改状态。添加、删除、导入等操作请等本轮结束再输入；外部重启请求或插件变更遇到 `MCP is busy, try after this turn` 时，本次操作未执行。
+回合执行中也能打开 `/mcp`，使用 `list`、`state`、`enable`、`disable` 或 `reconnect`，包括修改状态。添加、删除、导入等操作若提示 `This /mcp command was not queued`，说明命令没有排队，请等本轮结束后重新输入。外部重启请求或插件变更遇到 `MCP is busy, try after this turn` 时，本次操作未执行。
 
 停用或重启 stdio 服务时会停止它的整个进程树；会话 Worker 退出时也会清理其托管的服务。初始化失败时，错误信息附上该进程最近的标准错误输出（如有）。若编辑后的服务配置无法解析，当前会话保留上一次成功加载的定义；修正配置后再发起下一轮请求。
 

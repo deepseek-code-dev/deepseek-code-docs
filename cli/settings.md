@@ -8,7 +8,7 @@ dcl config memory
 dcl config set shell.toolDefault brush
 ```
 
-`dcl config set` 只接受支持的键，不是任意 JSON 编辑器。模型、工具和自动审批分别见[提供商](./providers.md)、[工具](./tools.md)和[自动权限](./auto-mode.md)。`dcl config import-legacy <旧设置文件>` 读取含 `model` 的旧 JSON，可导入 `api` 下的 `base_url`、`api_key`、`max_tokens`，新增并选中 `legacy-cli`，不覆盖同名提供商，不改源文件。`dcl config reset` 删除 `cli` 提供商并清空 CLI 偏好，不清空其他提供商或整个数据目录。
+`dcl config set` 只接受支持的键，不是任意 JSON 编辑器。用 `dcl config set --help` 查看可用键，包括 Shell、Python、知识库、经验、记忆和测试代理设置。模型、工具和自动审批分别见[提供商](./providers.md)、[工具](./tools.md)和[自动权限](./auto-mode.md)。`dcl config import-legacy <旧设置文件>` 读取含 `model` 的旧 JSON，可导入 `api` 下的 `base_url`、`api_key`、`max_tokens`，新增并选中 `legacy-cli`，不覆盖同名提供商，不改源文件。`dcl config reset` 删除 `cli` 提供商并清空 CLI 偏好，不清空其他提供商或整个数据目录。
 
 ## config/settings.json
 
@@ -76,7 +76,7 @@ dcl config set shell.toolDefault brush
 | Tool display | `tool-display` | 默认 `default`，可选 `compact` |
 | Editor mode | `editor` | 默认 `normal`，可选 `vim`；也可输入 `/vim` |
 | Prompt color | `color` | `default` 或 `red`、`orange`、`yellow`、`green`、`blue`、`purple`、`pink`、`cyan` |
-| Focus mode | `focus` | 初始显示 `false`；使用 `/focus on` 或 `/focus off` 切换 |
+| Focus mode | `focus` | 默认 `off`，按 `Enter` 或空格切换 `on` / `off`；也可用 `/focus on` 或 `/focus off` |
 | Output style | `output-style` | 默认 `default`，另有 `explanatory`、`learning` |
 | Terminal renderer | `tui` | 默认 `default`，可选 `fullscreen` |
 | Web search | `search` | 独立搜索初始 `not configured`；可配 `deepseek`、`openai`、`anthropic`，未单独配置不代表聊天模型不能搜索 |
@@ -372,7 +372,7 @@ dcl config show                      # 查看保存值
 
 ### 权限与隔离
 
-- `--permission-mode` 选择[权限模式](./permissions.md#权限模式)，默认 `auto`。`--allowed-tools`（`--allowedTools`）本次免确认，仍受拒绝规则和计划模式约束；`--disallowed-tools`（`--disallowedTools`）本次拒绝，普通 bypass 也遵守。多个工具名后用 `--` 隔开任务文本。
+- `--permission-mode` 选择[权限模式](./permissions.md#权限模式)，默认 `auto`，可选配[分类器](./auto-mode.md)。`--allowed-tools`（`--allowedTools`）本次免确认，仍受拒绝规则和计划模式约束；`--disallowed-tools`（`--disallowedTools`）本次拒绝，普通 bypass 也遵守。多个工具名后用 `--` 隔开任务文本。
 - `--dangerously-skip-permissions` 以 bypass 启动；`--allow-dangerously-skip-permissions` 是兼容开关，普通启动已允许切换。`--sandbox` 本次覆盖沙箱模式，值见上表。
 - `--full-access`（`--yolo`）默认进入 bypass，在 bypass 下还会忽略拒绝规则和沙箱。若显式选了其他模式，不会仅因这个标志就切到 bypass。只在可丢弃环境使用，注意[请求记录](./request-recording.md#开启与关闭)。
 
@@ -381,7 +381,7 @@ dcl config show                      # 查看保存值
 - `-p, --print` 或 `-n, --no-interactive` [非交互执行](./non-interactive.md)。`--max-turns` 用正整数限制每条用户消息的模型和工具循环次数，默认不限。`--json-schema` 传入 [JSON Schema 字符串](./structured-output.md)。
 - `--output-format` 可用 `text`（默认）、`json`、`stream-json`。`--input-format` 默认 `text`，用 `stream-json` 时输出也须选 `stream-json`。流式输入支持 `--replay-user-messages` 回显已接收消息和 `--permission-prompt-tool stdio` 交给宿主审批；流式输出支持 `--include-partial-messages`。见 [SDK](./sdk.md)。
 - `--ax-screen-reader` 使用平铺输出，禁用边框、动画、鼠标捕获和全屏。`-v, --verbose` 增加事件或日志详情。
-- `-d, --debug [类别]` 开启诊断，可用 `--debug api,hooks` 等形式选择 `api`、`hooks`、`mcp`、`lsp`、`skills`、`permissions`、`cli`。`--debug-file <文件>` 追加脱敏的 UTF-8 诊断；`--record-requests` 则记录**未脱敏**的模型通信。
+- `-d, --debug [类别]` 开启诊断，可用 `--debug api,hooks` 等形式选择 `api`、`hooks`、`mcp`、`lsp`、`skills`、`permissions`、`cli`。`--debug-file <文件>` 追加脱敏的 UTF-8 诊断；`--record-requests` 则记录**未脱敏**的模型通信，包括 HTTP 请求和 WebSocket 逻辑请求，不保存原始 WebSocket 帧。
 - `--info` 显示版本、操作系统、启动目录、数据目录和引擎；`-V, --version` 只看版本；`-h` 看摘要，`--help` 看完整帮助。
 
 ## 环境变量名称迁移

@@ -148,7 +148,7 @@ src/calc.py
 ### 核对命令与其他审批入口
 - Bash 先显示说明，再在虚线之间显示完整命令；Python 显示完整代码、`env` 的键值、`cwd`、`interpreter` 或 `conda`，以及 `save_name` 将写入的 `temp/` 路径；其他工具显示工具名和格式化后的输入（最多 12 行）。
 - Python 审批不提供 **Allow for Session**，不能通过菜单记住整类调用。见 [Python 规则](#python-规则)。
-- 文本审批时输入 `1`、`y`、`yes`、`是` 或 `允许` 仅放行这一次，也可输入菜单中对应的选项编号。**注意第 2 项的范围**：即使简短提示写着 `yes for this session`，记住工具或域名规则仍可能写入项目设置。只想批准一次就选 `1`。
+- 文本审批时输入 `1`、`y`、`yes`、`是` 或 `允许` 仅放行这一次。选 `2` 前先看提示：`2 yes for this session` 只在本会话生效；`2 save project rule for this and future sessions` 对应菜单中的 `Always allow in this project: <规则>`，在本项目以后的会话中也生效。只有被采纳的答复才会保存规则。
 - 连接了[远程控制](./remote-control.md)时，远程客户端同样会收到这个请求，哪一方先回答就以哪一方为准。
 
 ### 访问新网站
@@ -162,12 +162,12 @@ Fetch
 ───────────────────────────────────────────
  Do you want to allow DeepSeek Code to fetch this content?
  ❯ 1. Yes
-   2. Yes, and don’t ask again for example.com
+   2. Always allow in this project: WebFetch(domain:example.com)
    3. No
 ```
 
 - 常见文档站点（`docs.python.org`、`developer.mozilla.org`、`doc.rust-lang.org` 等）和 Claude Code 一样预先放行，不询问。
-- 第 2 项添加规则 `WebFetch(domain:example.com)`。
+- 第 2 项把 `WebFetch(domain:example.com)` 保存为项目规则。
 - Plan 模式的公网 `WebFetch` 不因访问新域名而询问，不保存永久域名规则，也不切换模式；显式 ask/deny、工具禁用、Hook 和沙箱仍然生效。
 - `auto` 默认放行公网标准端口 HTTPS，其他情况见[自动模式](./auto-mode.md#规则)。`bypass` 跳过普通域名审批。`dont-ask` 或没有审批宿主的 `-p` 只拒绝仍需确认的请求，并非拒绝所有新域名。
 - `/deep-research` 启动的研究代理可以直接访问公网网页（这是你明确发起的联网研究），deny 规则对它们仍然有效。

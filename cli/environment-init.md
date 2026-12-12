@@ -13,7 +13,7 @@ dcl init-env codegraph
 dcl init-env all
 ```
 
-支持 Windows、macOS 和 Linux。使用 `-C` 指定 CodeGraph 要索引的项目时，请用绝对路径，或先进入项目再运行命令。`--dry-run` 不安装软件，但仍可能初始化 dcl 的数据目录。
+支持 Windows、macOS 和 Linux。用 `-C` 指定 CodeGraph 要索引的项目，绝对路径和相对路径都可以。例如，在已有项目 `demo` 的上级目录运行 `dcl -C demo init-env codegraph --dry-run`。`--dry-run` 不安装软件，但仍可能初始化 dcl 的数据目录。
 
 Node 初始化安装 nvm 和 Node LTS。Windows 使用 winget 安装 nvm-windows，激活 Node 时系统可能要求管理员权限；macOS 和 Linux 使用 nvm-sh，需要 bash、curl 和网络连接。已有 nvm 会复用。完成后打开新终端加载环境。
 

@@ -36,12 +36,12 @@ dcl 在支持的 Git 工作树中按轮记录检查点。可以回退对话、�
    4. Summarize from here
    5. Summarize up to here
    6. Never mind
- ⚠ Restored files go back whole, losing later changes by anyone. Bash changes to other files are not undone.
+ ⚠ Restore replaces whole tracked files and stops on conflicts with later edits. Bash changes to other files are not undone.
 ```
 
 - 和 Claude Code 一样，选项带编号，按数字键直接选择。
 - 那一轮没有改代码时，没有恢复代码的两项，也不显示代码那一行；它是会话的第一条消息时，没有"Summarize up to here"。
-- 确认页提醒按整文件恢复。实际执行前还会检测冲突，见[限制](#限制)。
+- 只恢复检查点记录的文件，按整文件替换。与后续编辑冲突时停止恢复，不会撤销 Bash 对其他文件的修改。见[限制](#限制)。
 - 恢复对话后，和 Claude Code 一样，屏幕重新显示回退后的对话，那条消息放回输入框，可以修改后重新发送。原来的完整对话仍保留，可以用 `/resume` 找到。
 - **Summarize from here**：保留这条消息之前的对话，把这条消息和之后的内容压缩成一段摘要。
 - **Summarize up to here**：把这条消息之前的对话压缩成摘要，保留这条消息和之后的内容。

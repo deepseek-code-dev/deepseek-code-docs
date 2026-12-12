@@ -83,7 +83,7 @@ dcl -p "只读 README，概括安装步骤"  # 配好模型后执行一次
 | `dcl mode` | 打开模式管理面板（`list` / `use <ID>` / `delete <ID>`） |
 | `dcl --help` | 查看[顶层参数](./settings.md#常用启动参数)和子命令；如 `dcl sessions export --help` 可逐级查参数 |
 
-交互模式输入 `/` 查找斜杠命令，`/help` 查看说明。终端里也可用 `dcl help sessions` 查看命令帮助、`dcl help --topic plugins` 查看专题。
+交互模式输入 `/` 查找斜杠命令，`/help` 查看说明。例如，管理[别名](./alias.md)用交互命令 `/alias`，没有独立的 `dcl alias`。终端里也可用 `dcl help sessions` 查看命令帮助、`dcl help --topic plugins` 查看专题。
 
 ### 按任务找子命令
 
@@ -114,7 +114,8 @@ dcl -p "只读 README，概括安装步骤"  # 配好模型后执行一次
 - `dcl memory files list` 查 [Markdown 记忆](./memory.md)。要改绑会话的项目记忆，用 `dcl memory files --session <会话ID> rebind --project-path <目录>` 预览，核对后按提示加 `--confirm`。这不移动工作区或文件。
 - `dcl memory dream-status` 查旧归档的整理状态。`dcl memory dream` 和 `dcl memory auto-dream` 都调用模型整理一次，保留原记录。`dcl memory dream-config --enabled --min-hours 24 --min-memories 5` 配置自动整理，使用已保存的模型；另用 `dcl services start auto-dream` 运行前台服务。
 - `dcl team-sync list` 查共享记忆；`dcl team-sync create <标题> --content <内容>` 新建，`dcl team-sync update <ID> <标题> --content <内容>` 修改，`dcl team-sync delete <ID>` 删除。只分享允许团队看到的内容。`dcl team-sync serve --tokens-env <变量名>` 启动独立服务。认证、同步和冲突处理见[团队同步](./team-sync.md)。
-- `dcl magic-docs check <文件>` 登记以 `# MAGIC DOC: 标题` 开头的项目 Markdown。用 `dcl magic-docs list` 查 ID，再用 `dcl magic-docs update <文档ID> --context "变更说明"` 请求模型生成预览。`dcl magic-docs previews` 检查结果；`dcl magic-docs apply <预览ID> --yes --permission-mode accept-edits` 才写入，要求原文未改变，不能使用默认 `auto`。
+- `dcl magic-docs check <文件>` 登记以 `# MAGIC DOC: 标题` 开头的项目 Markdown。用 `dcl magic-docs list` 查 ID，再用 `dcl magic-docs update <文档ID> --context "变更说明"` 请求模型生成预览。用 `dcl magic-docs previews` 检查结果。
+- 要应用预览，运行 `dcl magic-docs apply <预览ID> --yes --permission-mode accept-edits`。原文必须未改变，且当前权限允许写入。`--yes` 只确认预览，不提高权限。`apply` 不支持默认的 `auto`；在 `ask`、`plan` 或 `dont-ask` 下，未获准的写入会直接失败，原文件保持不变。显式选择 `bypass` 时按该模式的[权限规则](./permissions.md#权限模式)处理。
 - `dcl magic-docs context-config <项目ID> --enabled` 开启项目文档上下文。`dcl magic-docs auto <文档ID> --enabled` 允许根据匹配记忆自动更新，`dcl magic-docs start` 在前台运行。`dcl magic-docs clear` 清除跟踪和预览，不删文档。
 :::
 

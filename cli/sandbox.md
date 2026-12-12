@@ -144,7 +144,7 @@ Network request outside of sandbox
 ───────────────────────────────────────────
  Do you want to allow this connection?
  ❯ 1. Yes
-   2. Yes, and don’t ask again for pypi.org
+   2. Always allow in this project: SandboxNetwork(domain:pypi.org)
    3. No
 ```
 
