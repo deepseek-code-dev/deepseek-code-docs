@@ -32,7 +32,7 @@ dcl app-server
 
 - `initialize`，以及随后的 `initialized` 通知。
 - `account/read`：不需要 OpenAI 登录，返回 `requiresOpenaiAuth: false`。模型凭据来自 dcl 自己的 provider 配置。
-- `model/list`：所有已启用 provider 中已启用的文本模型，ID 形如 `provider::model`。`isDefault` 标出 dcl 的默认模型。
+- `model/list`：列出已启用 provider 中已启用且未明确排除文本输入的模型，ID 形如 `provider::model`。`isDefault` 标出 dcl 的默认模型。`inputModalities` 是模型生效的[输入类型](./providers.md#输入类型)，未知时为 `null`，不代表 `turn/start` 接受同名内容块。
 - `project/list`、`project/create`：列出 dcl 项目的目录，以及已有会话所在、不属于任何项目的目录。新建项目会在 dcl 中创建同名项目并信任该目录，同一目录重复创建会返回已有的项目。
 - `thread/start`、`thread/resume`、`thread/fork`：新建、恢复或复制线程。新线程在第一个回合时才写入会话存储，在此之前读取会得到空的回合列表。
 - `thread/list`：按更新时间列出会话，支持 `cwd`、`archived`、`searchTerm`（按标题）、排序和分页。

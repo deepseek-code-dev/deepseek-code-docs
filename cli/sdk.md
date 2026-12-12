@@ -28,11 +28,19 @@ stdin 关闭后，`dcl` 处理完已排队的消息再退出。如果当前会�
 {"type":"user","message":{"role":"user","content":"列出 src 下的文件"},"parent_tool_use_id":null,"uuid":"6f0c…"}
 ```
 
-`content` 可以是非空字符串，或 1–64 个内容块组成的数组。单行输入最多 8 MiB，包含信封和 Base64 开销。回合中待处理的用户消息（包括引导消息）合计最多 32 条，超限会报错，不是流量控制信号。
+`content` 可以是非空字符串，或 1–64 个内容块组成的数组。单行输入最多 32 MiB，包含信封、Base64 和换行符。回合中待处理的用户消息（包括引导消息）合计最多 32 条，超限会报错，不是流量控制信号。
 
 - `text` 用 `text` 字段；`image` 用 `source: {"type":"base64","media_type":"image/png","data":"…"}`，`image_url` 用 `image_url.url` 中的 Base64 data URL。只接收 PNG、JPEG、GIF、WebP，每张解码后最多 5 MiB，不下载远程 URL。
-- `attachment` 要有 `fileName`、与解码字节数相等的 `size` 和内嵌 Base64 `source`（含 `media_type`），最多 5 MiB。传路径不能代替文件内容。
+- 文本或代码文件用 `attachment`，要有 `fileName`、与解码字节数相等的 `size` 和内嵌 Base64 `source`（含 `media_type`），最多 5 MiB。传路径不能代替文件内容。
 - `uuid` 可省略；若要撤销排队消息或回退文件，建议宿主自行生成并保存。`session_id` 省略、为空或为 `"default"` 时都视为当前会话；其他值须与当前会话一致，不能用它切换会话。
+
+发送 [PDF、音频或视频](./file-mentions.md#media)时直接内嵌文件内容，不传下载链接。音视频每个解码后最多 16 MiB。下面每行是一条消息，把 `BASE64` 换成对应文件的编码：
+
+```jsonl
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"解读图表"},{"type":"input_file","filename":"report.pdf","file_data":"data:application/pdf;base64,BASE64"}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"转写录音"},{"type":"input_audio","input_audio":{"format":"wav","data":"BASE64"}}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"描述画面"},{"type":"video","source":{"type":"base64","media_type":"video/mp4","data":"BASE64"}}]}}
+```
 
 ### 本地斜杠命令
 
@@ -100,6 +108,7 @@ SDK 的纯文本 `user` 消息和 `dcl -p` 支持下列内置命令。dcl 在本
 - `user`：除用户回显外，工具结果也走这个类型。用 `message.content[].type: "tool_result"` 区分，块的 `tool_use_id` 对应 `tool_use.id`；MCP 工具的结果可保留为内容块数组。
   dcl 的前台 `Bash` 事件保留原始结果文本，成功时通常是包含 `stdout`、`stderr`、`exit_code` 的 JSON 字符串；工具失败时也可能是带 `Error: ` 前缀的文本。长 Base64 在模型预览中折叠，stream-json 仍保留原始工具结果。用 `tool_use_id` 关联调用，用 `is_error` 判断调用是否报错。普通后台 Shell 的 `TaskGet` 返回快照，其中的 `output` 和 `result` 是精简文本；控制台任务的终态仍是 JSON 字符串。见 [Java 读取示例](/sdk/java/sessions#读取-shell-任务结果)。
 - `stream_event`：仅在 `--include-partial-messages` 时输出，`event` 为 `message_start`、`content_block_start`、`content_block_delta`（`text_delta`、`thinking_delta`、`input_json_delta`）、`content_block_stop`、`message_delta`、`message_stop`。
+- `notice`：媒体未能全部发送时，`message` 说明原因。提示不代表整轮失败，仍要读取 `result`。
 - `result`：每轮一条，含 `subtype`（`success`、`error_max_turns`、`error_during_execution`）、`is_error`、`result`（本轮最后一次工具调用之后的回复文本；本轮没有工具调用或最后一段为空时是本轮全部文本）、`num_turns`、`duration_ms`、`total_cost_usd`（会话累计）、`usage`、`structured_output`，以及 `permission_denials`（本轮被规则、模式、Hook 或宿主拒绝的工具调用）。
 - `prompt_suggestion`：`initialize` 打开 `promptSuggestions` 后，符合缓存条件时可在回合结束后发出。恢复会话时也可收到仍有效的建议，`suggestion` 是文本，`session_id` 是所属会话。
 - `request_attempt`：请求尝试诊断，包含 `requestId` 和 `outcome`。`retry_wait` 表示正在等待常规重试，例如收到 HTTP 503 后等待重连，`requestId` 是同一请求各次常规尝试共用的 ID。`post_content_retry` 仅在[开启内容后超时恢复](./providers.md#流式请求超时与重试)时出现，表示即将重新请求当前尚未提交的模型步骤，`requestId` 是将被替换的原超时请求的 ID。两种通知都无需开启 `--include-partial-messages`，此时回合仍在进行。
