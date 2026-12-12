@@ -73,7 +73,9 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ### Read：按页或按时间读取 {#read-media}
 
-只关心几页或几秒时，直接告诉助手文件路径和范围，不必用 `@` 附上整个文件。例如：
+先了解录音或视频的内容时，让助手用 `Read` 只传文件路径，例如 `{"file_path":"demo.mp4"}`。省略 `start_seconds`、`end_seconds` 和 `fps`，可先看总时长和默认采样。视频默认从全片均匀抽取 8 帧，不只看开头。采样不代表听完了全部声音，请核对结果标出的音频时段。
+
+要看细节，再告诉助手具体时间或页码，不必用 `@` 附上整个文件。例如：
 
 ```text
 用 Read 读 report.pdf 第 12–16 页，比较两张图的纵轴单位。
@@ -88,7 +90,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 ```
 
 - **PDF**：`pages` 从 1 开始，如 `"4"` 或 `"12-16"`。超过 10 页必须指定，每次最多 20 页。空白或 `null` 等同于未指定。文字层直接提取，扫描页见[本地 OCR](./ocr.md)。
-- **音视频**：`start_seconds` 和 `end_seconds` 分别是起止时间，单位为秒，从 0 起算。指定时间或 `fps` 后，每次最多取 60 秒。长视频可分段读，例如先读 600–660 秒，再读 660–720 秒。
+- **音视频**：`start_seconds` 和 `end_seconds` 分别是起止时间，单位为秒，从 0 起算。指定时间或 `fps` 后，每次最多取 60 秒。只指定 `fps` 时从第 0 秒开始。长视频可分段读，例如先读 600–660 秒，再读 660–720 秒。
 - **视频细节**：`0 < fps ≤ 5`，最多在选段内均匀取 12 帧，每帧不超过 960 × 720 像素、512 KiB。达到上限后，缩短时间段比提高帧率更有效。模型会收到各帧时间和实际发送的音频范围。
 
 默认采样、文件限制和不同模型能收到的内容见 [PDF、音频和视频](./file-mentions.md#media)。换时间段要[保留原文件](./data-directory.md#媒体快照与采样)。
@@ -238,7 +240,7 @@ Browser({
 
 以下工具由 Super Agent 按角色和任务阶段直接提供，不是普通会话能用 `ToolLoad` 打开的开关。
 
-- Router：`CrpCreate` 需 `spec`，必填 `title`、`workspace`、`goal`，可附 `targets`、`requirements`、`acceptance_criteria`（`id`、`description`）、`constraints`、`out_of_scope`、`target_branch`、`repository_target_branches`。`CrpList` 可按 `status` 筛选。`CrpShow`、`CrpUpdateSpec`、`CrpSend` 都需 `task_id`；更新还需 `spec`，发送还需 `to`（`coder`、`reviewer`、`tester`）和 `content`。`CrpAnswer` 用 `approval_id`、`decision`（`approved`、`rejected`）及可选 `note`。
+- Router：`CrpCreate` 需 `spec`，必填 `title`、`workspace`、`targets`（1–64 个目标的绝对路径）、`goal`，可附 `requirements`、`acceptance_criteria`（`id`、`description`）、`constraints`、`out_of_scope`、`target_branch`、`repository_target_branches`。`CrpList` 可按 `status` 筛选。`CrpShow`、`CrpUpdateSpec`、`CrpSend` 都需 `task_id`；更新还需 `spec`，发送还需 `to`（`coder`、`reviewer`、`tester`）和 `content`。`CrpAnswer` 用 `approval_id`、`decision`（`approved`、`rejected`）及可选 `note`。
 - Coder、Reviewer：`CrpProposeTask` 的 `proposal` 需 `summary`，可加 `reason`、`severity`。`CrpSubmit` 按下表的 `kind` 提交 `payload`，其中还要带 `spec_version`（至少 1），可带 `round`（非负）。
 - Reviewer 还可按 `session_id` 使用 `SessionMetadata`、`SessionChildren`、`SessionMessages`、`SessionEvents`。后两者可传 `cursor` 和 `limit`（1–100，默认 20），事件可按 `type` 筛选。`ArtifactRead` 传 `artifact_id`，大日志用 `cursor` 每次续读 64 KiB。只查本任务允许的证据。
 

@@ -23,10 +23,10 @@ DeepSeek Code 内置可选的本地 PP-OCRv6 引擎（独立 `dc-ocr-worker` 子
 
 ### 2. 扫描与混合 PDF（`Read` 工具按页介入）
 
-用 [Read 指定页码](./tools.md#read-media)时，是否触发 OCR 按**单页**判断：
+用 [Read 指定页码](./tools.md#read-media)时，是否需要 OCR 按**单页**判断。本机缺少 OCR 包时，模型已收到图像的扫描页不会仅因此标为不完整。对既没有可用文字、也没能发送图像的扫描页，结果会列出页码和缺包原因（`partial: true`）。
 
 - **文字层页（不介入 OCR）**：单页可直接提取至少 20 个非空白字符，或属于无图像的极简封面/分隔页——直接返回文字层，**零 OCR 耗时**，也不启动 OCR worker。
-- **扫描页 / 图像页（按需介入 OCR）**：单页无足够文字且包含图像 XObject（含嵌套 Form XObject），或文字层为空/解析失败——调用 `Read(file_path, pages="...")` 时由本地 `pdfium` 渲染后送入本地 OCR，默认开启版面分析（`PP-DocLayoutV4`），检出印章、表格或数学公式区域时自动联动已安装的对应专项模型。结果按页写入 `<data>/cache/ocr/<pdf_sha256>/` 的 `v4` 磁盘缓存，同时落盘已转正的页面渲染图（`pNNNN_dpiNNN.png`），输出页眉标注 `--- Page N (OCR from <image_path>) ---`（后续读取同页直接命中缓存）。
+- **扫描页 / 图像页（按需介入 OCR）**：单页无足够文字且包含图像 XObject（含嵌套 Form XObject），或文字层为空/解析失败时，如需识别文字，由本地 `pdfium` 渲染后送入本地 OCR，默认开启版面分析（`PP-DocLayoutV4`），检出印章、表格或数学公式区域时自动联动已安装的对应专项模型。结果按页写入 `<data>/cache/ocr/<pdf_sha256>/` 的 `v4` 磁盘缓存，同时落盘已转正的页面渲染图（`pNNNN_dpiNNN.png`），输出页眉标注 `--- Page N (OCR from <image_path>) ---`（后续读取同页直接命中缓存）。
   - 对于视觉模型（`imageMode: "preserve"`），可直接调用 `Read` 读取页眉给出的 `cache/ocr/` 渲染图，用原生视觉复核印章、表格、手写或关键数字。
   - 未缓存的扫描页另有每批上限，硬件预算分别为 3、5 或 8 页。超出部分标注 `(OCR deferred)` 并返回 `deferred_ocr_pages`，可按提示继续分批读取。
   - 缺少已校验的 PDFium 时，扫描页会提示安装；文字层页与普通截图 OCR 不受影响。

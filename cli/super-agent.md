@@ -92,7 +92,7 @@ Router 模型负责理解需求、拆分任务、转发消息和解释结果，�
 | 规格字段 | 约束与用途 |
 |---|---|
 | `title`、`goal` | 必填，分别为 1–200、1–4000 个字符，不能只含空白 |
-| `workspace`、`targets` | 工作区是已有目录的绝对路径。列出 1–64 个实际目标，每个都是绝对路径，最长 4096 字节；只给工作区，任务无法准备执行环境 |
+| `workspace`、`targets` | 两者必填。工作区是已有目录的绝对路径。`targets` 必须列出 1–64 个绝对路径，每个最长 4096 字节。目标就是工作区时，也要把它列入 `targets`；缺少目标或传空数组会被拒绝 |
 | `requirements`、`constraints`、`out_of_scope` | 需求、限制、不在范围内的内容；各最多 64 项，每项 1–2000 个字符 |
 | `acceptance_criteria` | 最多 64 项，每项含唯一 `id`（英文字母、数字、`-` 或 `_`）及 `description`（1–2000 个字符） |
 | `target_branch`、`repository_target_branches` | 默认目标分支和按目标路径指定的分支。优先使用与 `targets` 中路径匹配的设置，否则用默认值；未指定时使用当前分支 |
@@ -173,8 +173,6 @@ Watcher 检查成员进度、心跳、作业和进程。没有聊天输出不等
 | `watcher.retryBackoffSeconds` | `10` | 初始重试间隔，不能大于最大间隔 |
 | `watcher.maxBackoffSeconds` | `300` | 最大重试间隔，不超过 86400 |
 | `watcher.recoveryBudgetSeconds` | `3600` | 恢复时间预算，1–604800 |
-
-`config show` 还会列出 `scheduler.maxConcurrentPairs`（默认 3，范围 1–16）和 `scheduler.maxSpawnedTasksPerTask`（默认 5，范围 0–20）。这两个值会做配置校验，不要把它们当作运行时强制的并发或费用上限。
 
 ## 相关文档
 
