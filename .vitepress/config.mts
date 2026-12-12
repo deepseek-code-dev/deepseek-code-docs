@@ -5,6 +5,18 @@ if (!base.startsWith('/') || !base.endsWith('/')) {
   throw new Error('DOCS_BASE 必须以 / 开头和结尾，例如 /deepseek-code/');
 }
 
+const development = [
+  { text: '开发', items: [
+    { text: 'DeepSeek Code 如何工作', link: '/how-deepseek-code-works' },
+    { text: '项目经验索引', link: '/development/experience' },
+    { text: 'Responses 的系统指令与提示词缓存', link: '/development/responses-instructions-prompt-cache' },
+    { text: 'Desktop 通信架构', link: '/desktop/development/architecture' },
+    { text: 'Code 模式的提示词与工具', link: '/desktop/development/code-prompt' },
+    { text: 'Super Agent 架构规范', link: '/cli/super-agent#architecture' },
+    { text: '文档站构建与部署', link: '/deployment' }
+  ] }
+];
+
 export default defineConfig({
   lang: 'zh-CN',
   title: 'DeepSeek Code 文档',
@@ -20,17 +32,20 @@ export default defineConfig({
       { text: 'CLI', link: '/cli/', activeMatch: '^/cli/' },
       { text: 'Java SDK', link: '/sdk/java/', activeMatch: '^/sdk/' },
       { text: 'Android', link: '/android/', activeMatch: '^/android/' },
-      { text: '文档站部署', link: '/deployment' }
+      { text: '开发', link: '/how-deepseek-code-works', activeMatch: '^/(how-deepseek-code-works|development/|deployment)' }
     ],
     sidebar: {
+      '/how-deepseek-code-works': development,
+      '/development/': development,
+      '/deployment': development,
       '/desktop/': [
       { text: '产品概览', items: [
         { text: '项目介绍', link: '/desktop/guide/overview' },
-        { text: '功能地图与阅读路线', link: '/desktop/guide/features' },
-        { text: '首次使用', link: '/desktop/guide/usage' }
+        { text: '功能地图与阅读路线', link: '/desktop/guide/features' }
       ] },
-      { text: '安装', collapsed: false, items: [
+      { text: '安装与入门', collapsed: false, items: [
         { text: '安装客户端', link: '/desktop/guide/installation' },
+        { text: '首次使用', link: '/desktop/guide/usage' },
         { text: '从源码运行', link: '/desktop/guide/quick-start' },
         { text: '在浏览器和手机上使用', link: '/desktop/guide/web-and-mobile' },
         { text: '多人账号', link: '/desktop/guide/accounts' },
@@ -60,7 +75,7 @@ export default defineConfig({
         { text: '通信架构', link: '/desktop/development/architecture' },
         { text: '浏览器调试', link: '/desktop/development/browser' },
         { text: '源码与接口导航', link: '/desktop/development/source' },
-        { text: 'Code 提示词与隐私适配', link: '/desktop/development/code-prompt' },
+        { text: 'Code 模式的提示词与工具', link: '/desktop/development/code-prompt' },
         { text: 'Super Agent 架构规范', link: '/cli/super-agent#architecture' },
         { text: '测试与故障排查', link: '/desktop/development/troubleshooting' }
       ] },
@@ -94,10 +109,11 @@ export default defineConfig({
         { text: '入门', items: [
           { text: 'dcl 概览', link: '/cli/' },
           { text: '安装与构建', link: '/cli/install' },
+          { text: '首次启动与内置提供商', link: '/cli/first-run' },
+          { text: '交互界面与快捷键', link: '/cli/interface' },
           { text: '在 Android 上运行', link: '/cli/android' }
         ] },
         { text: '配置', items: [
-          { text: '首次启动与内置提供商', link: '/cli/first-run' },
           { text: '接入 DeepSeek', link: '/cli/deepseek' },
           { text: '接入 OpenCode Go', link: '/cli/opencode-go' },
           { text: '模型与提供商', link: '/cli/providers' },
@@ -105,8 +121,7 @@ export default defineConfig({
           { text: '数据目录', link: '/cli/data-directory' },
           { text: '设置项参考', link: '/cli/settings' }
         ] },
-        { text: '交互模式', items: [
-          { text: '交互界面与快捷键', link: '/cli/interface' },
+        { text: '工具与输入', items: [
           { text: '初始化开发环境', link: '/cli/environment-init' },
           { text: '工具调用与改动详情', link: '/cli/tool-calls' },
           { text: '内置工具', link: '/cli/tools' },
@@ -118,16 +133,23 @@ export default defineConfig({
           { text: '图片', link: '/cli/images' },
           { text: '本地 OCR', link: '/cli/ocr' },
           { text: '生成和编辑图片', link: '/cli/image-generation' },
+          { text: 'vim 模式', link: '/cli/vim-mode' }
+        ] },
+        { text: '项目与记忆', items: [
           { text: '# 写入项目说明', link: '/cli/memory-notes' },
           { text: '长期记忆', link: '/cli/memory' },
           { text: '项目知识：概览与区域卡片', link: '/cli/project-knowledge' },
-          { text: 'vim 模式', link: '/cli/vim-mode' },
-          { text: '回退', link: '/cli/rewind' },
+          { text: '项目经验索引', link: '/development/experience' },
+          { text: '回退', link: '/cli/rewind' }
+        ] },
+        { text: '权限与沙箱', items: [
           { text: '权限模式与工具审批', link: '/cli/permissions' },
           { text: 'Shell 危险命令规则', link: '/cli/dangerous-commands' },
           { text: '计划模式', link: '/cli/plan-mode' },
           { text: '自动权限模式', link: '/cli/auto-mode' },
-          { text: '沙箱', link: '/cli/sandbox' },
+          { text: '沙箱', link: '/cli/sandbox' }
+        ] },
+        { text: '提示、状态与用量', items: [
           { text: '建议补全', link: '/cli/suggestions' },
           { text: '运行提示', link: '/cli/tips' },
           { text: '状态查看', link: '/cli/status' },
