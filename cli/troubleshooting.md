@@ -170,9 +170,26 @@ Anthropic Messages 接口要求工具调用之后紧接配对的结果。并行�
 
 保留原会话和任务日志，核实最后成功的操作再继续，避免重复修改或发布。历史中的 `running` 需结合当前进程与心跳核实；`shells still running` 单独统计后台命令，开发和测试服务器也计入，不等于剩余任务数，不必仅因请求失败而关闭它们。
 
+## 音视频提示 Cannot decode media {#ffmpeg}
+
+看到 `Install ffmpeg and ffprobe` 时，在**运行 DeepSeek Code 的机器**上安装 FFmpeg。连接远程服务器时装在服务器上。程序不自带这两个工具，探测时长、视频抽帧和音频转换会用到它们。
+
+- **Windows**：在 PowerShell 运行 `winget install --id Gyan.FFmpeg -e`。手动安装时，从 [FFmpeg 下载页](https://ffmpeg.org/download.html)选择 Windows 构建，解压并把含 `ffmpeg.exe` 和 `ffprobe.exe` 的 `bin` 目录加入 `PATH`。
+- **macOS**（Homebrew）：`brew install ffmpeg`。
+- **Linux**（Debian / Ubuntu）：`sudo apt update && sudo apt install ffmpeg`。
+
+重新打开终端，确认两条命令都能显示版本，再重启 Desktop 或服务器进程，重新添加文件：
+
+```sh
+ffmpeg -version
+ffprobe -version
+```
+
+仍无法解码时，检查文件能否播放及执行端的 `PATH`。单个文件解码超过 30 秒会停止，改用 [Read 选短片段](./tools.md#read-media)。若提示 `this API does not accept audio`，应换用支持音频的接口，安装 FFmpeg 不能改变接口能力。
+
 ## 图片请求与终端文字显示
 
-`supports_vision` 不是所有模型都默认 `true`，也不是服务端一定能识图的保证。已知纯文本系列和目录声明会影响能力显示；旧配置中其他模型的 `false` 也可能被修正。普通消息、排队消息或工具返回的图片仍可能发送给服务端。遇到拒绝时看状态码和脱敏原因，核对模型、协议与提供商的实际支持范围。
+图片或视频画面没有发出时，检查[模型输入类型](./providers.md#输入类型)和[图片处理方式](./ocr.md#ocr-何时会介入)。输入类型未知时默认仍会发送原图，不保证服务端接受。遇到拒绝时看状态码和脱敏原因，核对模型和接口。
 
 - Markdown 等文本可用 `Read` 读取。`pages` 为空、纯空白或 `null` 时按未指定处理，明确指定页码范围才要求 PDF。
 - 窗口缩放后，回答、错误和通知在当前视图和历史视图中按新宽度重排，旧选择会取消。行内闭合的 Markdown 代码标记不应影响后续段落。若 `--depth 1` 变成 `--depth1` 或语言标签与命令粘连，对比代理上游、下游与会话保存的文本。纯空白增量也必须保留；下游和会话一致时检查转换端。修复转换不会自动补齐历史空白。

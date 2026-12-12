@@ -61,7 +61,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 ### 读取与搜索
 
 - `Read`：传 `file_path`，文本从第 1 行开始，默认最多 2,000 行。用 `offset`、`limit` 分段。也可改传 `files`（1–20 个文本文件，逐项指定路径和选项），不与单文件参数混用。默认单份和合计的文本结果都不能超过 256 KiB，确需大段内容时用 `allow_large`。
-- 读取单张 PNG、JPEG、GIF、WebP 上限 5 MiB。发送给模型时长边最多 1,568 像素，保留最近 3 张工具图片，历史仍存原图；本地 OCR 模式转为文字。PDF 超过 10 页须指定 `pages`，如 `"11-20"`，每次最多 20 页。未指定、空白或 `null` 不选页。文字层直接提取，扫描页见[本地 OCR](./ocr.md)。`.ipynb` 按单元格显示。
+- 读取单张 PNG、JPEG、GIF、WebP 上限 5 MiB。发送给模型时长边最多 1,568 像素，保留最近 3 张工具图片，历史仍存原图；本地 OCR 模式转为文字。`.ipynb` 按单元格显示。PDF 和音视频见[按页或按时间读取](#read-media)。
 - `Read` 折叠长 Base64（普通数据至少 1,024 个字符，`data:` 载荷至少 256 个），`raw:true` 可查看原文。`Bash`、Shell 任务的 `TaskGet`、`Monitor` 也折叠预览，可按占位符[读取完整输出](./context-and-cost.md#发给模型的工具结果)。
 - `Glob`：在 `path` 下用 `pattern` 或 `patterns`（1–50 项）找文件。多模式只遍历一次，去重后按修改时间从新到旧最多列 100 项。要分别列出或搜索不同目录则用 `searches`。`ListDir` 列单个目录，`path` 默认为当前工作目录。
 - `Grep`：必填 Rust 正则 `pattern`，可指定 `path`、`glob`、`type`、`-i`（忽略大小写）、`multiline`。`output_mode` 默认 `files_with_matches`，可选 `count` 或 `content`。内容模式下 `-n` 默认显示行号，`-o` 只取匹配，`-A`/`-B`/`-C` 或 `context` 设置上下文。`offset` 默认 0，`head_limit` 默认 250，0 不限条数；长行预览限 500 字符。
@@ -70,6 +70,28 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 ```json
 {"searches":[{"pattern":"fn main","path":"src"},{"pattern":"test","glob":"*.rs"}]}
 ```
+
+### Read：按页或按时间读取 {#read-media}
+
+只关心几页或几秒时，直接告诉助手文件路径和范围，不必用 `@` 附上整个文件。例如：
+
+```text
+用 Read 读 report.pdf 第 12–16 页，比较两张图的纵轴单位。
+用 Read 听 interview.wav 第 550 到 565 秒，逐字记录这段话。
+用 Read 看 demo.mp4 从 1:02:00 到 1:02:04 的画面，每秒取 2 帧，找出闪过的提示。
+```
+
+最后一例对应的工具参数如下：
+
+```json
+{"file_path":"demo.mp4","start_seconds":3720,"end_seconds":3724,"fps":2}
+```
+
+- **PDF**：`pages` 从 1 开始，如 `"4"` 或 `"12-16"`。超过 10 页必须指定，每次最多 20 页。空白或 `null` 等同于未指定。文字层直接提取，扫描页见[本地 OCR](./ocr.md)。
+- **音视频**：`start_seconds` 和 `end_seconds` 分别是起止时间，单位为秒，从 0 起算。指定时间或 `fps` 后，每次最多取 60 秒。长视频可分段读，例如先读 600–660 秒，再读 660–720 秒。
+- **视频细节**：`0 < fps ≤ 5`，最多在选段内均匀取 12 帧，每帧不超过 960 × 720 像素、512 KiB。达到上限后，缩短时间段比提高帧率更有效。模型会收到各帧时间和实际发送的音频范围。
+
+默认采样、文件限制和不同模型能收到的内容见 [PDF、音频和视频](./file-mentions.md#media)。换时间段要[保留原文件](./data-directory.md#媒体快照与采样)。
 
 ### 修改文件
 

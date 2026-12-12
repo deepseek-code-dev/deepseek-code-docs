@@ -49,6 +49,7 @@ Linux 上可以显式开启[本地协调](./local-coordination.md)，再用 `dcl
 | `data/sessions/<storage_key>/session.db` | 每个会话独立的 SQLite 库，保存消息、工具调用和请求历史。目录名不一定是会话 ID；用 ID [导出](#导出一个会话)即可 |
 | `knowledge/favorites/<标题>.md` | 在终端输入 `/favorite` 收藏的助手回复，每条一个 Markdown 文件；不在 `data/knowledge/` 中 |
 | `data/global-blobs/` | 共享附件和导出正文 |
+| `data/media/` | 会话引用的 [PDF 快照、录音和视频采样](#媒体快照与采样) |
 | `data/session-tasks/` | 旧版 `tasks/` 的会话任务数据库迁到这里；`projects/` 保存项目任务数据库 |
 | `data/workspaces/` | 应用托管的会话工作区 |
 | `data/pasted-images/` | 用 `Ctrl+V` 粘贴的图片 |
@@ -69,6 +70,12 @@ Linux 上可以显式开启[本地协调](./local-coordination.md)，再用 `dcl
 | `resources/lsp/`、`resources/linux/rootfs/` | `/lsp install` 托管安装的语言服务器（见[语言服务器](./lsp.md)），以及 Android 应用的 Ubuntu 根文件系统 |
 
 首次启动时粘贴的 Key 会以明文保存在 `config/config.json`。请限制目录权限，不要把数据目录提交到项目。`config/settings.json` 中的 Hook 能执行命令，恢复别人提供的备份前先核对内容。不要把[受保护路径](./sandbox.md#受保护文件夹)当作所有权限模式下的确认保证。原始[请求记录](./request-recording.md#自动清理)也不脱敏。
+
+### 媒体快照与采样
+
+迁移会话时保留 `data/media/`。历史消息通过引用复用这里的内容，文件按内容哈希去重。这里会保存 PDF 快照、小录音原件和采样的音频。对本地路径选取的视频，只保存元数据、抽取的画面和采样的声音，不备份整段视频。删除源文件不会清除已保存的采样。
+
+要用 [Read 读取另一段](./tools.md#read-media)，还要保留原文件，路径、大小和修改时间都要与选取时一致。看到 `original media is gone or changed`，请重新附上文件。
 
 ## 数据库表结构与自动升级
 

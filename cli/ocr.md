@@ -14,8 +14,8 @@ DeepSeek Code 内置可选的本地 PP-OCRv6 引擎（独立 `dc-ocr-worker` 子
 |---|---|---|
 | 显式设为 `imageMode: "ocr_text"` | **介入** | 本地 OCR 识别出的文字块（含来源路径提示） |
 | 显式设为 `imageMode: "preserve"` | **不介入** | 原始图片字节直传 |
-| 未显式设置，且属于已知纯文本模型（如 `deepseek-v4-pro`、`deepseek-chat`、`qwen3-coder` 等） | **介入** | 本地 OCR 识别出的文字块 |
-| 未显式设置，且属于多模态模型，或未知 / 自定义模型（即便旧配置曾写入 `supports_vision: false`） | **不介入** | 原始图片字节直传 |
+| 自动，模型的[输入类型](./providers.md#输入类型)明确不含图片 | **介入** | 本地 OCR 识别出的文字块 |
+| 自动，输入类型包含图片或未知 | **不介入** | 原始图片字节直传 |
 
 - **不改写会话历史**：OCR 只替换当次发往上游的请求副本，会话数据库里仍保存原始图片字节；切回多模态模型后无需重新贴图即可直接看原图。
 - **按内容去重与进度反馈**：同一张图片按 SHA-256 缓存，多轮对话不重复识别；识别期间 CLI 状态行与 Desktop 底部实时显示阶段进度与加速后端（CPU / DirectML / CUDA / OpenVINO / QNN），结束或取消后自动清除。
@@ -23,17 +23,15 @@ DeepSeek Code 内置可选的本地 PP-OCRv6 引擎（独立 `dc-ocr-worker` 子
 
 ### 2. 扫描与混合 PDF（`Read` 工具按页介入）
 
-超过 10 页的 PDF 必须指定 `pages`，例如 `"1-10"`。页码从 1 开始，单次最多 20 页。是否触发 OCR 按**单页**判断：
+用 [Read 指定页码](./tools.md#read-media)时，是否触发 OCR 按**单页**判断：
 
 - **文字层页（不介入 OCR）**：单页可直接提取至少 20 个非空白字符，或属于无图像的极简封面/分隔页——直接返回文字层，**零 OCR 耗时**，也不启动 OCR worker。
 - **扫描页 / 图像页（按需介入 OCR）**：单页无足够文字且包含图像 XObject（含嵌套 Form XObject），或文字层为空/解析失败——调用 `Read(file_path, pages="...")` 时由本地 `pdfium` 渲染后送入本地 OCR，默认开启版面分析（`PP-DocLayoutV4`），检出印章、表格或数学公式区域时自动联动已安装的对应专项模型。结果按页写入 `<data>/cache/ocr/<pdf_sha256>/` 的 `v4` 磁盘缓存，同时落盘已转正的页面渲染图（`pNNNN_dpiNNN.png`），输出页眉标注 `--- Page N (OCR from <image_path>) ---`（后续读取同页直接命中缓存）。
   - 对于视觉模型（`imageMode: "preserve"`），可直接调用 `Read` 读取页眉给出的 `cache/ocr/` 渲染图，用原生视觉复核印章、表格、手写或关键数字。
   - 未缓存的扫描页另有每批上限，硬件预算分别为 3、5 或 8 页。超出部分标注 `(OCR deferred)` 并返回 `deferred_ocr_pages`，可按提示继续分批读取。
   - 缺少已校验的 PDFium 时，扫描页会提示安装；文字层页与普通截图 OCR 不受影响。
-- **本机路径直读 vs 附件上传**：
-  - 在 CLI 或本机场景下，直接把本地 PDF 路径交给模型调用 `Read(file_path, pages)` 即可，无需额外上传或复制文件。
-  - 在 **Desktop 客户端**通过回形针或「添加附件」选择本地文件时，登记原始路径供 `Read` 只读访问，不复制文件。
-  - 在 **Web / 浏览器模式**，最大 **100 MiB** 的 PDF 保存在[数据目录](./data-directory.md)下的 `data/uploads/`，按路径引用。上传或登记时只预扫描总页数、文字层和扫描页范围、旋转页、A3/宽幅页及前两页文字。**只有 `Read` 读取扫描页时才执行 OCR**。
+
+[Desktop 添加附件](../desktop/usage/chat.md#添加附件)时生成 PDF 概览不做 OCR。发送附件时，若[只发文字或无法发页面图片](./file-mentions.md#media)，也会尝试识别扫描页。渲染供模型查看的页面图片可用 OCR 运行包的 PDFium，在 macOS、Linux 上还可用 Poppler 的 `pdftoppm`；这不能替代扫描页 OCR 所需的 PDFium。
 
 ### 3. 模型主动调用 `OcrImage` 工具
 
@@ -51,7 +49,7 @@ DeepSeek Code 内置可选的本地 PP-OCRv6 引擎（独立 `dc-ocr-worker` 子
 ## 什么时候完全不会介入
 
 - 纯文字对话、代码读写、普通文本 / `.ipynb` 文件的 `Read`；
-- 多模态模型或未知模型（未手动设为 `ocr_text`）收发普通截图；
+- 图片处理设为原图直传，或自动模式下输入类型包含图片或未知时，发送普通截图；
 - 纯文字层 PDF 的 `Read`；
 - PDF 上传瞬间的 Document Manifest 预扫描阶段。
 
