@@ -54,7 +54,7 @@
 
 在**设置 → 账号 → 个人资料**填写**全名**、**DeepSeek Code 应该怎么称呼你？**、**你的职业是什么？**和**DeepSeek Code 在回应中应考虑哪些个人偏好？**。没有资料时职业未选、偏好为空，姓名和称呼可沿用昵称。职业可选软件工程、产品管理、数据科学、市场营销、设计、研究、教育、金融、法律、医疗健康或其他。文本框移出焦点时保存。自行部署时资料保存在当前浏览器或 WebView；网关模式通过账户接口保存。
 
-只修改职业后若重新打开页面仍是旧值，重选职业，稍等片刻，再点击一个资料文本框并移出焦点，让整份资料重新保存。
+选择职业后立即保存，不必再编辑其他字段。
 
 **用户模式**默认只有**自行部署**，直接使用自己的 API Key。它与[登录 dc-server](../guide/accounts.md)是两回事。网关登录默认关闭；构建时设置 `VITE_ENABLE_LOGIN=true` 才能选择 **Clawparrot**。切换模式会重新加载页面。普通本地使用不要求网关登录，后台接口认证失败不会自动跳转到登录页。
 
@@ -68,9 +68,11 @@
 
 在**设置 → 通用 → Shell**中设置，最后点**保存**。两个下拉框都列出 `bash`、`powershell`、`pwsh`、`cmd`、`sh`、`zsh`、`fish` 和 `WSL`。外部程序要安装在执行端。
 
-- **模型命令 Shell**默认用内置 `brush`，无需安装 Git Bash。下拉框没有 `brush`，不要把显示的第一项 `bash` 当成已保存值。看下方**已保存的模型命令 Shell**：`brush (内置)`（英文 `brush (Built-in)`）才表示内置 Shell。改用外部程序后要切回，可在使用同一数据目录的终端执行 `dcl config set shell.toolDefault brush`，再重新打开设置。
+- **模型命令 Shell**默认用内置 `brush`，无需安装 Git Bash。改用外部程序后，在这个下拉框重新选择 `brush` 并保存即可，不影响手动终端。共用数据目录时也可运行 `dcl config set shell.toolDefault brush`。
 - **手动终端 Shell**默认**自动（保留原默认值）**，Windows Desktop 用 Windows PowerShell，其他桌面系统取 `SHELL`，未设置时用 `/bin/bash`。`dcl` 的 `!` 命令保留其原有默认值。
 - **Bash 可执行文件路径**默认留空，自动发现。指定时填写执行端已有文件的绝对路径。本机应用可点**选择可执行文件**；普通浏览器手填。桌面应用连服务器时，本机选到的路径不一定在服务器上存在。不要填 Windows 的 WSL 别名。
+
+下图只用来定位保存状态。旧界面的下拉框显示 `bash`，实际保存的是 `brush (Built-in)`（中文为 `brush (内置)`）。
 
 ![英文通用设置中的 Shell 来源显示为 brush (Built-in)](../../assets/enterprise-ui/languages/06-shell-key-en.png)
 

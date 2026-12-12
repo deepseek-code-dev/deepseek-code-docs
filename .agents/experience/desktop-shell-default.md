@@ -9,7 +9,7 @@ description: 设置截图中下拉框显示 bash、已保存状态却显示 brus
 
 ## Cause
 
-设置页的下拉列表只含外部 Shell，默认配置返回的 `brush` 没有对应选项。已保存状态独立显示后端解析出的程序和来源。手动终端还有自己的自动选择规则。
+旧截图来自只列外部 Shell 的下拉列表，默认配置返回的 `brush` 当时没有对应选项。当前界面已补上模型命令的 `brush`，手动终端仍有独立的自动选择规则。
 
 ## Fix
 
@@ -17,4 +17,4 @@ description: 设置截图中下拉框显示 bash、已保存状态却显示 brus
 
 ## Verification
 
-比对 `ShellSettings.tsx` 的选项和状态行、`shell_settings.rs` 的默认值和解析分支，以及现有英文截图。在独立临时数据目录执行 `dcl config set shell.toolDefault brush`，核对生成的 `config/settings.json` 中 `shell.toolDefault` 为 `brush`。没有修改产品。
+核对 `ShellSettings.tsx` 中两个下拉框的分支、`shell_settings.rs` 的默认值和解析分支，以及现有英文截图。先前在独立临时数据目录执行 `dcl config set shell.toolDefault brush`，确认生成的 `config/settings.json` 中 `shell.toolDefault` 为 `brush`。现在也可以在模型命令下拉框直接选回 `brush`。

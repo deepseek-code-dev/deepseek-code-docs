@@ -31,7 +31,7 @@ npm run tauri -- dev
 
 1. 查看 Rust 日志中的实际端口。桌面窗口按握手结果直连，浏览器的同源 `/api` 代理固定转到本机 30085，不跟随回退。若端口已被占用，先确认进程身份。
 2. 在浏览器访问 `http://localhost:5200/api/health`。Vite 会请求 Bridge 的 `/health`；就绪时返回 200，未就绪或无法连接时返回 503。直连本机 Bridge 时还可用 `http://localhost:30085/api/system-status` 查看系统状态。
-3. **健康检查成功后仍可能收到 401。** 调试构建把本次 Key 写在[数据目录](../maintenance/data.md#数据位置)的 `state/dev-bridge-key`，Vite 代理却从根目录读取 `dev-bridge-key`。两者不一致，刷新页面不能解决。请在桌面窗口或已登录的 `dc-server` 上验证受保护接口，不要把 Key 复制到网页或提交到仓库。
+3. **再检查受保护接口。** 健康检查不需要认证。调试构建把本次 Key 写在[数据目录](../maintenance/data.md#数据位置)的 `state/dev-bridge-key`，Vite 代理会重新读取此文件。若收到 401，确认 Vite 和 Bridge 使用同一数据目录，尤其是 `DEEPSEEK_CODE_DATA_DIR`。不要把 Key 复制到网页或提交到仓库。
 
 ### 验证受保护接口
 

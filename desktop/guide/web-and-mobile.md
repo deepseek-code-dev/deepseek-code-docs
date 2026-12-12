@@ -100,7 +100,7 @@ HTTPS 能解决浏览器安全上下文限制，但不能代替[本机桌面录�
 
 需要让其他网页地址调用接口时，用 `--allow-origin https://example.com` 加入允许列表，可以重复使用。
 
-监控指标 `GET /metrics` 默认关闭，认证后返回 `404`。仅在本来就使用 `--no-accounts` 的单一身份服务上，才可用 `--enable-metrics` 或环境变量 `DEEPSEEK_CODE_ENABLE_METRICS=1` 开启 Prometheus 文本指标。**默认账号模式下即使开启仍会返回 `404`**。不要为了监控而关闭账号隔离。
+监控指标 `GET /metrics` 默认关闭，认证后返回 `404`。启动时加 `--enable-metrics` 或设置环境变量 `DEEPSEEK_CODE_ENABLE_METRICS=1`，即可开启 Prometheus 文本指标，无需关闭账号隔离。默认账号模式下，开启后管理员或使用服务器访问令牌的所有者可读取指标；未登录返回 `401`，普通成员返回 `404`。
 
 想让 Gemini 网页版等远程 MCP 客户端调用本机工具，见[远程 MCP 端点](./remote-mcp.md)。
 
@@ -112,7 +112,7 @@ Android 独立手册见 [Android 使用指南](../../android/index.md)，构建�
 
 **Android 应用**：应用自带完整引擎，打开即可在手机上使用，不需要电脑或服务器。在“设置”中添加模型供应商后就能对话，会话和设置保存在应用的私有目录中。
 
-首次打开时应用会在后台下载约 30 MB 的 Ubuntu 基础系统并校验，无需 Root。完成前命令使用系统自带的 Shell。就绪后按[打开 Ubuntu 终端](../../android/usage.md#打开-ubuntu-终端)新建 Terminal，终端和模型命令共用软件和工作区。
+首次打开时应用会在后台下载约 30 MB 的 Ubuntu 基础系统并校验，无需 Root。完成前，自动选择的手动终端使用 Android 系统 Shell。就绪后按[打开 Ubuntu 终端](../../android/usage.md#打开-ubuntu-终端)新建终端。模型命令独立选择 Shell，内置 `brush` 不会自动切到 Ubuntu；要使用安装的软件，可明确让模型用 `bash` 运行命令。
 
 按[安装开发工具](../../android/usage.md#安装开发工具)准备 `bash` 下的 Git、Node.js、Python、编译和文件处理工具。还需要检查网络时，可补装：
 

@@ -12,7 +12,7 @@ dc-server --enable-mcp-server --mcp-public-url https://mcp.example.com
 
 `--mcp-public-url` 是客户端访问的基础地址，不含 `/api/mcp/...`。不传时协议取 `X-Forwarded-Proto`（缺省为 `http`），主机先取 `X-Forwarded-Host`，再取 `Host`。建议明确填写公网 HTTPS 地址。
 
-先用浏览器打开 `https://mcp.example.com/.well-known/oauth-authorization-server`，应看到包含 `authorization_endpoint` 和 `token_endpoint` 的 JSON。**默认账号模式可能在这里返回网页或 404**，导致客户端无法自动发现授权服务。遇到这种情况先检查响应内容和代理转发，不要反复更换密钥，也不要为此关闭多人账号。
+先用浏览器打开 `https://mcp.example.com/.well-known/oauth-authorization-server`，应看到包含 `authorization_endpoint` 和 `token_endpoint` 的 JSON。开启 MCP 后，多人账号模式也公开这个地址和 `/.well-known/oauth-protected-resource` 的发现信息，调用工具仍须授权。未开启时发现地址返回 404。若看到网页而非 JSON，检查代理是否将 `/.well-known/` 转发给了 `dc-server`。
 
 查看要填进客户端的 Client ID 和 Client secret：
 
@@ -85,7 +85,7 @@ Gemini 每次调用工具都会新建一个连接会话。当前工作区和已�
 }
 ```
 
-- `permission_mode`：默认 `auto`，也可填 `ask_permissions`、`accept_edits`、`plan_mode`、`dont_ask` 或 `bypass`。具体规则见[工具权限](../configuration/permissions.md)。端点接受 `yolo`，实际按 `bypass` 处理，不会因此关闭沙箱。
+- `permission_mode`：默认 `auto`，也可填 `ask_permissions`、`accept_edits`、`plan_mode`、`dont_ask` 或 `bypass`。远程端点拒绝 `yolo`，已有配置请改用支持的模式。若确实需要减少审批，明确选 `bypass`，它不关闭沙箱，也不等于本机 CLI 的 `--yolo`（Full Access）。具体规则见[工具权限](../configuration/permissions.md)。
 - `workspace_roots`：`workspace_create` 允许使用的目录列表。所有者留空时使用系统用户主目录；要缩小范围，填写执行端绝对路径，例如 `["/srv/projects"]` 或 `["D:\\projects"]`。账号有单独的工作区限制。
 
 `settings.json` 里的权限规则同样生效，例如 deny 规则在任何模式下都会拒绝对应调用。Bash 按沙箱设置运行，`bypass` 下沙箱仍然生效。
