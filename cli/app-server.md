@@ -38,9 +38,11 @@ dcl app-server
 - `thread/list`：按更新时间列出会话，支持 `cwd`、`archived`、`searchTerm`（按标题）、排序和分页。
 - `thread/read`、`thread/turns/list`：读取线程和保存的回合。每条用户消息开始一个回合，回合 ID 是该用户消息的 ID。正在运行的回合使用实时的回合 ID。回放的思考和工具输出每条最多约 8 KiB，超出时保留开头和结尾并注明省略的字数；会话里保存的完整内容不变。
 - `thread/name/set`、`thread/archive`、`thread/unarchive`、`thread/unsubscribe`、`thread/settings/update`。
-- `turn/start`：同一线程一次只运行一个回合。响应中的 `turn.id` 只表示已开始，最终状态看 `turn/completed`。`input` 数组支持 `text.text`、`image.url`（只用内嵌 Base64 data URL，不会下载网络图片）、`localImage.path`（服务端本机 PNG、JPEG、GIF、WebP）、`mention.path`（转成 `@路径`）和 `skill.name`（转成 `/名称`）。读不到或扩展名不支持的本地图片会被跳过，大小限制见 [SDK 输入](./sdk.md#宿主发送的消息)。
+- `turn/start`：同一线程一次只运行一个回合。响应中的 `turn.id` 只表示已开始，最终状态看 `turn/completed`。`input` 数组支持 `text.text`、`image.url`（内嵌 Base64 data URL）、`localImage.path`（服务端本机 PNG、JPEG、GIF、WebP）、`mention.path`（转成 `@路径`）和 `skill.name`（转成 `/名称`）。
 - `turn/steer`：向正在运行的回合追加 `input`。可带 `expectedTurnId`，与活动回合不符时拒绝。返回 `turnId`。
 - `turn/interrupt`：按 `threadId` 中断当前回合，不校验 `turnId`。回合记为已中断，用户消息保留，线程可继续使用。不要重发过期的中断请求。
+
+`turn/start` 和 `turn/steer` 都会检查整组图片。网络 URL、无效的内嵌数据、读不到或扩展名不支持的本地图片都会使整次请求返回 `-32600`，同一条消息的文字也不会提交。请改用服务端可读的图片路径或内嵌数据，大小限制见 [SDK 输入](./sdk.md#宿主发送的消息)。
 
 `thread/read` 默认不带回合，需传 `includeTurns: true`；`thread/resume` 和 `thread/fork` 可用 `excludeTurns: true` 跳过历史。线程和回合列表用 `limit`（默认 25，限制在 1–100）、字符串 `cursor` 和返回的 `nextCursor` 分页，`sortDirection: "asc"` 可从旧到新读取。
 

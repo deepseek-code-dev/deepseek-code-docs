@@ -33,7 +33,7 @@ dcl --permission-mode ask acp
 
 - `initialize`：协议版本 1，声明支持加载会话（`loadSession`）和会话列表（`sessionCapabilities.list`）。`authenticate` 只返回空对象，不能用它设置模型凭据。
 - `session/new`：在已存在的绝对目录中新建会话。第一次发送提示词时创建会话记录。
-- `session/prompt`：同一会话一次只接受一个回合。`prompt` 数组支持 `text`、`resource_link`（把 URI 转成 `@` 提及）和 `resource`（嵌入 `resource.text`）；不支持的块会跳过，最终没有文本时报错。完成看 `result.stopReason`，通常为 `end_turn` 或 `cancelled`；另有 `max_tokens` 映射，但子进程标为失败时优先返回 RPC 错误。
+- `session/prompt`：同一会话一次只接受一个回合。`prompt` 数组支持 `text`、`resource_link`（把 URI 转成 `@` 提及）和 `resource`（嵌入 `resource.text`）；不支持的块会跳过，最终没有文本时报错。完成时看 `result.stopReason`：正常结束为 `end_turn`，取消为 `cancelled`，达到输出上限且无法继续时为 `max_tokens`。输出到达上限不是 RPC 错误；断流等其他失败仍返回错误。
 - `session/cancel`：中断正在执行的回合。该回合在会话中记为已取消，会话随后可以继续使用。
 - `session/list`：按更新时间从新到旧列出会话，可用 `cwd` 只列某个目录的会话，每页 100 条，用返回的 `nextCursor` 继续读取。已归档的会话不列出。
 - `session/load`：传 `sessionId` 和已存在的绝对目录 `cwd`。先用 `session/update` 回放保存的对话，再返回响应，不重发 `sessionId`。回放的工具调用 ID 与实时回合中的相同，客户端可以据此去重。`new` 和 `load` 都不会按客户端传入的 `mcpServers` 动态配置服务器，请先[配置 dcl MCP](./mcp.md)。
