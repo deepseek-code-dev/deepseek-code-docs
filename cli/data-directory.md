@@ -89,7 +89,11 @@ v17 起不再使用按消息整行存储大 JSON 数组的旧 `message_trajector
 
 当前布局版本是 2。**升级前先停用所有共用实例，备份整个目录**。首次打开旧目录时，dcl 自动生成 `layout.json` 和 `README.md`，把识别出的旧条目移到上表各分类目录。迁移期间根目录用 `.layout.lock` 协调，`layout.json` 的 `state` 是 `migrating`，完成后是 `ready` 并写入 `migrated_at`。
 
-迁移前会检查是否有正在运行的实例。提示 `Another DeepSeek Code / dcl / Desktop instance is running` 时，退出所有共用该目录的 dcl、Desktop、服务器和后台 Worker，再重新启动。
+迁移前会检查新旧路径下的锁，判断是否有正在运行的实例。提示 `Another DeepSeek Code / dcl / Desktop instance is running` 时，退出所有共用该目录的 dcl、Desktop、服务器和后台 Worker，再重新启动。
+
+新旧布局都有 `tasks/`。只有该目录下直接存在 `.sqlite3` 文件或名为 `projects` 的条目时，才按旧版会话任务目录迁到 `data/session-tasks/`。新版 `tasks/` 存放可恢复的任务和计划。
+
+中途退出后，保留 `layout.json` 和已移动的文件，再次启动时程序会按迁移记录继续。已有的根目录 `README.md` 不会被覆盖。脚本若引用旧路径，请按上表更新，不要把文件搬回旧位置。
 
 如果旧路径和新路径同时存在，迁移会停止并提示 `Layout conflict`。这通常来自手工复制或旧版程序写入了同名数据；先确认哪一份是要保留的，手动合并或移走其中一份，再重试。
 

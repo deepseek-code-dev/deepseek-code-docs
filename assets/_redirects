@@ -18,3 +18,13 @@
 /desktop/maintenance/request-error-card.html /desktop/usage/chat#检查结果 301
 /desktop/maintenance/sidebar-health-401 /desktop/development/troubleshooting#_401-或浏览器报告-cors 301
 /desktop/maintenance/sidebar-health-401.html /desktop/development/troubleshooting#_401-或浏览器报告-cors 301
+/development/context-edit-tool /cli/context-and-cost#发给模型的工具结果 301
+/development/context-edit-tool.html /cli/context-and-cost#发给模型的工具结果 301
+/development/data-directory-layout /cli/data-directory#布局迁移 301
+/development/data-directory-layout.html /cli/data-directory#布局迁移 301
+/development/http-connection-reuse /cli/providers#流式请求超时与重试 301
+/development/http-connection-reuse.html /cli/providers#流式请求超时与重试 301
+/development/project-knowledge-evaluation /cli/project-knowledge 301
+/development/project-knowledge-evaluation.html /cli/project-knowledge 301
+/development/python-tool /cli/tools#python 301
+/development/python-tool.html /cli/tools#python 301

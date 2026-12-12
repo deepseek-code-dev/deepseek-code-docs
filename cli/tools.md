@@ -101,6 +101,12 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ### Python
 
+每次调用都会启动新的解释器进程，不保留上次的变量。工具用 `-X utf8 -u` 运行脚本。例如，检查解释器和工作目录时，可让模型传入以下参数：
+
+```json
+{"code":"import os, sys\nprint(sys.executable, os.getcwd())"}
+```
+
 `Python` 直接执行必填的 `code`，可传 `description` 和工作区或允许目录内的 `cwd`。脚本以 `__main__` 运行，`__file__` 指向真实文件，标准输入为空，`input()` 会遇到 `EOFError`。纯 Python 片段、数值实验和对象检查用它；需要管道、重定向、脚本参数或 `python -m` 时用 Bash。
 
 - `interpreter` 与 `conda` 至多选一个。省略时依次尝试 `python.path`、`VIRTUAL_ENV`、`CONDA_PREFIX`、工作区 `.venv`/`venv`/`env`、PATH；Windows 优先试 `py -3`，跳过 WindowsApps 占位程序。显式路径须存在，裸名须在 PATH 中。可用 `py -0p`、`conda env list` 或 `which python` 查询。环境提醒列出默认路径和版本；结果中的 `interpreter`、`interpreter_source` 可核对实际选择。

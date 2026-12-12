@@ -4,17 +4,7 @@ import { posix as path } from 'node:path';
 const config = '.vitepress/config.mts';
 const redirects = 'assets/_redirects';
 const repoOnly = new Set(['README.md', 'CONTRIBUTING.md']);
-const exceptions = new Set([
-  'index.md', // 首页通过站点标题进入
-  'how-deepseek-code-works.md', // 历史样本及以下实现资料待单独核对
-  'development/context-edit-tool.md',
-  'development/data-directory-layout.md',
-  'development/experience.md',
-  'development/http-connection-reuse.md',
-  'development/project-knowledge-evaluation.md',
-  'development/python-tool.md',
-  'development/responses-instructions-prompt-cache.md'
-]);
+const exceptions = new Set(['index.md']); // 首页通过站点标题进入
 
 function filesIn(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {

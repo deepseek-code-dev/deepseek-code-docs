@@ -208,9 +208,11 @@ JSON 写错时启动会报 `Invalid config` 并指出文件位置，不会用默
 
 流式 HTTP 请求默认允许 **300 秒读取空闲**，包括等待响应头。开始输出内容后，还有 **90 秒**等待下一个非空数据块的限制。持续收到数据时，整段回复可以超过 300 秒；非流式模型请求使用 300 秒总时限。
 
-流式 HTTP 请求共用进程内的 HTTP/1.1 连接池（按重定向等策略分开）。同一协议、主机和端口可以复用空闲的 TCP/TLS 连接，默认最多空闲 300 秒，服务端可能更早关闭。
+流式 HTTP 请求在进程内按策略分用三个连接池：默认重定向、不跟随重定向、单次 POST（不重定向且禁用 HTTP 库内部重试）。同一池内，协议、主机和端口相同时可以复用 TCP/TLS 连接，例如 HTTP/1.1 长连接。每个主机最多保留 32 条空闲连接，这不是并发上限。默认最多空闲 300 秒，服务端可能更早关闭。这个设置不控制 WebSocket。
 
-内置 Chat Completions、Responses（含 Codex）、Anthropic Messages、Google Gemini 和 Bedrock Converse Stream 均支持内容前重连。网络、HTTP 和内容前断流共用 `max_retries`（默认 7，含首次最多 8 次）。只有助手角色而无内容的 Chat Completions 也可重连。内容前的瞬时过载、限流或带 `retry-after` / `retry-after-ms` 的错误事件可按服务端指定时长等待（上限 300 秒，可取消）。思考、工具参数和文本都算内容；内容开始后、非瞬时错误或结束标记之后，不适用此重连规则。详细状态码见[故障排查](./troubleshooting.md#自动重试的范围与上限)。
+内置 Chat Completions、Responses（含 Codex）、Anthropic Messages、Google Gemini 和 Bedrock Converse Stream 均支持内容前重连。网络、HTTP 和内容前断流共用 `max_retries`（默认 7，含首次最多 8 次）。内容前的瞬时过载、限流或带 `retry-after` / `retry-after-ms` 的错误事件可按服务端指定时长等待（上限 300 秒，可取消）。详细状态码见[故障排查](./troubleshooting.md#自动重试的范围与上限)。
+
+只有助手角色的 Chat Completions 还不算开始输出。Responses 通过 HTTP 或 WebSocket 只返回空推理项或加密推理、没有推理正文或摘要时，临时断流也可在剩余额度内重试，丢弃这次尝试的临时状态。已输出的思考文字、工具参数和回答正文都算内容。这条规则不重放已交付的文字或已开始的工具调用，也不适用于非瞬时错误或结束标记之后的断流。
 
 在工作目录（`-C` 切换后）的 `config/orchestration.toml` 修改 `[http]`，没有该文件时也会查找上一级目录下的同名配置。重启后生效，代理环境变量也应在客户端首次初始化前设置。已有文件只修改 `[http]`，新建示例：
 

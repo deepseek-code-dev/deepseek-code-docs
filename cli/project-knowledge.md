@@ -1,6 +1,8 @@
 # 项目知识：概览与区域卡片
 
-项目知识**默认关闭**。要让新会话使用仓库里的概览和卡片，运行 `dcl config set knowledge.enabled true`，或在会话的 `/config` 中打开 **Project knowledge**。关闭时不会注入知识块，也不会提示卡片变化或建议读卡；`dcl doctor knowledge` 仍能检查文件。为什么改为默认关闭，见[两轮对比实验](../development/project-knowledge-evaluation.md)。
+项目知识**默认关闭**。要让新会话使用仓库里的概览和卡片，运行 `dcl config set knowledge.enabled true`，或在会话的 `/config` 中打开 **Project knowledge**。关闭时不会注入知识块，也不会提示卡片变化或建议读卡；`dcl doctor knowledge` 仍能检查文件。
+
+如果经常要在多个模块间找入口，可以先为一个区域写卡片，检查它能否减少重复搜索。概览会占用上下文，代码变化后还要维护卡片。只需记录某个已验证的修复时，用[项目经验](../development/experience.md)。
 
 想知道「请求从哪儿进、跨了哪些模块、改动后该跑哪些测试」，可以给这个区域写一张知识卡片。卡片和概览都放在仓库的 `.agents/knowledge/` 下，随代码提交。它们和[项目经验](./doctor.md#不经模型的检查)解决的问题不同：经验记一次故障的症状、根因和修复；卡片说明一片代码如何协同工作。
 
