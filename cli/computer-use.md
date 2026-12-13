@@ -141,15 +141,59 @@ dcl cua setup
 ### 第 1 步：保持 macOS 桌面已解锁（不要锁屏）
 - macOS 在锁屏状态（`CGSSessionScreenIsLocked = true`）下会屏蔽窗口帧渲染并隐藏非活跃窗口，导致截图全黑、部分应用窗口无法枚举。
 - 操作前请确保本机物理屏幕或屏幕共享会话处于**已登录且未锁屏**状态（不要合盖休眠，也不要仅通过无图形会话的纯 SSH 登录测试 GUI）。
-- 如果希望长时间无人值守运行（或笔记本插电合盖运行），请在「系统设置 → 锁定屏幕」中关闭或延长自动锁屏，并运行 `caffeinate -di` 防止系统与显示器空闲休眠：
-  ```bash
-  # 前台保持防休眠与防息屏（按 Ctrl+C 停止；注意 - 与 di 之间不要有空格）
-  caffeinate -di
+- **长期无人值守运行**需要同时关闭自动锁屏和空闲休眠，并让 `caffeinate` 在登录后自动常驻。只运行一次 `nohup caffeinate ... &` 在重启或重新登录后不会恢复。
 
-  # 后台常驻运行（不占用当前终端）
-  nohup caffeinate -di >/dev/null 2>&1 &
-  ```
-  > 笔记本合盖运行需连接电源并确保合盖不触发休眠/锁屏；合盖后可用 `dcl cua helper status` 确认 `screen_locked: false` 且 `ready: true`。
+  1. 打开 **系统设置 → 锁定屏幕**，把「开始屏幕保护程序」和「关闭显示器」设为**永不**，把「屏幕保护程序开始或关闭显示器后要求输入密码」也设为**永不**（不同 macOS 版本的项目名称略有差异）。
+  2. 关闭空闲休眠并确认：
+     ```bash
+     sudo pmset -a sleep 0 displaysleep 0 disksleep 0
+     pmset -g custom
+     ```
+     输出中 `sleep`、`displaysleep`、`disksleep` 应均为 `0`。
+  3. 创建 LaunchAgent，让 `caffeinate` 随图形登录启动，并在退出后自动重启：
+     ```bash
+     mkdir -p ~/Library/LaunchAgents
+     cat > ~/Library/LaunchAgents/local.caffeinate.plist <<'PLIST'
+     <?xml version="1.0" encoding="UTF-8"?>
+     <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+     <plist version="1.0">
+     <dict>
+       <key>Label</key>
+       <string>local.caffeinate</string>
+       <key>ProgramArguments</key>
+       <array>
+         <string>/usr/bin/caffeinate</string>
+         <string>-d</string>
+         <string>-i</string>
+         <string>-m</string>
+         <string>-s</string>
+         <string>-u</string>
+         <string>-t</string>
+         <string>31536000</string>
+       </array>
+       <key>RunAtLoad</key>
+       <true/>
+       <key>KeepAlive</key>
+       <true/>
+     </dict>
+     </plist>
+     PLIST
+     launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.caffeinate.plist
+     launchctl list | grep local.caffeinate
+     ps -axo pid,command | grep '[c]affeinate'
+     ```
+     `-d` 防止显示器休眠，`-i` 防止系统空闲休眠，`-m` 防止磁盘休眠，`-s` 仅在接通电源时阻止系统休眠，`-u` 声明用户活跃以保持显示器点亮；`-t 31536000` 让进程一年后自动重启一次。停止常驻可执行 `launchctl bootout "gui/$(id -u)/local.caffeinate"`。
+  4. 验证桌面操作仍可用：
+     ```bash
+     dcl cua helper status
+     dcl cua call diagnostics
+     ```
+     `diagnostics` 应返回 `screen_locked: false` 和 `ready: true`。
+
+- 注意事项：
+  - LaunchAgent 在用户**登录图形会话后**才启动，不是开机即启动。Mac 重启后仍需有人登录，computer-use 才能操作桌面。
+  - `caffeinate` 不能阻止合盖休眠。笔记本合盖运行需连接电源，并实机确认不会休眠；`sudo pmset -a disablesleep 1` 在部分机型上可用，但效果随系统和硬件而异，不能当作通用保证。
+  - 无人值守主机保持解锁状态时，任何能接触键盘的人都可操作桌面，请放在受控环境。
 
 ### 第 2 步：授予「辅助功能（Accessibility / macOS 27 为 Device Control and Data Access）」权限
 用于读取应用控件树（AX 树）并向目标应用投递键鼠事件：
