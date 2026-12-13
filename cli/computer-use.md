@@ -183,6 +183,14 @@ dcl cua setup
      ps -axo pid,command | grep '[c]affeinate'
      ```
      `-d` 防止显示器休眠，`-i` 防止系统空闲休眠，`-m` 防止磁盘休眠，`-s` 仅在接通电源时阻止系统休眠，`-u` 声明用户活跃以保持显示器点亮；`-t 31536000` 让进程一年后自动重启一次。停止常驻可执行 `launchctl bootout "gui/$(id -u)/local.caffeinate"`。
+
+     安装并加载后，终端中可以看到 plist 内容、`OK` 校验结果以及新的 `local.caffeinate` 进程：
+
+     ![macOS Terminal：查看 local.caffeinate.plist 并通过 launchctl 加载 LaunchAgent](../assets/cli/computer-use/macos-caffeinate-launchagent.jpg)
+
+     `pmset -g assertions` 会列出 `caffeinate` 持有的防休眠断言，`pmset -g custom` 中的 `sleep`、`displaysleep`、`disksleep` 应为 `0`：
+
+     ![macOS Terminal：caffeinate 的防休眠断言、pmset 休眠设置和运行状态](../assets/cli/computer-use/macos-caffeinate-assertions.jpg)
   4. 验证桌面操作仍可用：
      ```bash
      dcl cua helper status
