@@ -73,9 +73,9 @@ Linux 上可以显式开启[本地协调](./local-coordination.md)，再用 `dcl
 
 ### 媒体快照与采样
 
-迁移会话时保留 `data/media/`。历史消息通过引用复用这里的内容，文件按内容哈希去重。这里会保存 PDF 快照、小录音原件和采样的音频。对本地路径选取的视频，只保存元数据、抽取的画面和采样的声音，不备份整段视频。删除源文件不会清除已保存的采样。
+迁移会话时保留 `data/media/`。历史消息引用这里的 PDF 快照、小录音原件和采样的音频，文件按内容哈希去重。对于本机视频，应用保存元数据、抽取的画面和声音，不备份整段视频。这里也会缓存[逐帧扫描结果](./file-mentions.md#video-scan)和[语音转写](./file-mentions.md#audio)。删除源文件不会清除已保存的采样。
 
-要用 [Read 读取另一段](./tools.md#read-media)，还要保留原文件，路径、大小和修改时间都要与选取时一致。看到 `original media is gone or changed`，请重新附上文件。
+要用 [Read 读取另一段或按原始分辨率取图](./tools.md#read-media)，还要保留原文件，路径、大小和修改时间都要与选取时一致。看到 `original media is gone or changed`，请重新附上文件。
 
 ## 数据库表结构与自动升级
 

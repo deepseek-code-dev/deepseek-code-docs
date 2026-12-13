@@ -1,6 +1,6 @@
 # 请求记录
 
-请求记录把会话中的模型请求和响应保存到本机，适合排查请求失败、上下文压缩和工具调用问题。每次尝试单独保存。若使用 [Codex Responses](./providers.md#codex-responses-自动连接)，还能检查走的是 WebSocket 还是 HTTP、有没有只发送新增内容。
+请求记录把会话中的模型请求和响应保存到本机，适合排查请求失败、上下文压缩和工具调用问题。每次尝试单独保存。使用 [Responses（含 Codex）](./providers.md#codex-responses-自动连接)时，还能检查走的是 WebSocket 还是 HTTP、有没有只发送新增内容。
 
 ::: warning 隐私与分享
 请求体和响应正文**不脱敏**，可能包含完整对话、发给模型的文件内容、工具参数与工具结果，以及其中的密钥和个人信息。认证请求头（例如 `Authorization`、`Proxy-Authorization`、Cookie 和 API Key）会被移除，但这不代表整份记录已经脱敏。分享或上传前，请检查所有文件，只提供排查所需的内容。
@@ -106,7 +106,7 @@ dcl requests $sessionId
 
 - `.request.json`：完整请求体。HTTP 按原始字节保存；WebSocket 即使只发送增量，也保存**完整逻辑请求**，不是原始帧。
 - `.headers.json`：移除认证和可识别敏感信息后的请求头。
-- `.sse.txt`：Codex Responses 的两种传输都以 SSE 格式保存响应事件，WebSocket 事件会转成 SSE。HTTP 流按原始字节保存，二进制事件流不一定能当文本读。
+- `.sse.txt`：Responses 的流式事件按 SSE 格式保存，WebSocket 事件也会转成 SSE。HTTP 流按原始字节保存，二进制事件流不一定能当文本读。
 - `.response.json`：非流式响应或 HTTP 错误响应的原始正文；错误正文可能是纯文本或 HTML，不保证是有效 JSON。
 - `.meta.json`：请求用途 `purpose`、提供商和模型、会话与请求 ID、尝试次数 `attempt`、HTTP 状态 `http_status`、开始与结束时间、完成状态 `stream_completed` 和错误信息。可由 `started_at` 与 `ended_at` 的差值判断该次尝试的耗时；未结束时结束时间为空。元数据中的 URL 会去掉查询参数、片段和用户名密码。
 
@@ -117,7 +117,7 @@ dcl requests $sessionId
 查看 `.meta.json` 的 `sends`。它按顺序列出同一次尝试中的发送，例如续接被拒后重新发送完整输入，或回退到 HTTP。顶层同名字段只描述最后一次发送：
 
 - `transport` 是传输方式；`incremental` 表示是否只发送新增项；`previous_response_id` 指向续接的响应；`full_reason` 说明改发完整输入的原因（如有）。
-- `full_reason` 为 `connection_age` 表示连接已满 55 分钟，下次发送时主动换连接；`continuation_reset` 表示连接到期或上次响应找不到，已重连并重发。这两种完整发送都可以走 WebSocket，不能据此判断已回退到 HTTP。见 [Codex Responses 自动连接](./providers.md#codex-responses-自动连接)。
+- `full_reason` 为 `connection_age` 表示连接已满 55 分钟，下次发送时主动换连接；`continuation_reset` 表示连接到期或上次响应找不到，已重连并重发。这两种完整发送都可以走 WebSocket，不能据此判断已回退到 HTTP。见 [Responses 自动连接](./providers.md#codex-responses-自动连接)。
 - `bytes_sent` 计算请求载荷的 UTF-8 字节数，不含 TLS、HTTP 或 WebSocket 的封装开销。不要用 `.request.json` 的文件大小估算增量流量。
 
 ### 上下文压缩

@@ -2,6 +2,8 @@
 
 [OpenCode Go](https://opencode.ai/auth) 是一个模型聚合网关，一个 Key 可以调用 DeepSeek、GLM、Kimi、Grok、GPT、Claude、Gemini 等多家模型。它的模型分属四种协议，dcl 按所选模型自动切换协议和接口地址，不需要为每个协议单独建一个提供商。
 
+下文介绍直连预设。如果你通过本地网关统一使用 Responses，请[单独添加网关](./providers.md#local-gateway)，按网关的要求填写凭据和模型 ID。
+
 ## 准备 Key
 
 1. 打开 <https://opencode.ai/auth> 创建 API Key。
@@ -84,7 +86,7 @@ OpenCode 要求每个请求带一个稳定的会话标识，用于路由和 prom
 - 连接测试等无会话的模型请求回退为请求 ID；查询模型列表另用 `dcl-list-` 开头的标识；
 - 其他供应商不会收到这个头，也不会收到通用的 `x-session-id`、`session-id`、`thread-id`。
 
-遇到 `400 MissingSessionID` 时，检查 dcl 版本和中间代理是否保留了这个头。
+遇到 `400 MissingSessionID` 时，检查中间代理是否保留了这个头。自定义本地网关不是 OpenCode 预设，dcl 不会只因模型 ID 有 `opencode-go/` 前缀就加上这个头，请检查网关发给上游的请求。
 
 ## 常见错误
 

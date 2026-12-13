@@ -11,6 +11,7 @@
 ## 输入框
 
 - 输入框固定在底部。下方显示[权限模式](./permissions.md)、模型、思考等级和工作目录；`ask` 空闲时显示 `? for shortcuts`，运行中显示 `esc to interrupt`。窗口变窄会缩短目录或省略部分字段。
+- 上边框右侧的 `N% until auto-compact` 表示[离自动压缩还剩多少](./context-and-cost.md#接近上限的提示)。剩余 20% 以内才显示，超过 20% 就消失。左侧是浏览历史时的位置。宽度不够时先隐藏历史位置，再隐藏右侧提示。
 - `/` 补全每屏 5 项。空查询按名称排列，输入后依次优先匹配名称开头（短名优先）、单词开头、子串、按顺序出现的字符、说明。`↑` / `↓` 选择，`PageUp` / `PageDown` 翻页，`Tab` 补全；没有结果显示 `No commands match`。
 - `@` [引用文件](./file-mentions.md)，行首 `!` [直接执行命令](./shell-mode.md)，行首 `# ` [写项目说明](./memory-notes.md)。后两种不是给模型的普通问题。
 - 长输入自动折行，续行缩进两格。长粘贴只折叠新粘贴的部分，移动光标可展开编辑；粘贴中的换行不提交，另按 `Enter` 才发送全文。图片见[发送图片](./images.md)。
@@ -115,6 +116,18 @@
 - Bash 超过 3 秒会提示 `Ctrl+B to run in background · click to show output`，单击命令展开或收起最新输出。按 `Ctrl+B` 让命令继续在后台跑，模型可先做别的事；没有前台命令时分离整个会话。看到 `ctrl+x ctrl+s to send now` 时，2 秒内依次按两键可把命令转入后台并立即送达消息。
 - 中断按一次 `Ctrl+C` 即可，等待收尾。Unix 收到 `SIGTERM` 或 `SIGHUP` 时，前端从首次中断或终止请求起最多等约 5 秒。取消遇数据库锁时，已知锁错误和中断原因会写入任务的 `stderr.log`。Worker 要等前端接入并确认才启动请求；确认前超时或断开不会在稍后自动执行，可用 `dcl --resume 会话ID` 恢复再提交。
 
+### 复制会话或转到后台 {#fork-background}
+
+空闲时输入以下命令，提示里会给出可复制的命令：
+
+- `/fork`：复制会话，当前终端仍在原会话。用 `Open the copy:` 后的 `dcl --resume` 命令打开副本。
+- `/background`：保存当前会话并退出，稍后用 `Reopen:` 后的命令恢复。
+- `/fork 提示词` 或 `/background 提示词`：在副本里启动后台任务。用 `Follow it:` 后的 `/tasks show 任务ID` 看进度。有待答问题时才会再提示 `/tasks pending 任务ID`。
+
+窄窗口里，`Open the copy:` 和 `Follow it:` 可能缩写为 `Copy:` 和 `See:`。使用自定义数据目录时，恢复命令会带上 `--data-dir`。
+
+**运行中**单独输入 `/background` 只分离当前终端，原任务继续执行。用 `/tasks attach 任务ID` 或在原会话里用 `/continue` 接回，不会重跑。
+
 ### 后台任务面板 {#background-tasks}
 
 输入 `/tasks`。状态栏出现 `4 shells, 2 monitors · ↓ to manage` 等提示时，空输入框已到最新历史也可按 `↓` 打开。零项省略，窄窗口会换行或裁切。结束行的 `1 shell still running` 表示本轮结束后命令仍在运行。
@@ -122,7 +135,7 @@
 - **选任务**：默认选中第一个活动任务。`↑` / `↓` 选择，`Enter` 看详情，选中 `Earlier in this session (N)` 可展开或收起历史任务。`Esc` 关闭列表。
 - **读输出**：Shell 和 Monitor 详情有 `Status`、`Runtime`、`Script` 和 `Output`。列表标题最多 50 列，详情显示完整脚本。方向键滚动，翻页键翻页。也可点击记录中的 `Running in background` 展开状态、标准输出和错误输出，再次展开刷新，完成后仍可查看最终结果。
 - **返回或停止**：详情按 `←` 回列表保留选择；`Esc`、`Enter` 或空格关闭面板。列表和详情中 `x` 停止所选运行任务，结束后不再显示 `x to stop`。
-- **接回**：`/background` 分离当前终端视图，原 Worker 继续执行。`/tasks attach ID` 或当前会话的 `/continue` 接回，不重跑。要独立对话用 `/clear`。
+- **接回**：用 `/tasks attach 任务ID` 接回[已分离的任务](#fork-background)。要独立对话用 `/clear`。
 
 后台命令结束会显示完成、退出码或 `was stopped`。Monitor 输出显示 `Monitor event`，合并、续期和限流见[内置工具](./tools.md)。后台代理结束会写入报告。通知在下一个工具结果之后交给模型，空闲时自动开启下一轮，有草稿则等发送或清空。通知不进 `↑` 历史。刚恢复会话时例外，见[恢复与只读状态](#恢复与只读状态)。
 
@@ -177,7 +190,7 @@
 ### 任务与协作
 
 - `/plan [任务]` [进入计划模式](./plan-mode.md)，`/goal` 设定、查看或清除目标，`/btw 问题` 问不写入主对话的旁支问题，`/loop` [循环执行](./scheduling.md)，`/workflows` [查看、执行或停止工作流](./workflows.md)。
-- `/tasks` 后台任务，`/background` 分离当前执行，`/fork [提示]` 复制到后台会话，`/subtask 提示` 带上下文启动后台子任务，`/batch 指令` 规划隔离工作树任务，`status ID`、`run ID`、`cancel ID` 分别查看、运行、取消。
+- `/tasks` 后台任务，`/background [提示]`、`/fork [提示]` [复制会话或转到后台](#fork-background)，`/subtask 提示` 带上下文启动后台子任务，`/batch 指令` 规划隔离工作树任务，`status ID`、`run ID`、`cancel ID` 分别查看、运行、取消。
 - `/agents` 全部会话，`/subagents` 当前会话的直接子代理，`/role agent|router` 选择 Super Agent 角色；`/remote-control`（`/rc`）[远程控制](./remote-control.md)，`/im` [消息渠道](./im.md)。
 
 技能和项目别名按当前环境补充命令，不属于固定目录。例如先启用相应技能再用 `/code-review`、`/security-review` [审查代码](./code-review.md)或 `/deep-research` [联网研究](./web-search.md#deep-research)。

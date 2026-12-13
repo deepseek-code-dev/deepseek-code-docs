@@ -94,7 +94,9 @@ CLI 生成的话题名称会保存为会话标题；旧的默认 CLI 标题在�
 
 点**添加附件**选择 PDF、录音或视频，也可以把文件拖到输入框或粘贴剪贴板中的**文件**。粘贴路径文字不会添加文件。核对文件名，等上传完成再发送问题，例如“录屏里的错误提示是什么？”
 
-已知模型通常不用改[输入类型](../configuration/models.md#输入类型)。视频一般只发[采样画面和声音](../../cli/file-mentions.md#media)。要看长视频里的某几秒或 PDF 的某几页，请让助手用 [Read 指定范围](../../cli/tools.md#read-media)。若部分内容没发出，聊天区会显示原因。提示缺少解码工具时，请[安装 FFmpeg](../../cli/troubleshooting.md#ffmpeg)。
+视频在本机抽帧，不把原视频发给模型。可以说“[用原始分辨率读出报错](../../cli/file-mentions.md#video)”或“[逐帧找一闪而过的弹窗](../../cli/file-mentions.md#video-scan)”。不想处理声音时，不要先添加视频，直接给出助手可读的本机路径，要求用 `Read` [只看画面](../../cli/file-mentions.md#audio)。
+
+已知模型通常不用改[输入类型](../configuration/models.md#输入类型)。要看指定时段或 PDF 的某几页，请让助手用 [Read 指定范围](../../cli/tools.md#read-media)。若部分内容没发出，聊天区会显示原因。提示缺少解码工具时，请[安装 FFmpeg](../../cli/troubleshooting.md#ffmpeg)。
 
 - **大文件**：用本机 Desktop 的系统文件框选择，登记原路径供 `Read` 只读访问，不复制到上传目录。发送前不要移动原件。见[本地文件大小限制](../../cli/file-mentions.md#media-limits)和[媒体快照](../../cli/data-directory.md#媒体快照与采样)。图片预览和文本行数统计另有 5 MiB 限制。
 - **浏览器上传、拖放或粘贴文件**：每个最多 16 MiB，超限会提示且不上传。副本保存在执行端[数据目录](../../cli/data-directory.md)的 `data/uploads/`。首条消息发送前就能多选，选文件本身不创建会话。

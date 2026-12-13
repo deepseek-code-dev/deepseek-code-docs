@@ -90,6 +90,21 @@ dcl 的输出按以下方式转换为 Codex 条目：
 
 这些规则只对当前会话生效，不写入设置文件。回复 `decline` 时拒绝，条目状态为 `declined`。回复 `cancel` 时拒绝并中断回合。审批结束或回合先结束时，服务会发送 `serverRequest/resolved`。
 
+## 在 Rust 程序里复用 ACP 和 app-server {#rust}
+
+接入自己的引擎时，不必启动 `dcl` 子进程。[ACP 服务](./acp.md)用 `deepseek-code-acp`，Codex 兼容服务用 `deepseek-code-app-server`。两者都需要实现 `deepseek-code-headless` 的 `Engine`，再把引擎和 Tokio 输入、输出流传给 `serve(engine, options, input, output)`。
+
+只写 app-server 客户端时，用 `deepseek-code-app-server-protocol` 即可。它提供消息类型、方法名和错误码，不依赖服务端或 Tokio。
+
+在应用源码仓库根目录运行示例。前三条分别演示引擎、ACP 对话和 app-server 审批，最后一条测试客户端握手：
+
+```sh
+cargo run -p deepseek-code-headless --example engine
+cargo run -p deepseek-code-acp --example embed_acp
+cargo run -p deepseek-code-app-server --example embed_app_server
+cargo test -p deepseek-code-app-server-protocol --example client
+```
+
 ## 快速验证
 
 应用源码仓库的 `scripts/app_server_smoke.py` 会请求模型，默认自动接受审批。建议先在测试项目中拒绝审批：

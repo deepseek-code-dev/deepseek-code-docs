@@ -152,7 +152,7 @@ Anthropic Messages 接口要求工具调用之后紧接配对的结果。并行�
 
 普通模型请求遇到可恢复的连接或传输错误、超时、HTTP 408、临时限流的 429 和 5xx 时可重试。认证失败、余额或额度耗尽、参数错误、上下文超限和其他明确的 4xx 不按传输故障重复发送。[原生压缩](./context-and-cost.md#responses-原生压缩)和[上下文超限恢复](./context-and-cost.md#长任务中的自动处理)有独立处理方式。
 
-Codex WebSocket 报 400 时先看错误码。`websocket_connection_limit_reached` 表示连接到期，`previous_response_not_found` 表示找不到上次响应。两者都可以[自动恢复](./providers.md#codex-responses-自动连接)，不必因此缩短提示词或手动重发整轮。
+Responses 的 WebSocket 报 400 时先看错误码。`websocket_connection_limit_reached` 表示连接到期，`previous_response_not_found` 表示找不到上次响应。两者都可以[自动恢复](./providers.md#codex-responses-自动连接)，不必因此缩短提示词或手动重发整轮。
 
 默认连续失败后的等待依次为 2、4、8、16、32、64、128 秒，第 8 次尝试失败后结束。优先采用有效的 `Retry-After`，等待最多 300 秒，请求耗时另计。按 `Esc` 或 `Ctrl+C` 取消等待，不再发下一次。`[http]` 的 `max_retries` 和 `retry_base_backoff_ms` 可调整次数和基础间隔。内容前断流共用这份预算，内容开始后默认不重放；例外和配置位置见[流式请求超时与重试](./providers.md#流式请求超时与重试)。
 
@@ -160,7 +160,7 @@ Codex WebSocket 报 400 时先看错误码。`websocket_connection_limit_reached
 
 ### 核对尝试次数
 
-`after 4 attempts (3 retries)` 是首次加三次重试。不要把尝试次数当成 WebSocket 帧数或 HTTP 请求数：[Codex 自动回退](./providers.md#codex-responses-自动连接)可能在一次尝试中多次发送。用 `.meta.json` 的 [`sends`](./request-recording.md#核对增量发送) 区分。
+`after 4 attempts (3 retries)` 是首次加三次重试。不要把尝试次数当成 WebSocket 帧数或 HTTP 请求数：[Responses 自动回退](./providers.md#codex-responses-自动连接)可能在一次尝试中多次发送。用 `.meta.json` 的 [`sends`](./request-recording.md#核对增量发送) 区分。
 
 逐次诊断在数据目录的 `diagnostics/logs/request-attempts/<会话ID>.jsonl`，不依赖是否开启跟踪日志。按[本地请求 ID](./request-recording.md#在代理日志中关联请求)对照时间、尝试次数、耗时、已知状态、阶段、类别、等待及后续动作；回合另记完成、失败或取消。`response_received` 只表示已收到响应头。日志不含请求正文或任意服务端错误原文，仅保留允许的错误码、格式通过 UUID 校验的服务端请求 ID 和脱敏原因。拿不到的字段为 `unknown`，不要猜测。
 
@@ -187,7 +187,9 @@ ffmpeg -version
 ffprobe -version
 ```
 
-仍无法解码时，检查文件能否播放及执行端的 `PATH`。单个文件解码超过 30 秒会停止，改用 [Read 选短片段](./tools.md#read-media)。若提示 `this API does not accept audio`，应换用支持音频的接口，安装 FFmpeg 不能改变接口能力。
+仍无法解码时，检查文件能否播放及执行端的 `PATH`。普通抽样解码限时 30 秒，[逐帧扫描](./file-mentions.md#video-scan)限时 50 秒、最多 20 万帧。超限请用 [Read 选短片段](./tools.md#read-media)。
+
+看到 `Audio not sent` 时，检查模型和接口能否接收音频。不能直接听时，可以[配置语音转写](./file-mentions.md#audio)。看到 `Audio transcription failed` 时，检查转写接口和凭据，或缩短片段。
 
 ## 图片请求与终端文字显示
 

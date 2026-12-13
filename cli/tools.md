@@ -73,27 +73,31 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ### Read：按页或按时间读取 {#read-media}
 
-先了解录音或视频的内容时，让助手用 `Read` 只传文件路径，例如 `{"file_path":"demo.mp4"}`。省略 `start_seconds`、`end_seconds` 和 `fps`，可先看总时长和默认采样。视频默认从全片均匀抽取 8 帧，不只看开头。采样不代表听完了全部声音，请核对结果标出的音频时段。
-
-要看细节，再告诉助手具体时间或页码，不必用 `@` 附上整个文件。例如：
+告诉助手具体页码或时间，不必用 `@` 附上整个文件。例如：
 
 ```text
 用 Read 读 report.pdf 第 12–16 页，比较两张图的纵轴单位。
 用 Read 听 interview.wav 第 550 到 565 秒，逐字记录这段话。
-用 Read 看 demo.mp4 从 1:02:00 到 1:02:04 的画面，每秒取 2 帧，找出闪过的提示。
-```
-
-最后一例对应的工具参数如下：
-
-```json
-{"file_path":"demo.mp4","start_seconds":3720,"end_seconds":3724,"fps":2}
+用 Read 逐帧找 demo.mp4 里闪过的提示，再用原始分辨率看清文字。
 ```
 
 - **PDF**：`pages` 从 1 开始，如 `"4"` 或 `"12-16"`。超过 10 页必须指定，每次最多 20 页。空白或 `null` 等同于未指定。文字层直接提取，扫描页见[本地 OCR](./ocr.md)。
-- **音视频**：`start_seconds` 和 `end_seconds` 分别是起止时间，单位为秒，从 0 起算。指定时间或 `fps` 后，每次最多取 60 秒。只指定 `fps` 时从第 0 秒开始。长视频可分段读，例如先读 600–660 秒，再读 660–720 秒。
-- **视频细节**：`0 < fps ≤ 5`，最多在选段内均匀取 12 帧，每帧不超过 960 × 720 像素、512 KiB。达到上限后，缩短时间段比提高帧率更有效。模型会收到各帧时间和实际发送的音频范围。
+- **音视频**：只传 `file_path` 看[默认概览](./file-mentions.md#video)。`start_seconds`、`end_seconds` 是起止时间，从 0 秒算起，支持小数。普通选段最多 60 秒。只传 `fps` 时从第 0 秒开始。
+- **画面和声音**：`output` 选 `both`（默认）、`frames`（只看画面）或 `audio`（只听声音）。`resolution` 选 `standard`（默认）或 `original`（用原始分辨率读小字）。
+- **定时抽帧**：`0 < fps ≤ 5`，按指定频率每次最多取 12 张。结果给出续读起点时，用它作下一次的 `start_seconds`，保留其他参数。
+- **逐帧扫描**：`scan: true` [查找短暂变化](./file-mentions.md#video-scan)，可超过 60 秒，不用设 `fps`，不能配 `output: "audio"`。
 
-默认采样、文件限制和不同模型能收到的内容见 [PDF、音频和视频](./file-mentions.md#media)。换时间段要[保留原文件](./data-directory.md#媒体快照与采样)。
+下面每行是一次独立的 `Read` 调用：
+
+```jsonl
+{"file_path":"demo.mp4","start_seconds":35,"end_seconds":40,"fps":2}
+{"file_path":"demo.mp4","start_seconds":36,"end_seconds":37,"fps":1,"resolution":"original","output":"frames"}
+{"file_path":"demo.mp4","scan":true}
+{"file_path":"demo.mp4","scan":true,"start_seconds":120,"end_seconds":240,"resolution":"original"}
+{"file_path":"demo.mp4","start_seconds":120,"end_seconds":140,"output":"audio"}
+```
+
+只取声音或需要转写时，见[声音与转写](./file-mentions.md#audio)。换时间段或读取原始分辨率的画面要[保留原文件](./data-directory.md#媒体快照与采样)。
 
 ### 修改文件
 

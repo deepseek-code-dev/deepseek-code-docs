@@ -62,13 +62,13 @@ dcl -m openrouter::anthropic/claude-sonnet-4.5
 
 已知模型保留**自动（模型目录）**。自定义提供商也能按模型 ID 和协议匹配。例如 `gpt-6.3-astra` 使用 `openai-codex-responses` 时，默认支持文本、图片和音频，能看[视频采样画面](./file-mentions.md#media)。
 
-如果确认模型和接口都能接收录音，却看到 `Audio not sent: enable Audio`：
+看到 `Audio not sent` 时，如果接口不能接收录音，可[配置语音转写](./file-mentions.md#audio)。如果确认模型和接口都支持音频，请检查输入类型：
 
 1. 输入 `/provider`，在 **connected** 下选中提供商，按 `Enter` 进入模型列表。选中模型，按 `Ctrl+O`（`Inputs`）。新增模型时，在确认页按 `Ctrl+O`，用 `Tab` 移到**输入类型**。
 2. 按 `4` 勾选**音频**，检查还需要的**文本**和**图片**也已勾选。`1`–`5` 依次切换文本、图片、PDF、音频、视频。手动选择会替换整份列表，至少保留一项；刷新列表时同 ID 模型保留手动设置。
 3. 按 `Ctrl+S` 保存，不测试连接。要恢复自动识别，按 `0` 后再保存。`6` 单独切换**PDF 仅发送文本**，不随 `0` 重置。
 
-`?` 表示**未知**，不是明确不支持。默认仍会像发送普通图片一样尝试发送 PDF 页面图片和视频帧，但不假定支持 PDF 原件、音频或视频原件。已知列表里的空框才表示不包含该项。Desktop 的操作见[设置 → 模型](../desktop/configuration/models.md#输入类型)。
+`?` 表示**未知**，不是明确不支持。默认仍会像发送普通图片一样尝试发送 PDF 页面图片和视频帧，但不假定支持 PDF 原件或音频。已知列表里的空框才表示不包含该项。Desktop 的操作见[设置 → 模型](../desktop/configuration/models.md#输入类型)。
 
 ### 从 models.dev 添加第三方提供商
 
@@ -174,7 +174,7 @@ dcl config set model 'local::qwen3-32b'
 ```
 
 - 提供商 `id` 唯一，切换时用它（如 `/provider local`）。`enabled: false` 停用整个提供商。`default_provider_id` 指定默认项，未填时查找 `is_default: true`。
-- `provider_type` 表示接口类别（`openai`、`anthropic`、`gemini`）。`models[].api` 指定具体协议。标准 Responses、Gemini 等还需要相应的 `settings.builtinId`，建议用向导生成后再编辑。自定义 OpenAI 连接已提供地址和密钥、模型明确指定 `openai-codex-responses` 时，无需补 `builtinId`。地址和凭据规则见[保存一个提供商](#保存一个提供商-provider-add)。
+- `provider_type` 表示接口类别（`openai`、`anthropic`、`gemini`）。`models[].api` 指定具体协议。自定义 OpenAI 连接已提供地址和凭据，模型明确指定 `openai-responses` 或 `openai-codex-responses` 时，无需补 `settings.builtinId`。其他协议建议用[向导](#保存一个提供商-provider-add)生成后再编辑。
 - `models[].id` 是实际请求的模型 ID，`name` 仅供显示，`enabled: false` 的模型不在 `/model` 列表中。
 - `models[].input` 省略时自动识别，手填时写完整的[输入类型](#输入类型)，例如 `["text", "image", "pdf", "audio"]`。旧的 `supports_text`、`supports_vision` 不再决定输入类型。`pdf_text_only` 默认 `false`，`image_mode` 控制[图片直传或本地 OCR](./ocr.md)。
 - `context_window` 是上下文预算，`max_tokens` 是单次输出上限。显式值优先。CLI 新建的 `gpt-` 模型模板填入 258000；已保存但缺少窗口的模型按运行时能力或目录补值，例如 `gpt-6-astra` 为 256000、`gpt-6.2-astra` 为 258000。缺少输出上限时也可从目录补值，见[默认上限](./output-limit.md#默认上限)。
@@ -192,24 +192,27 @@ JSON 写错时启动会报 `Invalid config` 并指出文件位置，不会用默
 
 填服务商提供的 HTTP(S) 根地址，如 `https://api.openai.com/v1`。请求发往 `/responses`，仍用 `/models` 查询模型，不提供列表时手填 ID。Responses 支持工具和流式输出；过长的工具调用标识会映射为稳定的短标识，保持调用与结果配对。
 
-### Codex Responses 自动连接
+### 通过本地网关使用 OpenCode Go {#local-gateway}
 
-只有 `openai-codex-responses` 的流式对话和子代理回合会自动尝试 WebSocket。**保留现有 HTTP(S) 地址**，不用另填 WebSocket 地址、增加令牌或启动参数。标题、建议、压缩、分类、搜索、非流式调用和其他协议仍走 HTTP。
+如果本地网关把 OpenCode Go 模型统一接到 `/responses`，请另建连接，不要改[多协议预设](./opencode-go.md#四种协议与地址)。
 
-首次发送完整输入。若复用连接时，除输入外的请求字段不变，且新输入以“上次输入和服务端输出”开头，dcl 只发送上次响应 ID 和新增项（例如工具结果、提醒）。工具、指令、模型或历史变化时可能重发完整输入。**发送完整输入不代表已切回 HTTP**。
+1. 输入 `/provider add`，给网关取一个新 ID。**API** 选 OpenAI Responses，**Protocol** 选 `openai-responses`。
+2. **Base URL** 填网关的 API 根地址，保留网关要求的 `/v1` 等前缀，不再加 `/responses`。凭据填网关要求的环境变量名，例如 `env:MY_GATEWAY_KEY`。
+3. 从网关的模型列表选择，或手填它要求的完整模型 ID。若列表中有 `opencode-go/` 前缀，保留前缀。保存并切换后可用 `/test` 检查连接。
 
-一条连接一次只处理一个请求，子代理使用独立连接。取消回合、结束会话或连接空闲 5 分钟会关闭连接。即使一直有请求，连接建立满 **55 分钟** 后，下次发送也会换用新的 WebSocket，发送完整输入，不会在第 55 分钟打断正在生成的回答。换账号或凭据后不会续接原响应。
+以后用 `dcl -m 提供商ID::模型ID` 选择，不要再用 `--base-url` 或 `--api-format openai` 覆盖已保存的协议。网关只支持 Chat Completions 时，请改选该接口。切换 HTTP 和 WebSocket 不会改变接口协议。
 
-- 目标地址匹配 HTTP(S) 代理时直接用 HTTP，不绕过代理。
-- 服务不支持升级、连接失败或首个事件前就断开时，在同一次尝试中改用 HTTP 提交完整请求。本会话后续访问该端点继续用 HTTP。认证、权限和限流错误按正常规则处理。
-- 只收到开始事件、元数据或加密推理，还没有可见输出或工具调用时，网络断流会触发[常规重试](#流式请求超时与重试)。dcl 重连后发送完整输入。代理返回 `websocket_error`（即使带 502）也按断流处理。**同一会话在同一端点第二次发生这类断流后，从下一次尝试起改用 HTTP**，不影响其他会话，也不增加重试次数。
+### Responses 自动连接 {#codex-responses-自动连接}
 
-**连接到期或找不到上次响应。** `websocket_connection_limit_reached` 和 `previous_response_not_found` 即使带 HTTP 400，也不表示提示词有误。这两种中断不计入上面的断流次数。
+`openai-responses` 和 `openai-codex-responses` 的流式对话和子代理请求默认先试 WebSocket，不支持时自动改用 HTTP。**保留原来的 HTTP(S) 地址即可**，直连和通过 Responses 网关都一样。需要固定用 HTTP，在 `/config` 里改 [Responses transport](./settings.md#codex-responses-传输方式)。
 
-- 还没有可见输出或工具调用时，无论刚发的是完整输入还是增量，dcl 都会在同一次尝试中换一条 WebSocket，重发一次完整输入。再次遇到这类中断时，按剩余的常规重试次数处理。
-- 已有可见输出或工具调用时，不重放这一轮。dcl 保留已显示的文字，在恢复次数和回合限制内请模型从中断处继续。中断的响应中尚未执行的工具调用不会执行。取消后不会继续。
+- **何时回退**：服务不支持升级到 WebSocket，或在首个 Responses 事件前断开、超时或返回 `websocket_not_supported`，dcl 会在同一次尝试中用 HTTP 发送一次完整请求。等待首个事件最多 5.25 秒，含建立连接。同一进程会为该端点和模型记住结果 30 秒，之后可再试，不用新建会话。
+- **何时不回退**：认证失败、额度不足或模型错误不表示 WebSocket 不可用。服务已接受请求后断流，按[流式重试规则](#流式请求超时与重试)处理，不重放已交付的内容。
+- **哪些请求仍走 HTTP**：非流式请求、压缩、标题和建议等辅助请求。目标地址匹配系统转发代理时，也会通过代理走 HTTP，不绕过代理直连。
 
-需要固定 HTTP 或重新尝试自动连接，见[传输设置](./settings.md#codex-responses-传输方式)。判断实际传输和发送量，见[核对增量发送](./request-recording.md#核对增量发送)。
+每个会话单独复用连接。首次发送完整输入；请求的其他字段不变，且历史与上次输入、输出匹配时，只需用 `previous_response_id` 续接并发送新增输入。连接空闲 5 分钟或建立满 55 分钟后，下次请求会换连接。换连接、换凭据或改动历史都可能重发完整输入，**不代表切回了 HTTP**。见[核对增量发送](./request-recording.md#核对增量发送)。
+
+若在输出前遇到 `websocket_connection_limit_reached`（连接到期）或 `previous_response_not_found`（找不到上次响应），dcl 会换一条 WebSocket，重发一次完整输入。再次遇到这类错误时，按剩余的常规重试次数处理。
 
 ### Responses 推理状态与跨轮回放
 

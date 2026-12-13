@@ -26,7 +26,7 @@ dcl config set shell.toolDefault brush
 | `assistant_name` | `deepseek code` | [助手名称](#助手名称) |
 | `spinnerTipsEnabled` | `true` | 运行中是否在状态行下显示提示，见[运行提示](./tips.md) |
 | `promptSuggestionEnabled` | `true` | 一轮结束后是否生成下一句建议，见[建议补全](./suggestions.md) |
-| `codexTransport` | `auto` | [Codex Responses 传输方式](#codex-responses-传输方式)，可设为 `http` |
+| `responsesTransport` | `auto` | [Responses 传输方式](#codex-responses-传输方式)，可设为 `http` |
 | `requestRecording.enabled` | 未指定 | [请求记录的优先级与完全访问](./request-recording.md#优先级与完全访问) |
 | `idleCompaction` | `true` | 会话空闲时，在提示词缓存到期前压缩很长的对话，见[空闲时压缩](./context-and-cost.md#空闲时压缩) |
 | `summarize_long_command_output` | `true` | 为模型标出长命令输出中省略的字节、整行和相关原文，见[发给模型的工具结果](./context-and-cost.md#发给模型的工具结果) |
@@ -55,6 +55,7 @@ dcl config set shell.toolDefault brush
 |---|---|---|
 | Model | `model` | 当前模型；按[模型选择顺序](./providers.md#启动参数)确定，可用 `/model` 切换 |
 | Provider | `provider` | 当前模型绑定的提供商；`/provider` 管理连接 |
+| Responses transport | `responses-transport` | `auto` 自动选择 WebSocket 或 HTTP；`http` 只用 HTTP。见[传输方式](#codex-responses-传输方式) |
 | Language | `language` | `auto` 跟随系统、`en` 英文、`zh` 中文。`/config language zh` 立即切换界面和重连提示；写入 `config/config.json`，选 `auto` 清除该字段 |
 | Assistant name | `assistant_name` | 自定义单行名称，初值见[设置文件](#config-settings-json) |
 | Permission mode | `permissions` | 初始 `auto`；面板轮换 `ask`、`accept-edits`、`plan`、`auto`、`dont-ask`，不含 [bypass](./permissions.md) |
@@ -127,35 +128,35 @@ dcl config set assistant_name ""          # 恢复默认名称 deepseek code
 
 读取空闲超时、连接池和恢复策略见[流式请求超时与重试](./providers.md#流式请求超时与重试)。引擎读取的 `config/orchestration.toml` 与数据目录中多代理用的 `config/orchestrator.toml` 不是同一个文件。
 
-### Codex Responses 传输方式
+### Responses 传输方式 {#codex-responses-传输方式}
 
-`openai-codex-responses` 默认使用 `auto`，即[自动尝试 WebSocket](./providers.md#codex-responses-自动连接)。若网关不兼容，想固定用 HTTP，把以下字段合并到数据目录的 `config/settings.json`：
+在 `/config` 里选 **Responses transport**，按 `Enter` 或空格切换。也可以在会话里直接输入：
 
-```json
-{
-  "codexTransport": "http"
-}
-```
+- `/config responses-transport`：查看保存的设置。
+- `/config responses-transport http`：只用 HTTP。
+- `/config responses-transport auto`：恢复默认。标准 Responses 和 Codex Responses 的流式对话会[先试 WebSocket，不支持时自动改用 HTTP](./providers.md#codex-responses-自动连接)。
 
-环境变量 `DEEPSEEK_CODE_CODEX_TRANSPORT` 优先于文件。两处均用小写 `auto` 或 `http`。Linux / macOS 只为一次启动指定：
+**旧设置不再生效。** 在数据目录的 `config/settings.json` 中，把 `"codexTransport": "http"` 换成 `"responsesTransport": "http"`。要自动选择，删掉旧项即可。
+
+环境变量 `DEEPSEEK_CODE_RESPONSES_TRANSPORT` 优先于文件，接受小写 `auto` 或 `http`。例如 Linux / macOS 只为本次启动指定：
 
 ```bash
-DEEPSEEK_CODE_CODEX_TRANSPORT=http dcl
+DEEPSEEK_CODE_RESPONSES_TRANSPORT=http dcl
 ```
 
 Windows PowerShell：
 
 ```powershell
-$previous = $env:DEEPSEEK_CODE_CODEX_TRANSPORT
+$previous = $env:DEEPSEEK_CODE_RESPONSES_TRANSPORT
 try {
-    $env:DEEPSEEK_CODE_CODEX_TRANSPORT = 'http'
+    $env:DEEPSEEK_CODE_RESPONSES_TRANSPORT = 'http'
     dcl
 } finally {
-    $env:DEEPSEEK_CODE_CODEX_TRANSPORT = $previous
+    $env:DEEPSEEK_CODE_RESPONSES_TRANSPORT = $previous
 }
 ```
 
-若连接失败后已回退到 HTTP，要重试 WebSocket，请在 `auto` 下新建会话。用[请求记录](./request-recording.md#查看记录)确认实际传输方式。
+用[请求记录](./request-recording.md#查看记录)确认实际传输方式。
 
 ## 记忆开关
 
