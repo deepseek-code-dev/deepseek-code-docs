@@ -52,13 +52,25 @@ $env:DCD_AUTH_TOKEN = (dc-server --print-token)
 node bin/dsh-im-standalone.mjs --check
 ```
 
-看到 `Connected to deepseek-code`、`Workspaces` 和 `Model groups` 后进程退出是正常的。**这一步不连接 Discord，不创建聊天，也不验证模型能否回答。** 下文在终端二启动所选渠道，让它继承环境变量。`DCD_AUTH_TOKEN` 只用于访问 `dc-server`，不能拿它登录 Discord，也不要把 Discord Bot Token 填到这里。
+看到 `Connected to deepseek-code`、`Workspaces` 和 `Model groups` 后进程退出是正常的。**这只表示后端可达，不会创建聊天，也不验证模型能否回答或 Discord 能否收发消息。**
+
+![运行 --check 后终端显示已连接到 deepseek-code，列出 1 个工作区、0 个模型组](../assets/im/discord/check.png)
+
+如果模型组数量也为 0，先检查 `dc-server` 所用数据目录中的模型配置。下文在终端二启动所选渠道，让它继承环境变量。`DCD_AUTH_TOKEN` 只用于访问 `dc-server`，不能拿它登录 Discord，也不要把 Discord Bot Token 填到这里。
 
 ## 3. 接入 Discord
 
 ### 配置机器人
 
-1. 在 [Discord Developer Portal](https://discord.com/developers/applications) 创建或选择应用，在 **Bot** 页取得 Bot Token。不要使用用户令牌、Application ID 或 Client Secret。
+在 [Discord Developer Portal](https://discord.com/developers/applications) 的 **Applications** 页面选择已有应用，或点击 **New Application** 新建应用。
+
+![Discord 开发者门户的 Applications 页面和 New Application 按钮](../assets/im/discord/portal.png)
+
+新建时，在 **Create a new app** 对话框中输入应用名（例如 `DSH Demo`）。请本人阅读条款，同意后再勾选确认并点击 **Create**。
+
+![Create a new app 对话框，应用名为 DSH Demo，下方有条款确认框和 Create 按钮](../assets/im/discord/new-application.png)
+
+1. 在应用的 **Bot** 页取得 Bot Token。不要用用户密码、用户令牌、`dc-server` 访问令牌、Application ID 或 Client Secret 代替。
 2. 在 **Bot → Privileged Gateway Intents** 打开 **Message Content Intent**，保存设置。若 Discord 要求审核，先取得批准。
 3. 用带 `bot` scope 的安装链接把机器人加入测试服务器。检查目标频道的实际权限：**View Channel**、**Send Messages**、**Read Message History**、**Create Public Threads** 和 **Send Messages in Threads**。状态表情还需要 **Add Reactions**，发送附件需要 **Attach Files**。
 
@@ -82,7 +94,17 @@ export DSH_IM_BACKEND=deepseek-code
 dsh web
 ```
 
-PowerShell 用 `$env:DSH_IM_BACKEND = "deepseek-code"`，再运行 `dsh web`。刷新页面，打开 **设置 → IM机器人 → Discord**，填入 Bot Token 并连接，再选择工作区和模型。
+PowerShell 用 `$env:DSH_IM_BACKEND = "deepseek-code"`，再运行 `dsh web`。
+
+刷新页面，打开 **设置 → IM机器人 → Discord → 手动接入**。列表为空时也可以点击 **填写 Bot Token**。
+
+![Discord 手动接入页面，机器人列表为空，显示「填写 Bot Token」入口](../assets/im/discord/manual.png)
+
+输入 **Discord Bot Token**，点击 **绑定并连接**。输入框为空时，按钮不可用。
+
+![Discord Bot Token 输入框为空，「绑定并连接」按钮处于禁用状态](../assets/im/discord/bind.png)
+
+绑定后选择工作区和模型。绑定成功不代表消息收发正常，请按下文「分步验证收发」测试。
 
 `DSH_IM_BACKEND` 影响这个宿主中使用同一后端选择逻辑的渠道，不只影响 Discord。渠道配置中的 `backend: 'deepseek-code'` 优先于环境变量；两者都未设置时默认使用 `dsh`。修改变量后要重启宿主，单独运行 `--check` 不会切换后端。
 
