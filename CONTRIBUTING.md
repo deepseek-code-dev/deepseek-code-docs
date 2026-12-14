@@ -34,4 +34,4 @@ npm run preview
 
 检查器核对本地链接、图片、锚点、导航覆盖、资源引用和私人路径。构建成功后，在 <http://localhost:4174/> 从导航进入改动页，点击文内链接和锚点，刷新深层页面，检查截图和窄屏排版。不要提交 `.vitepress/dist/`、编辑器设置或本机测试数据。
 
-按主题提交，在 GitHub 向 `main` 发起 Pull Request，说明读者遇到的问题、修改的页面、核对依据、已运行的检查及未验证项。合并到 `main` 会自动发布到正式站点。只报告问题时，请[提交 Issue](https://github.com/litongjava/deepseek-code-docs/issues)并提供页面链接和复现步骤。
+按主题提交，在 GitHub 向 `main` 发起 Pull Request，说明读者遇到的问题、修改的页面、核对依据、已运行的检查及未验证项。合并到 `main` 会自动发布到正式站点。只报告问题时，请[提交 Issue](https://github.com/deepseek-code-dev/deepseek-code-docs/issues)并提供页面链接和复现步骤。
