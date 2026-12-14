@@ -15,7 +15,7 @@
 - `x-dcl-request-kind` 区分 `turn`、`compaction` 和 `web-search`。同一轮工具循环共用 `x-dcl-turn-id`，新一轮或恢复执行会生成新值。手动压缩可按会话 ID 查。
 - `x-request-id` 与 `x-client-request-id` 标识一次模型请求，对应主循环请求详情中的 ID。网络重试保留它，`x-dcl-retry-count` 从 `0` 递增。
 
-一次请求可能包含多条消息和多个工具结果。消息 ID、工具调用 ID 和供应商响应 ID 分别用于存储消息、配对工具结果和定位响应，不能代替会话 ID。
+一次请求可能包含多条消息和多个工具结果。消息 ID、工具调用 ID 和供应商响应 ID 分别用于存储消息、配对工具结果和定位响应，不能代替会话 ID。区分固定示例、真实任务和压缩摘要，见 [CLI 与 Desktop 共享的主请求结构](../desktop/development/code-prompt.md#系统指令)。
 
 ## 开启与关闭
 

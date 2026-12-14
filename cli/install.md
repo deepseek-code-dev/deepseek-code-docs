@@ -35,6 +35,33 @@ cargo build --locked --release -p deepseek-code-cli
 
 默认产物在仓库的 `target/release/`。将该目录加入 `PATH` 或把可执行文件复制到已有的程序目录，再运行 `dcl --info`。下一步见[首次启动](./first-run.md)。
 
+## macOS：安装或原子升级 CLI
+
+构建发布版后，在应用仓库根目录执行。若 `/usr/local/bin` 已存在且可写，去掉下面的 `sudo`。先在目标目录写入临时文件，核对内容后再原子改名；前面的步骤失败就不会替换旧版。这里只更新 CLI，不需要重装 Computer Use Helper。
+
+```bash
+(
+  set -e
+  src=target/release/dcl
+  dst=/usr/local/bin/dcl
+  test -x "$src"
+  sudo mkdir -p /usr/local/bin
+  test ! -d "$dst"
+  tmp=$(sudo mktemp /usr/local/bin/.dcl.XXXXXXXX)
+  sudo install -m 0755 "$src" "$tmp"
+  cmp "$src" "$tmp"
+  sudo mv -f "$tmp" "$dst"
+  actual=$(command -v dcl)
+  echo "$actual"
+  test "$actual" = "$dst"
+  shasum -a 256 "$src" "$actual"
+)
+```
+
+确认输出路径为 `/usr/local/bin/dcl` 且两行 SHA-256 相同；仅凭版本号相同不能确认升级。路径不对时先检查别名和 `PATH` 顺序。
+
+已从该路径启动的交互 CLI 仍运行旧程序。在其输入框输入 `/restart --continue`，按原启动路径重启、恢复会话并自动继续一次。只恢复、不继续任务用 `/restart`。
+
 ## 没有 root 权限时的 Linux 构建
 
 如果系统缺少上面的 `-dev` 包而又无法使用 `sudo`，可以只下载包并解压到用户目录，再让 `pkg-config` 和链接器指向那里：

@@ -78,7 +78,7 @@ dcl config set shell.toolDefault brush
 | Editor mode | `editor` | 默认 `normal`，可选 `vim`；也可输入 `/vim` |
 | Prompt color | `color` | `default` 或 `red`、`orange`、`yellow`、`green`、`blue`、`purple`、`pink`、`cyan` |
 | Focus mode | `focus` | 默认 `off`，按 `Enter` 或空格切换 `on` / `off`；也可用 `/focus on` 或 `/focus off` |
-| Output style | `output-style` | 默认 `default`，另有 `explanatory`、`learning` |
+| Output style | `output-style` | 默认 `concise`，另有 `standard`（旧别名 `default`）、`explanatory`、`learning`；见[输出风格在请求中的位置](../desktop/development/code-prompt.md#用户消息和上下文) |
 | Terminal renderer | `tui` | 默认 `default`，可选 `fullscreen` |
 | Web search | `search` | 独立搜索初始 `not configured`；可配 `deepseek`、`openai`、`anthropic`，未单独配置不代表聊天模型不能搜索 |
 | Web fetch proxy | `fetch-proxy` | 默认无代理；输入 HTTP 代理地址或 `clear` 清除 |
@@ -118,7 +118,7 @@ dcl config set assistant_name ""          # 恢复默认名称 deepseek code
 
 交互会话中打开 `/config`，搜索 `assistant_name` 即可选中 **Assistant name**。也可以直接输入 `/config assistant_name` 查看当前名称，输入 `/config assistant_name 星河 助手` 设置，或输入 `/config assistant_name clear` 恢复默认；原来的 `assistant-name` 写法仍可用。
 
-修改会在下一轮生成提示词时生效，不改写会话历史。向内置提示词追加指令时仍使用这个名字；如果你用自定义文本完整替换了系统提示词，应用不会在其中插入或替换名字。
+修改会在下一轮生成提示词时生效，不改写会话历史。向内置提示词追加指令时仍使用这个名字；如果你用自定义文本替换了内置部分，应用不会在其中插入或替换名字。
 
 ## 请求记录
 
