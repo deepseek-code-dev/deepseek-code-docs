@@ -120,9 +120,13 @@ dcl requests $sessionId
 - `full_reason` 为 `connection_age` 表示连接已满 55 分钟，下次发送时主动换连接；`continuation_reset` 表示连接到期或上次响应找不到，已重连并重发。这两种完整发送都可以走 WebSocket，不能据此判断已回退到 HTTP。见 [Responses 自动连接](./providers.md#codex-responses-自动连接)。
 - `bytes_sent` 计算请求载荷的 UTF-8 字节数，不含 TLS、HTTP 或 WebSocket 的封装开销。不要用 `.request.json` 的文件大小估算增量流量。
 
+若随后看到 `purpose=suggestion`，这是独立的 [HTTP 建议请求](./suggestions.md#建议从哪里来)，不是主请求回退。对照最后一次成功主请求的 `.request.json` 核对完整前缀，不要只比较 WebSocket 增量帧。前缀相同不代表缓存命中。
+
 ### 上下文压缩
 
-开启记录后，摘要请求同样逐次保存，`purpose` 为 `compaction`。元数据中的 `compaction_stage`、`compaction_label` 可帮助区分分段摘要、合并、恢复和最终摘要；GPT Responses 原生压缩请求也会记录，可对照同一会话普通请求中的 `prompt_cache_key`。
+开启记录后，文字摘要和 Responses 原生压缩请求都以 `purpose=compaction` 逐次保存。用 `compaction_stage`、`compaction_label` 区分分段、合并、恢复、最终摘要和原生压缩（`native`）。原生请求可与主请求对照 `prompt_cache_key`。
+
+原生成功后若另做[用户输入精简](./context-and-cost.md#responses-原生压缩)，会多一条 `purpose=compaction-user-pruning`、`compaction_stage=user-pruning` 的记录，用量单独统计。只有 0 或 1 条真实候选时没有这条请求。核对原生响应的 `output` 和续接请求的 `input` 时，区分明文用户项、加密 `compaction` 项和宿主重新附上的提醒，不要按 `user` 条数判断是否漏发。
 
 每次压缩还会生成独立编号的 `compaction-NNNN.json`，包含触发原因、压缩前消息、压缩前 token 估算、开始与结束时间、完成状态、摘要和压缩后边界。`request_sequences` 关联这次压缩实际发出的请求序号，便于对照请求和响应；提交前取消或压缩未完成时，记录保持未完成状态。
 

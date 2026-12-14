@@ -60,7 +60,11 @@ cargo build --locked --release -p deepseek-code-cli
 
 确认输出路径为 `/usr/local/bin/dcl` 且两行 SHA-256 相同；仅凭版本号相同不能确认升级。路径不对时先检查别名和 `PATH` 顺序。
 
-已从该路径启动的交互 CLI 仍运行旧程序。在其输入框输入 `/restart --continue`，按原启动路径重启、恢复会话并自动继续一次。只恢复、不继续任务用 `/restart`。
+替换文件不会更新已运行的进程。在原交互终端输入 `/restart`，按原路径重启并恢复会话；需要自动继续一次时用 `/restart --continue`。普通 `dcl --resume` 只恢复会话，不触发下面的 worker 升级检查。
+
+在 macOS 上，显式重启只检查本会话由同一安装路径启动的常驻 worker，不接管 Desktop 或其他路径的 worker，也不会因重启而创建原本不存在的 worker。新终端进程比较自身与 worker 监督进程、引擎进程实际加载的 Mach-O 构建 UUID。两者都一致就复用；不一致时，确认空闲后才替换，再核验新进程并恢复供应商绑定。
+
+已接收或正在执行的回合、未结束的受管任务或后台 Hook、仅在旧进程内有效的 Bash 或编辑授权都会阻止替换。若无法确认进程身份、供应商绑定或升级结果，终端提示 `Worker upgrade not confirmed`，不会提交自动继续。用 `/tasks` 检查任务，按提示处理授权，空闲后再试 `/restart`。
 
 ## 没有 root 权限时的 Linux 构建
 
