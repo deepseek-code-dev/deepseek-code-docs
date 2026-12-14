@@ -70,9 +70,18 @@ node bin/dsh-im-standalone.mjs --check
 
 ![Create a new app 对话框，应用名为 DSH Demo，下方有条款确认框和 Create 按钮](../assets/im/discord/new-application.png)
 
-1. 在应用的 **Bot** 页取得 Bot Token。不要用用户密码、用户令牌、`dc-server` 访问令牌、Application ID 或 Client Secret 代替。
+1. 个人私测时，先在 **Installation → Install Link** 选择 **None** 并保存，再到 **Bot** 关闭 **Public Bot**，只允许应用所有者安装。不要为安装机器人而开启公开访问。
 2. 在 **Bot → Privileged Gateway Intents** 打开 **Message Content Intent**，保存设置。若 Discord 要求审核，先取得批准。
-3. 用带 `bot` scope 的安装链接把机器人加入测试服务器。检查目标频道的实际权限：**View Channel**、**Send Messages**、**Read Message History**、**Create Public Threads** 和 **Send Messages in Threads**。状态表情还需要 **Add Reactions**，发送附件需要 **Attach Files**。
+3. 在 **OAuth2 → URL Generator** 的 **Scopes** 中勾选 `bot`。在 **Bot Permissions** 中只选下图五项：**View Channels**、**Send Messages**、**Send Messages in Threads**、**Create Public Threads** 和 **Read Message History**。不需要 **Administrator**。
+4. 用应用所有者账号打开生成的授权链接，选择自己的测试服务器，点击 **Continue**。核对应用名、服务器名和五项权限，确认无误后点击 **Authorize**。这一步不需要改回公开安装链接。
+
+![Discord 安装授权页：将 DSH Demo 加入 DSH Demo Private Test，已勾选查看频道、发消息、在线程中发消息、创建公开线程和读取消息历史，底部为 Back 和 Authorize 按钮](../assets/im/discord/authorize.png)
+
+安装后，在目标频道核对机器人的实际权限。服务器角色和频道权限覆盖可能影响授权结果。状态表情还需要 **Add Reactions**，发送附件需要 **Attach Files**。
+
+连接时使用 **Bot** 页的 **Bot Token**，不是用户密码、用户令牌、`dc-server` 访问令牌、Application ID 或 Client Secret。令牌生成时只显示一次，请立即存入密码管理器，不要发到聊天或写进仓库。
+
+已有可用令牌就直接使用，无需重置。首次取用时若只有 **Reset Token** 入口，或令牌已遗失、泄露，可在此生成新令牌。重置可能要求本人完成多因素验证；成功后旧令牌立即失效，使用它的程序都要更新令牌。
 
 ::: warning 先限制谁能触发任务
 本地 Discord 独立启动器没有配置发送者白名单，也不读取 `dcl im` 的 `allowed_senders`。能私信机器人或在可见频道触发它的人，可能以服务器所有者的权限使用模型和工具。同一线程的参与者共享会话。只在可信环境使用，限制频道和私信访问；`--workspace` 指定项目目录，不是安全沙箱。
@@ -135,9 +144,13 @@ node bin/dsh-im-discord-standalone.mjs --workspace "D:\projects\demo"
 
 ### 分步验证收发
 
-1. 私信机器人发送纯文本 `/status`。它检查后端与当前绑定，不调用模型。若客户端拦截斜杠命令，可在测试频道从提及列表选中机器人并发送 `@机器人 /status`。回复里的「DeepSeek Harness」是固定文案，不能据此判断当前用了哪个后端。
-2. 在同一私信或刚创建的线程中发一个普通文字问题。看到最终答案，才说明本次模型调用和回复都成功了。
-3. 在服务器文字或公告频道中 @ 机器人提问。机器人会尝试从这条消息创建线程（Thread）。在**该机器人创建的线程**里可以直接追问；在其他人的线程里仍要 @ 它。创建线程明确失败时可能退回原频道并提示；结果不确定时先检查原消息下是否已有线程，不要重复提交任务。
+如果提及列表里有同名角色，在服务器成员列表中右键点击带 **APP** 标记的目标机器人，选择 **Mention**（提及），不要选角色或手打名称。
+
+1. **检查状态。** 私信机器人发送纯文本 `/status`。若客户端拦截斜杠命令，可在测试频道发送 `@机器人 /status`。它检查后端与当前绑定，不调用模型。回复里的「DeepSeek Harness」是固定文案，不能据此判断当前用了哪个后端。
+2. **验证回答。** 在服务器文字或公告频道中 @ 机器人提问，例如「只回复蓝莓」。机器人会尝试从这条消息创建线程（Thread）。进入该线程查看本次问题的最终答案，不能把 Gateway 就绪、创建线程或「处理中」当作回答成功。
+3. **验证会话复用。** 在该机器人创建的同一线程里，不用 @，直接问「上轮让你回复的词是什么？」并核对答案。在其他人创建的线程里仍要 @ 机器人。
+
+创建线程明确失败时，机器人可能退回原频道并提示。结果不确定时，先检查原消息下是否已有线程，不要重复提交任务。
 
 ## 4. 一条 Discord 消息如何往返
 
@@ -153,7 +166,7 @@ dsh-im          ── HTTPS：创建或编辑消息 ──────→ Disco
 3. **提交问题。** 适配器用服务器令牌设置 `Authorization: Bearer …` 和 `X-API-Key`。普通文字提问通过 `POST /api/chat` 发送 `conversation_id`、`messages` 和 `model`，有供应商信息时附带 `provider_id`。`session_origin.surface` 为 `dsh-im`；渠道和发送者等字段取决于上游是否提供，不能用它们代替访问控制。
 4. **流式回复。** `dc-server` 在本次 HTTP 响应中通过 SSE（服务器发送事件）返回数据。适配器把 `content_block_delta` 转成正文增量，把 `tool_use_start`、`tool_use_done` 转成工具事件，收到 `message_stop` 后结束本轮。`dsh-im` 通过 Discord REST API 创建占位消息，合并更新后用 `PATCH` 编辑它，长回复分条发送。回复不走 Gateway，也不是 `dc-server` 直接调用 Discord。
 
-独立启动器把会话绑定和已处理的消息 ID 保存在 `~/.dsh-im-standalone/discord_<机器人用户ID>-state.json`，重启后可复用。更改 `--workspace` 不会搬迁已有会话。这个文件可能含待处理消息，请限制读取权限。
+Discord 线程还在，不代表后端还保留着历史。重启后要复用原会话，需同时保留独立启动器的绑定文件 `~/.dsh-im-standalone/discord_<机器人用户ID>-state.json` 和 `dc-server` 数据目录中的对应会话。更改 `--workspace` 不会搬迁已有会话。绑定文件还记录已处理的消息 ID，可能含待处理消息，请限制读取权限。
 
 ### 审批、问答和会话命令
 
