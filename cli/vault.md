@@ -1,62 +1,98 @@
-# 凭据保管与授权（Vault）
+# 凭据保管与引用（Vault）
 
-在 `dcl` 空闲时输入 `/vault`，把令牌或密码存入本机保管库。以后在聊天里只说凭据名称。选择 **Auto** 后，在指定目标和操作内使用这条凭据，不需要每次再确认。不要把密码粘贴到聊天、命令行、配置说明或项目文件里。
+在 `dcl` 空闲时输入 `/vault`，把同一账号的令牌、用户名、密码等存为一条凭据的多个加密字段。聊天里只告诉 Agent 凭据名和字段名，例如：“用 `github` 的 `token` 字段检查 GitHub 登录是否有效，只报告结果。”不要把令牌贴进聊天、脚本或项目文件。
+
+**从旧版升级：旧凭据默认禁用。** 打开 `/vault`，逐条核对字段、用途和到期时间，确认仍需使用后再启用。新版没有独立的 `Policy`，不再按旧目标和操作限制用途，也无需登记接收程序。原有[工具权限检查](./permissions.md)不变。
 
 ## 第一次使用
 
-1. 单独输入 `/vault`。按 `K` 用系统密钥环，或按 `M` 设置至少 12 个字符的主密码并再次确认。SSH 终端或无桌面 Linux 上，系统密钥环不可用时选 `M`。
-2. 按 `A` 新增。用 `Tab`、`↑`、`↓` 移动，`←`、`→` 切换类型和策略。以检查一个需要令牌的接口为例，填名称 `health-check`，类型 `Bearer`，目标 `https://api.example.com/health`，操作 `GET`，策略 `Auto`。示例域名仅作占位，请换成你信任且有权访问的真实接口。
-3. 在 `Secret` 一栏输入令牌。`Username` 和 `Secret` 都只显示遮罩。按 `Ctrl+S` 保存，`Esc` 返回聊天。需要用户名和密码时选 `Basic`，分别填写这两栏。
-4. 告诉 Agent：“使用 health-check 检查已授权的健康接口，只告诉我 HTTP 状态。”它可以通过 `VaultList` 找到目标，再用 `VaultRequest` 提交请求。程序在发出请求前填入凭据，模型不需要知道原文。
+1. 单独输入 `/vault`，用 `↑`、`↓` 选择系统密钥环或主密码，按 `Enter` 确认。也可以直接按 `K` 或 `M`。选择主密码后，在同一页输入至少 12 个字符的密码，按 `Enter` 移到确认框，再输入一次并按 `Enter` 创建。两次不一致时只需重填确认框。
+2. 空列表按 `Enter` 新增，已有凭据时按 `A`。用 `↑`、`↓` 选 `GitHub`，按 `Enter`。面板会填好名称 `github`，光标直接落在 `token` 的输入位置。
+3. 输入令牌，界面只显示圆点。只需要令牌就按 `Ctrl+S` 保存，**没有填写的模板字段不会保存**。要一起保存用户名，先按 `Tab` 移到 `username`。也可以用 `↑`、`↓` 移到 `Save` 按 `Enter` 保存，`Esc` 取消。
 
-名称、说明、类型、目标、操作、策略和到期时间是**模型可见的元数据**。不要在这些字段中放令牌、用户名或密码。名称用 1–64 个英文字母、数字、点、下划线或短横线。到期时间填 Unix 秒，留空表示不过期。
+新凭据默认启用，用 `←`、`→` 切换。到期时间填 Unix 秒，留空表示不过期。禁用或到期后不能注入字段值。凭据名、说明和字段名对模型可见，不要写入秘密。
 
-## 管理与锁定
+## 平台模板与自定义字段
 
-- 列表中用方向键选择。`E` 或 `Enter` 编辑，`D` 后按 `Y` 删除，`H` 看审计，`L` 锁定当前进程。`Esc` 退出面板但不锁定；在表单内按 `Esc` 或 `Ctrl+C` 放弃未保存的编辑，`Ctrl+U` 清空当前输入。
-- 编辑时用户名、密码留空表示保留。更换类型或目标必须重新输入秘密，`Basic` 还要重填用户名。更新或删除会使待审批的旧请求失效。删除本机记录不会撤销服务端令牌，泄漏时还要去服务端吊销。
-- 主密码模式下，每次重新启动 `dcl` 或锁定后，打开 `/vault` 解锁一次。系统密钥环模式在系统允许时自动取钥，主动锁定后再次打开面板，密码留空按回车。操作系统仍可能要求解锁密钥环。
+- **GitHub、Gitee、GitLab**：`token`、`username`、`password`、`apikey`。
+- **Cloudflare**：`token`、`apikey`、`account_id`、`username`、`password`。API Token 和全局 API Key 是不同凭据，分别填在 `token` 和 `apikey`。
+- **Google**：`apikey`、`username`、`password`、`token`。
+- **DeepSeek、OpenAI、Anthropic、OpenCode**：`apikey`、`username`、`password`。
 
-也可以在独立终端维护，不需要先进入聊天：
+同一平台可以有多个账号。新增时将 `Name` 改为 `github-work` 等不同名称，引用也相应改为 `vault://github-work/token`。模板只预填名称和字段，不会登录平台或验证凭据。
+
+没有合适的模板就选 `Custom`，自己填写 `Name`、`Field 1` 和 `Value`。所有模板都可选 `+ Add field` 按 `Enter` 或用 `Ctrl+A` 追加字段；`Ctrl+D` 删除当前字段。自定义字段需要同时填写字段名和值。
+
+**修改凭据名**：在列表选中凭据按 `E`，光标会停在 `Name`。按 `Ctrl+U` 清空旧名，输入新名后按 `Ctrl+S` 保存，无需重填用户名或密码。名称已占用时不能覆盖，`Esc` 可取消。改名后旧的 `vault://` 引用失效，记得同步修改脚本和环境文件中的引用。
+
+编辑时同名字段的值留空会保留原值。按 `H` 查看审计，`L` 锁定，`D` 后按 `Y` 确认删除。删除本机记录不会撤销服务端令牌，泄漏时还要去服务端吊销。
+
+独立终端用 `dcl vault add` 选择平台，或用 `dcl vault add github` 直接打开 GitHub 模板。指定其他非平台名称会打开自定义表单。用 `dcl vault update github` 编辑已保存的字段，`dcl vault delete github` 删除。不要在命令行追加秘密。
+
+## Agent 如何查询凭据
+
+`/vault` 打开管理面板，`/dc-vault` 调用内置技能。Agent 用 [Brush](./settings.md#内置-brush-rust-posix-bash-shell) 内置命令查询。以下查询都支持 `--json`；普通终端把开头的 `dc-vault` 换成 `dcl vault`。
 
 ```sh
-dcl vault
-dcl vault list
-dcl vault add health-check
-dcl vault update health-check
-dcl vault audit
+dc-vault status                 # 查看保管库状态
+dc-vault list                   # 查看凭据列表
+dc-vault list github --json     # 查看指定凭据的元数据和字段名
+dc-vault exists github          # 检查凭据是否存在
+dc-vault exists github token    # 检查字段是否存在
+dc-vault get github token       # 返回 vault://github/token
+dc-vault audit                  # 查看审计记录
+dc-vault audit github           # 只看指定凭据的记录
 ```
 
-删除使用 `dcl vault delete health-check`，仍需确认。不要在命令后追加密码或令牌。独立命令退出后不会为另一个 `dcl` 进程解锁。
+**`get NAME FIELD` 只返回引用 `vault://名称/字段`，不返回明文。**
 
-## 授权范围
+如果登录需要账号和密码，Agent 会先单独查询目标凭据。查询失败不代表凭据不存在。若提示未解锁，在当前终端打开 `/vault` 解锁后重试。Brush 中的查询错误不会因后续 `; true` 变成成功，`exists` 未命中仍可用于条件判断。
 
-- **Auto**：只自动放行这条凭据明确允许的目标和操作。仍受[工具权限](./permissions.md)限制，不覆盖显式拒绝或额外确认。
-- **Ask**：每次使用前在当前终端确认一次，不保存为永久授权。无法交互、取消或超时都不执行。
-- **Deny**：禁止使用，保留记录以便以后恢复。到期、目标不符、操作未授权也会拒绝。操作留空即只保管。
+## Brush：直接运行外部程序
 
-`VaultRequest` 的 `credential` 是名称，`method` 使用大写的 `GET`、`POST`、`PUT`、`PATCH` 或 `DELETE`，`url` 必须与登记的 HTTPS 地址完全一致。多个操作以英文逗号分隔。地址不能带用户名、密码、查询参数或片段。除 GET 外可提交 JSON `body`。不允许自定义请求头，不跟随重定向，不使用环境代理。通用接口只返回 HTTP 状态，不把响应正文或标头交给模型。
+本机交互主回合的 Brush 在启动外部程序前解析参数和环境变量值中的引用，不对整段 Brush 脚本做替换。以下两种写法任选一种，给 GitHub CLI `gh` 传入令牌，只读请求当前用户信息，不打印响应正文。
 
-`Bearer` 和 `OAuth` 使用 Bearer 令牌（不自动刷新），`Basic` 使用用户名和密码，`ApiKey` 使用 `X-API-Key`。优先使用只读、短期、最小权限令牌。即使返回值只有状态，目标站点仍会收到凭据；允许写方法也意味着允许模型向该地址提交业务数据。不要把能执行任意操作的通用接口设成 Auto。
-
-## Cloudflare Pages
-
-使用单独的 `Bearer` 或 `OAuth` 条目。将下方的 `ACCOUNT_ID` 换成 32 位十六进制账号 ID，`my-site` 换成实际项目名。不要为 Pages 混用通用 HTTP 方法。
-
-- 列出项目：目标 `https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/pages/projects`，操作 `pages.list`。返回第一页的项目名和可用的分页标志。
-- 创建项目：目标 `https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/pages/projects/my-site`，操作 `pages.create`。创建指定名称的项目，生产分支为 `main`，不自动关联 Git 仓库。
-- 触发构建：使用同一项目级地址，操作 `pages.deploy`。需要**已经连接 Git** 的项目，触发生产分支构建，不上传本地目录，也不设置域名或 DNS。提交成功不等于构建已成功。
-
-例如把最后一条取名 `docs-build`，Agent 调用 `VaultExec` 时只需如下参数；换成另一个项目将被拒绝：
-
-```json
-{"credential":"docs-build","operation":"pages.deploy","project":"my-site"}
+```sh
+GH_TOKEN="$(dc-vault get github token)" gh api user --silent
+GH_TOKEN=vault://github/token gh api user --silent
 ```
+
+也可以显式使用 `dc-vault run [--env-file FILE] -- command ...`。不要把引用放在 `sh -c` 等脚本源码中。
+
+## 普通终端：必须用 run
+
+Bash、Zsh 等普通 Shell 不会自动解析引用。用 `dcl vault run` 启动程序，`--` 后面是程序和参数。例如：
+
+```sh
+GH_TOKEN=vault://github/token dcl vault run -- gh api user --silent
+```
+
+也可以在 `github.env` 中写一行 `GH_TOKEN=vault://github/token`，不存令牌。每行写一个 `NAME=value`，不执行脚本。只用可信的环境文件。
+
+```sh
+dcl vault run --env-file github.env -- gh api user --silent
+```
+
+## 浏览器
+
+[Browser 工具](./tools.md#browser)只解析 `args` 的值。假设已有 `demo` 凭据的 `password` 字段，先核对当前页面的域名和密码框，再传入引用：
+
+```js
+Browser({
+  description: "填写示例网站的登录密码",
+  args: { password: "vault://demo/password" },
+  code: "if (await page.evaluate(() => location.origin) !== 'https://example.org') throw Error('Unexpected site'); await page.getByLabel('密码').fill(browserUse.args.password)"
+})
+```
+
+带凭据的 Browser 调用只支持本机 dsb，只返回执行状态和绑定信息。用 `dsb` 命令行时，通过 `--arg password=vault://demo/password` 传参。在 Brush 中可直接运行，普通终端仍须用 `dcl vault run --` 启动 `dsb`。不要把字段值作为脚本结果返回。
 
 ## 存储和限制
 
-数据库在[数据目录](./data-directory.md)下的 `vault/credentials.db`。凭据记录和最近 1000 条审计事件用 AES-256-GCM 加密。系统模式将随机密钥交给 macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service；主密码模式用 Argon2id 和随机盐派生密钥。数据库不保存主密码或明文密钥。丢失主密码或对应的系统密钥后，单独复制数据库无法恢复凭据。
+数据库在[数据目录](./data-directory.md)下的 `vault/credentials.db`。凭据记录和最近 1000 条审计事件用 AES-256-GCM 加密。系统模式将随机密钥交给 macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service；主密码模式用 Argon2id 和随机盐派生密钥。丢失主密码或对应的系统密钥后，单独复制数据库无法恢复凭据。
 
-Vault 工具只在本机交互主会话的用户回合使用。解锁后前台会话在本进程执行，不把密钥交给常驻 worker。共享远程终端、子 Agent、后台任务、SDK 和 MCP 客户端不能借此取密。Vault 不隔离具有同一系统用户权限的程序，也不能阻止恶意程序读取键盘或进程内存。
+使用主密码时，在 macOS 和 Linux 上，通过 `/vault` 解锁后，同一系统用户、同一数据目录、同一 `dcl` 可执行文件的其他本机交互终端可以共用这次解锁。已经打开的会话从下一次手动提交开始可用。看到 `Credentials · Shared` 时可以查看列表和审计，修改凭据要回到解锁的终端。任一共享面板按 `L`，或退出持有密钥的终端，其他终端就不能再读取字段。
 
-`SshKey`、`Database` 目前只保管，操作留空，目标留空或填主机名。不会自动导入或改写现有的提供商、SSH、数据库、浏览器或 Cloudflare 配置。没有读取明文、向任意命令传密钥或自动填写浏览器密码的工具。
+Windows、SSH 和嵌套 CLI 不共享主密码解锁。独立的 `dcl vault` 命令不会继承面板的解锁；在交互终端按提示解锁。系统密钥环也可能要求解锁。子 Agent、后台任务、SDK 和 MCP 不继承前台引用权限。
+
+**只向可信程序和网站传递凭据。** 接收程序可以读取、保存和转发明文。命令行参数可能出现在进程列表中，优先用环境变量。输出遮罩只能减少意外显示，不能保护程序自己写入的文件、重定向或变换后的值，也无法隔离同一系统用户运行的恶意命令。不要打印环境变量、开启调试跟踪或回显字段；优先用只读、短期、最小权限令牌。
