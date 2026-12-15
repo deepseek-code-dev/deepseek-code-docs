@@ -197,6 +197,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ## 联网与专用工具
 
+- [Vault](./vault.md)：本机交互主会话按需加载 `VaultList` 查看元数据、`VaultRequest` 检查已授权的 HTTPS 接口、`VaultExec` 执行指定的 Cloudflare Pages 操作。工具只接受凭据名称，不接受密钥或密码。
 - [WebSearch](./web-search.md)：`query` 或 `queries`（1–5 项），可选 `allowed_domains`、`blocked_domains`。[WebFetch](./web-fetch.md)：`prompt` 加 `url` 或 `urls`（1–10 项），单页续读用 `offset`，PDF 可用 `pages`。
 - [MCP](./mcp.md)：`McpInstall` 传 `id`、`name`、`transport`；本地用 `command`、`args`、`env`、`cwd`，远程用 `url`、`headers`。`ListMcpResources` 需 `server_id`，`ReadMcpResource` 还需 `uri`。服务提供的工具名为 `mcp__服务名__工具名`。
 - [数据库](./database-tools.md)：`MySQL`、`Postgres`、`SQLite` 按操作选用 `action`、`name`、`sql`、`filter`。前两者另有 `host`、`port`、`username`、`password`、`database`、`timeout_ms`。MySQL 和 SQLite 有 `skip_column_names`，MySQL 还有 `ignore_warning`，Postgres 有 `tuples_only`。SQLite 用 `path`、`max_rows` 指定文件和行数上限。
