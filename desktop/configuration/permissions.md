@@ -39,13 +39,13 @@ Bash 审批显示说明和完整命令。未命中危险规则时可选**本会�
 
 打开输入框的权限菜单可查看**本会话 Bash**，点击**撤销本会话的 Bash 授权**即可撤销。显式询问或拒绝规则、工具禁用、Hook 与沙箱继续有效。
 
-## Python 代码审批
+## Python 与 Node 代码审批
 
-Python 审批显示完整代码，以及模型提供的 `env`、`cwd`、`interpreter` 或 `conda`。指定 `save_name` 时，核对**将写入**的目标，尤其是覆盖已有文件时。界面不知道工作目录时会显示占位路径 `<workspace>/temp/<save_name>`。
+Python 和 Node 审批显示完整代码，以及模型提供的 `env`、`cwd`、`interpreter`；Python 还可有 `conda`，Node 还可有 `description`、`timeout` 和后台运行意图。指定 `save_name` 时，核对**将写入**的目标，尤其是覆盖已有文件时；工作区已知时 Node 显示实际绝对路径，未知时显示占位路径 `<workspace>/temp/<save_name>`。
 
-- Python 审批不提供**本会话内允许**，批准只针对当前调用。长期放行 `Python(*)` 等价于允许执行任意代码，不能当作代码审查。
-- 计划模式默认拒绝 Python；需要执行时先切出计划模式。
-- Python 和 Bash 使用相同的[沙箱策略](../../cli/sandbox.md#平台没有可用的沙箱时)。Windows 没有可用后端：显式要求隔离时会报错；仅沿用默认设置时，命令在沙箱外运行。
+- 批准只针对当前调用，拒绝只拒绝当前调用并让模型收到结果；取消本轮会终止整个回合。Python 和 Node 审批都不提供**本会话内允许**。长期放行 `Python(*)` 或 `Node(*)` 等价于允许执行任意代码，不能当作代码审查。
+- 计划模式默认拒绝 Python 和 Node；需要执行时先切出计划模式。
+- Python 和 Node 都与 Bash 使用相同的[沙箱策略](../../cli/sandbox.md#平台没有可用的沙箱时)。Windows 没有可用后端：显式要求隔离时会报错，Node 不会先保存脚本；仅沿用默认设置时，命令在沙箱外运行。只读模式下 Node 可运行未保存的临时脚本，但拒绝 `save_name` 写入；受保护路径同样拒绝。
 
 ## 未加密的 HTTP 请求
 

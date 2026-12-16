@@ -9,7 +9,7 @@
 | `auto`（默认） | 本地规则放行读取、普通编辑和未命中[危险规则](./dangerous-commands.md)的 Shell 命令。危险命令、受保护路径编辑等要求确认。仅部分调用交给可选的[分类器](./auto-mode.md) |
 | `ask` | 读文件、搜索和工作区内的只读 Shell 命令通常直接执行；未授权的文件修改和其他命令先询问 |
 | `accept-edits` | 自动接受普通编辑，受保护路径仍会询问。Shell 查询同 `ask` |
-| `plan` | 查询、写指定计划文件、运行未命中危险规则的非 PTY Shell 命令。拒绝其他直接文件修改，不是只读沙箱。见[计划模式](./plan-mode.md) |
+| `plan` | 查询、写指定计划文件、运行未命中危险规则的非 PTY Shell 命令。拒绝 Python、Node 及其他直接文件修改，不是只读沙箱。见[计划模式](./plan-mode.md) |
 | `dont-ask` | 不询问：需要审批的调用一律拒绝，已放行的规则照常生效 |
 | `bypass` | 跳过常规审批和危险命令检查，保留显式拒绝、工具禁用及沙箱。不同于[完全访问](#完全访问) |
 
@@ -21,7 +21,7 @@
 
 只读的 shell 命令指 `ls`、`cat`、`grep`、`find`（不含 `-exec`、`-delete`）、`git status`/`log`/`diff` 等只查看内容的命令，用管道或 `&&` 连接时每一段都必须只读。在 ask 和 accept-edits 模式下，这类命令的路径参数还必须都在工作目录内：`cat /etc/hosts`、`ls ..`、以 `~` 开头或含 `$` 变量的参数仍然会询问。显式的 ask 或 deny 规则（例如 `/permissions ask Bash(ls *)`）优先。Plan 模式允许更广泛的非危险 Shell 命令，包括构建、测试和依赖安装，同时保留危险命令拦截和显式规则。
 
-`TodoWrite`、`TaskCreate`、`TaskUpdate` 只修改应用自己的记录，通常无需审批，Plan 期间仍受限制。允许启动 `Agent` 不等于批准它的每个工具调用。`Python` 也不按只读 Shell 命令处理，见 [Python 规则](#python-规则)。
+`TodoWrite`、`TaskCreate`、`TaskUpdate` 只修改应用自己的记录，通常无需审批，Plan 期间仍受限制。允许启动 `Agent` 不等于批准它的每个工具调用。`Python` 和 `Node` 也不按只读 Shell 命令处理，见 [Python 与 Node 规则](#python-与-node-规则)。
 
 ### GitHub 工具与 Bash 中的 gh 怎么选
 
@@ -146,8 +146,8 @@ src/calc.py
 选它会批准本次调用，在审批成功提交后切换模式并更新状态栏。首次设置与保留已有设置的区别见[自动模式](./auto-mode.md#使用)。
 
 ### 核对命令与其他审批入口
-- Bash 先显示说明，再在虚线之间显示完整命令；Python 显示完整代码、`env` 的键值、`cwd`、`interpreter` 或 `conda`，以及 `save_name` 将写入的 `temp/` 路径；其他工具显示工具名和格式化后的输入（最多 12 行）。
-- Python 审批不提供 **Allow for Session**，不能通过菜单记住整类调用。见 [Python 规则](#python-规则)。
+- Bash 先显示说明，再在虚线之间显示完整命令；Python 和 Node 显示完整代码、`env` 的键值、`cwd`、`interpreter` 和 `save_name` 将写入的 `temp/` 目标（Python 另有 `conda`，Node 另有 `description`、`timeout` 和后台意图），其他工具显示工具名和格式化后的输入（最多 12 行）。
+- Python 和 Node 审批不提供 **Allow for Session**，批准只针对当前调用，不能通过菜单记住整类调用；用户显式输入的 `Node(*)` 规则仍可用，但等价于允许任意源码。见 [Python 与 Node 规则](#python-与-node-规则)。
 - 文本审批时输入 `1`、`y`、`yes`、`是` 或 `允许` 仅放行这一次。选 `2` 前先看提示：`2 yes for this session` 只在本会话生效；`2 save project rule for this and future sessions` 对应菜单中的 `Always allow in this project: <规则>`，在本项目以后的会话中也生效。只有被采纳的答复才会保存规则。
 - 连接了[远程控制](./remote-control.md)时，远程客户端同样会收到这个请求，哪一方先回答就以哪一方为准。
 
@@ -214,14 +214,14 @@ dcl --permission-mode ask --allowed-tools "Bash(npm test)" --disallowed-tools "R
 - `Bash(git status:*)` 匹配命令本身和后接空格的参数，`Bash(git status *)` 也能匹配不带参数的命令。管道、重定向、命令替换、括号、换行等复杂输入不匹配带条件的 Bash 放行规则，但会保守地匹配带条件的询问或拒绝规则。Auto 对宽泛放行另有[限制](./auto-mode.md#规则)。
 - `WebFetch` 按域名匹配：`domain:example.com` 匹配这个主机，`domain:*.example.com` 匹配子域名，不含主机自身；解析不了的 URL 不匹配放行规则，但会匹配 deny 和 ask。
 
-### Python 规则
+### Python 与 Node 规则 {#python-与-node-规则}
 
-`Python(...)` 匹配的是入参 `code`，不是 shell 命令。代码无法像命令行那样做可靠的前缀审查：
+`Python(...)` 的 `code` 和 `Node(...)` 的 `code` 都按源码文本匹配，不是 Shell 命令。`Node` 不做路径 glob 校验，与 Python 一样对 `code` 去掉首尾空白后用同一套规则匹配；括号等标点按规则语法转义。代码无法像命令行那样做可靠的前缀审查：
 
-- `Python(*)` 和裸 `Python` 等价于放行任意代码；`Python(import *)` 之类的窄规则只按字符串前缀匹配，不能阻止代码在运行时执行其他操作。只在你确实信任这个会话时使用。
-- 代码中常见的括号、`;`、`$` 不会像 Bash 复合命令那样自动降级为询问；Python 规则的粒度实际上就是“放行/不放行”。
-- 真正的隔离靠[沙箱](./sandbox.md)和权限模式，不能把 Python 规则当代码审查。
-- Plan 拒绝 Python，显式放行也不能覆盖。Auto 下未预先授权的 Python 走分类器或人工确认，不等同于 Bash。
+- `Python(*)`、`Node(*)` 和裸工具名都等价于放行任意代码；`Python(import *)`、`Node(const *)` 之类的窄规则只按字符串前缀匹配。`Node(const *)` 只限制源码开头，不能约束后续语句、解释器或 `env`。只在你确实信任这个会话时使用。
+- 代码中常见的括号、`;`、`$` 不会像 Bash 复合命令那样自动降级为询问；两种规则的粒度实际上就是“放行/不放行”。`Bash(node:*)` 和 `Node(*)` 是不同工具，互不代替。
+- 真正的隔离靠[沙箱](./sandbox.md)和权限模式，不能把代码规则当代码审查。`Node` 不在只读工具名单中，也不获得自动编辑授权。
+- Plan 拒绝 Python 和 Node，显式放行（包括 `Node(*)`）也不能覆盖。Auto 下未预先授权的调用走分类器或人工确认，不等同于 Bash；Deny/Ask 规则优先于放行，Hook 与按有效输入复核继续生效。
 
 ## 受保护的编辑路径 {#始终需要确认的位置}
 

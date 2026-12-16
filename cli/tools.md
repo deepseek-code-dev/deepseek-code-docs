@@ -12,7 +12,7 @@
 |---|---|---|
 | 开 | 开 | 常驻。`Agent`、`AskUserQuestion`、`Bash`、`CompactContext`、`EnterPlanMode`、`ExitPlanMode`、`FileEdit`、`Glob`、`Grep`、`Read`、`SendMessage`、`Skill`、`TaskGet`、`TaskStop`、`TodoRead`、`TodoWrite`、`ToolLoad`、`WebFetch`、`WebSearch` |
 | 开 | 关 | 仍然常驻，无需加载。默认没有工具用这一组合 |
-| 关 | 开 | 列入按需目录，加载后从下一次请求开始使用。下文其他普通内置工具默认如此，包括 `Python`、`Monitor`、`GitHub` 和 `Browser` |
+| 关 | 开 | 列入按需目录，加载后从下一次请求开始使用。下文其他普通内置工具默认如此，包括 `Python`、`Node`、`Monitor`、`GitHub` 和 `Browser` |
 | 关 | 关 | 不列入目录，加载和直接调用都被拒绝。`ListDir` 默认如此，面板标为 `unavailable: neither resident nor discoverable` |
 
 **可用条件。** 还要看当前[模式](./modes.md)、宿主、子代理允许列表和会话状态。`ContextSearch` 需要历史存储；`ProposeGoal` 需要支持目标提议的交互会话；`CompactContext`、`Restart` 需要宿主支持相应会话操作。`Agent` 只提供给可委派且委派深度小于 2 的会话。`McpInstall` 需要顶层会话有 MCP 管理能力且未强制覆盖模式。检测到可用的 dsb 且没有用户覆写时，`Browser` 可提前常驻。角色专用工具见[下文](#角色专用工具)。
@@ -36,7 +36,7 @@ dcl config set tools.ListDir.on_demand false
 
 dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desktop/usage/skills#工具)共用[数据目录](./data-directory.md)下的 `config/customization.json`。只保存改动项。文件有语法错误时会报错并停止本轮，不会回退到全部启用。
 
-旧 `disabled_tools` 中的内置工具按“启用关、按需加载开”解释。保存工具页或执行 `config set tools.…` 时才迁移为 `tool_loading` 中的开关，单独保存提示词不迁移。未知名称及 MCP 等非内置名称仍保留在禁用列表中，不提供也不能调用。
+旧 `disabled_tools` 中的内置工具按“启用关、按需加载开”解释。保存工具页或执行 `config set tools.…` 时才迁移为 `tool_loading` 中的开关，单独保存提示词不迁移。未知名称及 MCP 等非内置名称仍保留在禁用列表中，不提供也不能调用。内置工具与已保存的自定义工具同名（如自定义 `Node`）时，不会发布两个同名定义，也不会把旧自定义命令当作内置工具执行；原定义保留并给出改名诊断，改名后可继续使用。
 
 <span id="工具目录与搜索"></span>
 
@@ -119,7 +119,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 前台命令间保留工作目录，不保留变量。同批前台调用都从批前目录开始，批末才提交目录变化；显式后台任务从工作区开始。目录超出项目时下一次调用会重置并提示 `Shell cwd was reset to …`。长输出摘要耗时达到 10 秒时附 `Elapsed:`。bash、zsh 和 Git Bash 使用 `pipefail`，下游提前关闭管道可能出现 141，检查 `pipeline_sigpipe`、`success` 和已返回的内容。
 
-冗余 `cd`、等待轮询、反复嵌套 PowerShell、内联 Python、拆散前台命令或串行只读搜索可能触发临时提醒。同类提醒有 4 轮冷却期，不属于命令输出。独立读取可批量提交；命令有依赖时用 `&&` 遇错即停，`;` 则继续。`brush` 中可串联 `dc-read`、`rg`、`dc-glob`。Windows 路径用 `D:/…`，不用 `/d/…`。
+冗余 `cd`、等待轮询、反复嵌套 PowerShell、内联 Python 或 Node、拆散前台命令或串行只读搜索可能触发临时提醒。同类提醒有 4 轮冷却期，不属于命令输出。独立读取可批量提交；命令有依赖时用 `&&` 遇错即停，`;` 则继续。`brush` 中可串联 `dc-read`、`rg`、`dc-glob`。Windows 路径用 `D:/…`，不用 `/d/…`。
 
 ### Monitor
 
@@ -141,6 +141,26 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 - `save_name` 把脚本保存在工作区 `temp/` 下，返回 `script_path`。相对 `.py` 路径最多 200 字节、8 层目录，不含 `..`，拒绝符号链接。会创建目录并**覆盖同名文件**。省略则使用临时文件，前台结束后删除，`script_saved` 为 `false`。
 - `env` 在启动前合并到继承环境，最多 32 个键、总计 16 KiB，不得设置宿主保留的后台变量。`PYTHONPATH` 按 `cwd`、传入值、继承值的顺序去重合并。
 - `timeout` 为 1–600000 毫秒，前台默认 120000；`run_in_background:true` 时默认不限时。输出捕获和任务查询同 Bash。`Python(*)` 放行的是任意源码，不是 Shell 命令；[计划模式](./plan-mode.md)默认拒绝，不能用 `dangerouslyDisableSandbox`。
+
+### Node
+
+`Node` 用宿主 Node.js 直接运行必填的非空白 `code`，不经过 Shell，默认按需加载，可用 `ToolLoad({"names":["Node"]})` 加载；加载不授予执行权限。每次调用启动新的 Node 进程，不保留上次的变量。可选参数为 `save_name`、`env`、`interpreter`、`cwd`、`timeout`、`run_in_background` 和 `description`。`cwd` 默认为会话工作区，须是工作区或允许目录内的现有目录，相对路径按会话工作区解析，`process.cwd()` 指向它；标准输入为空，`fs.readFileSync(0)` 读到零字节，源码不会经标准输入传入。
+
+未指定 `save_name` 时，源码作为 `snippet.cjs` 在私有系统临时目录中按 CommonJS 执行，因此即使工作区为 `"type":"module"` 或处于只读模式也能运行；临时目录在进程结束后删除。例如：
+
+```jsonl
+{"code":"console.log(process.cwd(), __filename)"}
+{"code":"import { readFile } from 'node:fs/promises';\nconsole.log(await readFile('package.json', 'utf8'))","save_name":"example.mjs"}
+```
+
+- **输出**：用 `console.log` 打印。文件中的 `6 * 7` 不会隐式输出，也没有 `node -p` 的表达式回显；应写 `console.log(6 * 7)`。结果保留 stdout、stderr、退出码或信号，非零退出（包括 Node 自身的 141）按失败处理。`env` 在启动前传入，最多 32 个键、总计 16 KiB，不得设置宿主保留的后台变量，输入会出现在调用记录里。
+- **保存与模块格式**：`save_name` 是会话工作区 `temp/` 下的相对路径（不随 `cwd` 改变），支持 `.cjs`、`.mjs`、`.js`，最多 200 字节、9 个非空路径分量。`.cjs` 按 CommonJS 执行，`.mjs` 按 ESM 执行，可静态 `import` 和使用顶层 `await`；`.js` 由当前 Node 版本按所在包的 `package.json` 和模块检测决定，需要确定语义时显式写扩展名。CommonJS 中 `__filename`、`__dirname` 指向真实入口文件，ESM 用 `import.meta.url`。保存会创建父目录并原子替换已有普通文件，返回绝对 `script_path` 和 `script_saved:true`，文件在调用结束后保留；未保存时 `script_saved` 为 `false`。拒绝绝对路径、盘符/设备路径、`..`、符号链接和非普通目标，同一目标的并发写入会等待或报忙。
+- **模块解析**：相对 `import` 和 `require('./x')` 从入口文件所在目录解析，`cwd` 只影响 `process.cwd()` 和相对文件 I/O。CommonJS 除 Node 正常的文件相对查找外，还合并 `NODE_PATH`：`cwd/node_modules`、`cwd` 到工作区的各级祖先 `node_modules`、`<工作区>/node_modules`、本次传入的 `NODE_PATH` 和历史 `NODE_PATH`，去重保序；工作区外的允许 `cwd` 只加自己的 `node_modules` 和工作区的 `node_modules` 条目。ESM 不使用 `NODE_PATH`：`<工作区>/temp/` 下的 `.mjs` 按自身祖先链找到工作区根 `node_modules`，把 `cwd` 设为兄弟包不会改变静态 `import` 的位置。为 monorepo 中的某个包锚定 CommonJS 解析时，用该包内绝对文件名调用 `createRequire`。
+- **解释器**：v1 没有 `node.path` 设置。省略 `interpreter` 时在启动器 PATH 中查找 `node`（Windows 为 `node.exe`），跳过 `.cmd`/`.bat` 包装器；已激活的 nvm、fnm、Volta 或 mise 只要在 PATH 上提供可用可执行文件即可。GUI 的 PATH 可能不同，可传绝对 `interpreter`（路径可含空格）或单个可执行名；显式选择在应用本次 `env` 前解析，裸名按宿主 PATH 查找，失败时直接报错而不回退默认。结果中的 `interpreter`、`interpreter_source`、`interpreter_changed` 可核对实际选择。
+- **超时与托管任务**：`timeout` 为 1–600000 毫秒，前台默认 120000。受管会话中它是等待上限，到时仍在运行就转为受管任务并返回任务 ID；非受管前台调用到期会终止进程树。显式 `run_in_background:true` 立即启动受管任务，此时 `timeout` 是可选的执行时限，省略则不设。可用 `TaskGet`、`TaskStop`、日志和完成通知，任务标签依次取 `description`、`save_name` 或 `Run Node`，任务元数据不保存源码和 `env`。未保存脚本的临时目录由进程所有者持有，正常结束、取消、硬超时或 `TaskStop` 后清理，转入后台的任务在终止后清理。
+- **与 ToolScript、Bash 的分工**：`Node` 启动新的宿主进程，可用 Node API 和项目已安装的包；`ToolScript` 是有界的 QuickJS 环境，用于在脚本里调用其他工具，不是通用 Node.js 环境。需要 Shell 管道、重定向、脚本参数、包管理器命令或 Node CLI 标志时用 `Bash`。
+- **临时提醒**：模型在前台 `Bash` 中单独用 `node -e`、`--eval`、`-p`、`--print` 或 heredoc 执行片段（可带简单 `cd … &&`），累计第二次时会收到改用 `Node` 的建议，同批两次也算。提醒不属于命令输出，接下来 4 个工具轮次内不重复。脚本文件、额外参数、管道或其他复合命令不计入；`Node` 既不能调用也不能加载时不提醒。
+- **权限与沙箱**：`Node` 按源码文本匹配规则，不能像 Shell 命令那样逐段审查；`Node(*)` 和裸 `Node` 放行任意源码，[计划模式](./plan-mode.md)拒绝，审批不提供本会话整类放行。见 [Python 与 Node 规则](./permissions.md#python-与-node-规则)和 [Node 的沙箱行为](./sandbox.md#python-与-node-工具)。
 
 ## ContextSearch
 
@@ -235,7 +255,7 @@ Browser({
 
 - `Skill` 传 `skill`（不带 `/`，插件技能用 `插件:技能`）和可选 `args`。`context: fork` 在隔离会话执行。见[技能](./skills.md)。`PluginRun` 用 `plugin`、`command`、`input` 以本机用户权限执行已安装并启用的插件命令。
 - [Workflow](./workflows.md) 在后台运行，按 `scriptPath`、`script`、`name` 的顺序选择来源，可传 `args`、`title`、`resumeFromRunId`。脚本上限 512 KiB，同时最多 4 个代理。
-- `ToolScript`：传 JS `source`（256 KiB）和 `args`（1 MiB），`run_in_background` 默认否。不是通用 Node.js 环境，不安装 npm 包，不能递归调用、启动 Agent、Workflow 或后台 Bash。内存 64 MiB、栈 1 MiB、总时限 300 秒、结果 4 MiB、日志 64 KiB。最多调用 512 次工具，同时运行 8 次，待处理 64 次。每次最多 120 秒，名称 128 字节、参数 64 KiB、结果 1 MiB，嵌套深度 64。
+- `ToolScript`：传 JS `source`（256 KiB）和 `args`（1 MiB），`run_in_background` 默认否。不是通用 Node.js 环境，不安装 npm 包，不能递归调用、启动 Agent、Workflow 或后台 Bash/Node；调用其他工具（含前台 `Node`）仍按该工具的加载、权限、计划和沙箱规则处理。内存 64 MiB、栈 1 MiB、总时限 300 秒、结果 4 MiB、日志 64 KiB。最多调用 512 次工具，同时运行 8 次，待处理 64 次。每次最多 120 秒，名称 128 字节、参数 64 KiB、结果 1 MiB，嵌套深度 64。
 - `brief`：`operation:brief` 摘取 `content`，可设 `include_keywords` 和 `format`。`short`、`medium`（默认）、`detailed`、`bulletpoints`/`bullets` 分别默认 50、150、300、200 字符，`max_length` 可改为 1–100000。`code_summary` 取 `code` 首尾，`diff_summary` 统计 `diff`。
 - `SyntheticOutput` 返回明确标记的模拟结果，用 `content`、`output_type`（`text`、`json`、`error`）、`metadata`，不代表真实执行。
 - `Config` 只管理旧项目 `.claude.json`、`.clauderc.json`，不是 `dcl config`。按 `operation`（`get`、`set`、`list`、`merge`、`sources`、`create`）传 `source`（`local`、`project`、`default`）、`key`、`value`，文件上限 1,000,000 字节。

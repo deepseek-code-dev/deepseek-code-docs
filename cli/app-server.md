@@ -85,7 +85,7 @@ dcl 的输出按以下方式转换为 Codex 条目：
 
 - `WebFetch`：同一个网站；`WebFetchHttp` 单独按 `http_once` 或 `http_session` 授权；
 - `Bash`、`PowerShell`、`Monitor`：完全相同的简单命令。含有管道、重定向、`;`、`&&`、`$`、括号或换行的命令只允许这一次，因为 dcl 的命令规则不匹配这类命令；含有 `*` 或 `\` 的命令也只允许这一次，因为它们在规则中有通配和转义含义；
-- `Python` 和文件修改（`Write`、`Edit`、`MultiEdit`、`NotebookEdit`、`ApplyPatch`）：只允许这一次。对文件工具整体放行会连带放行受保护路径（`.git`、shell 配置文件等）的修改，所以不这样做；在 `auto` 模式下普通文件修改本来就不需要确认；
+- `Python`、`Node` 和文件修改（`Write`、`Edit`、`MultiEdit`、`NotebookEdit`、`ApplyPatch`）：只允许这一次。对文件工具整体放行会连带放行受保护路径（`.git`、shell 配置文件等）的修改，代码工具整类放行则等于允许任意代码，所以不这样做；在 `auto` 模式下普通文件修改本来就不需要确认；
 - 其他工具（例如 MCP 工具）：同一个工具。
 
 这些规则只对当前会话生效，不写入设置文件。回复 `decline` 时拒绝，条目状态为 `declined`。回复 `cancel` 时拒绝并中断回合。审批结束或回合先结束时，服务会发送 `serverRequest/resolved`。
