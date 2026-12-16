@@ -27,11 +27,11 @@ DeepSeek Code 内置可选的本地 PP-OCRv6 引擎（独立 `dc-ocr-worker` 子
 
 - **文字层页（不介入 OCR）**：单页可直接提取至少 20 个非空白字符，或属于无图像的极简封面/分隔页——直接返回文字层，**零 OCR 耗时**，也不启动 OCR worker。
 - **扫描页 / 图像页（按需介入 OCR）**：单页无足够文字且包含图像 XObject（含嵌套 Form XObject），或文字层为空/解析失败时，如需识别文字，由本地 `pdfium` 渲染后送入本地 OCR，默认开启版面分析（`PP-DocLayoutV4`），检出印章、表格或数学公式区域时自动联动已安装的对应专项模型。结果按页写入 `<data>/cache/ocr/<pdf_sha256>/` 的 `v4` 磁盘缓存，同时落盘已转正的页面渲染图（`pNNNN_dpiNNN.png`），输出页眉标注 `--- Page N (OCR from <image_path>) ---`（后续读取同页直接命中缓存）。
-  - 对于视觉模型（`imageMode: "preserve"`），可直接调用 `Read` 读取页眉给出的 `cache/ocr/` 渲染图，用原生视觉复核印章、表格、手写或关键数字。
+  - 当 `Read` 已完整完成所选扫描页的本地 OCR 且无缺页时，发往模型时默认优先发送 OCR 正文，不再重复把所有页面渲染图一并塞入上下文；对于视觉模型（`imageMode: "preserve"`），如需复核印章、表格、手写或关键数字，可直接调用 `Read` 读取页眉给出的 `cache/ocr/` 渲染图。
   - 未缓存的扫描页另有每批上限，硬件预算分别为 3、5 或 8 页。超出部分标注 `(OCR deferred)` 并返回 `deferred_ocr_pages`，可按提示继续分批读取。
   - 缺少已校验的 PDFium 时，扫描页会提示安装；文字层页与普通截图 OCR 不受影响。
 
-[Desktop 添加附件](../desktop/usage/chat.md#添加附件)时生成 PDF 概览不做 OCR。发送附件时，若[只发文字或无法发页面图片](./file-mentions.md#media)，也会尝试识别扫描页。渲染供模型查看的页面图片可用 OCR 运行包的 PDFium，在 macOS、Linux 上还可用 Poppler 的 `pdftoppm`；这不能替代扫描页 OCR 所需的 PDFium。
+[Desktop 添加附件](../desktop/usage/chat.md#添加附件)时生成 PDF 概览不做 OCR。发送附件时，若[只发文字或无法发页面图片](./file-mentions.md#media)，也会尝试识别扫描页。渲染供模型查看的页面图片会优先复用 `cache/ocr/` 已有渲染图；Windows 上内置支持系统原生 `Windows.Data.Pdf`（单文件发布无需额外 `pdfium.dll` 或 `dc-ocr-worker.exe`），也支持 OCR 运行包的 PDFium，macOS、Linux 上还可用 Poppler 的 `pdftoppm`；这些渲染路径仅用于向模型发送页面图，不替代扫描页本地 OCR 所需的 PDFium。
 
 ### 3. 模型主动调用 `OcrImage` 工具
 
