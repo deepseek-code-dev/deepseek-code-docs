@@ -174,6 +174,7 @@
 
 ### 模型、显示与账户
 
+- `/vault` 打开[凭据面板](./vault.md)，管理自定义字段、启用状态和到期时间。只输入命令本身，机密在面板中填写。
 - `/provider` 管理供应商，`/model` 选模型，`/test` 独立测试请求，`/effort` 调整思考等级。见[模型与提供商](./providers.md)。`/login [status]`、`/logout` 管理本应用的 Anthropic 登录；`/fast [on|off]` 检查或切换官方 Opus 快速模式。
 - `/config`（`/settings`）打开[设置](./settings.md)；`/mode` 选择[工作模式](./modes.md)，不同于 `/permissions` 权限模式。`/search-config` 配置[联网搜索](./web-search.md)。
 - `/context` 看窗口占用，`/usage`（`/cost`）看用量及估算费用，`/compact [说明]` 压缩上下文，保留存档。`/autocompact`、`/compact-reminder`、`/compact-min` 是设置分派用的保留名称，不是 `/` 菜单项。见[上下文用量与费用](./context-and-cost.md)。

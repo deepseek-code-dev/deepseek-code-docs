@@ -217,6 +217,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ## 联网与专用工具
 
+- [Vault](./vault.md)：Agent 按内置 `dc-vault` 技能的说明，在 Brush 中用 `dc-vault` 查询凭据和引用字段，不再加载专用凭据工具。
 - [WebSearch](./web-search.md)：`query` 或 `queries`（1–5 项），可选 `allowed_domains`、`blocked_domains`。[WebFetch](./web-fetch.md)：`prompt` 加 `url` 或 `urls`（1–10 项），单页续读用 `offset`，PDF 可用 `pages`。
 - [MCP](./mcp.md)：`McpInstall` 传 `id`、`name`、`transport`；本地用 `command`、`args`、`env`、`cwd`，远程用 `url`、`headers`。`ListMcpResources` 需 `server_id`，`ReadMcpResource` 还需 `uri`。服务提供的工具名为 `mcp__服务名__工具名`。
 - [数据库](./database-tools.md)：`MySQL`、`Postgres`、`SQLite` 按操作选用 `action`、`name`、`sql`、`filter`。前两者另有 `host`、`port`、`username`、`password`、`database`、`timeout_ms`。MySQL 和 SQLite 有 `skip_column_names`，MySQL 还有 `ignore_warning`，Postgres 有 `tuples_only`。SQLite 用 `path`、`max_rows` 指定文件和行数上限。
@@ -236,10 +237,13 @@ Git 本地操作用 `Bash`。`GitHub` 通过 `gh` 操作仓库，传 `operation`
 
 ### Browser
 
+使用 [Vault 凭据](./vault.md#浏览器)时，只把 `vault://名称/字段` 放在 `args` 的值里，代码通过 `browserUse.args` 读取。不要把引用或明文写进 `code`。
+
 在 `code` 里直接写 `dsb -e` 的 JavaScript，不再传 `method`、`steps` 或脚本文件。例如一次调用完成导航和标题读取：
 
 ```js
 Browser({
+  description: "读取示例网站标题",
   code: "await page.goto(browserUse.args.url); return await page.title()",
   args: { url: "https://example.org" },
   state: true
@@ -249,7 +253,8 @@ Browser({
 - 工具说明里的 `Task binding` 标明未绑定或已绑定的 ID。通常省略 `task_id`；首次调用会分配 ID，恢复会话时复用。接管自己已有的任务时可在首次调用提供正整数 `task_id`（长 ID 用十进制字符串），或由宿主设置 `DSB_TASK_ID`。不要并发控制同一任务。
 - 无需另跑 `dsb health` 或读启动日志。连接本机回环 HTTP 地址失败时，工具调用 PATH 上的 `dsb` 并等待服务就绪；需先配置好后端。`DSB_AUTO_START=0` 可关闭自动启动。远端服务需自行启动。认证沿用 `DSB_SERVER_TOKEN`。
 - 默认检查任务是否存在，缺失才打开可见浏览器。只查帮助、手动启动、附着或释放任务时传 `ensure_page:false`，例如 `Browser({code:"return await browserUse.close({})", ensure_page:false})`。不要关闭共享服务。
-- 脚本上限 1 MiB。`args` 通过 `browserUse.args` 读取；`state:true` 附加页面状态。`timeout_ms` 为脚本执行时限（1–900000 毫秒，默认 300000）。结果不确定时先观察，不要重放提交。`sensitive:true` 隐藏 CLI 标题中的代码并减少服务端诊断。审批详情仍会显示输入，也不会清除会话记录或返回值，勿传入密钥。
+- `description` 是给你看的操作说明，不发给 dsb。CLI 显示说明、Vault 引用和脚本预览，展开可看完整脚本；没有说明时直接显示脚本。旧调用的 `sensitive:true` 也不会再隐藏脚本。说明和代码中不要写明文凭据。
+- 脚本上限 1 MiB。`args` 通过 `browserUse.args` 读取；`state:true` 附加页面状态。使用 Vault 时只返回执行状态和绑定信息，不返回页面状态。`timeout_ms` 为脚本执行时限（1–900000 毫秒，默认 300000）。结果不确定时先观察，不要重放提交。
 
 ### 技能、脚本与兼容工具
 

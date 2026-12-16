@@ -1,6 +1,6 @@
 # 安装与构建
 
-以下从[应用源码](https://github.com/litongjava/deepseek-code)构建独立的 `dcl`，不需要启动 Desktop。请在含 `Cargo.toml` 的应用仓库根目录执行，不是在文档仓库里执行。
+以下从[应用源码](https://github.com/deepseek-code-dev/deepseek-code)构建独立的 `dcl`，不需要启动 Desktop。请在含 `Cargo.toml` 的应用仓库根目录执行，不是在文档仓库里执行。
 
 ## 环境要求
 

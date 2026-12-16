@@ -74,7 +74,7 @@ VitePress 会处理 Markdown 中的图片引用，将资源包含在构建产物
 
 ## 部署到 Cloudflare Pages
 
-正式站点 <https://deepseek-code.io.nexus/> 托管在 Cloudflare Pages，项目名 `deepseek-code-docs`，连接 GitHub 仓库 `litongjava/deepseek-code-docs`。推送到 `main` 分支后，Cloudflare Pages 自动构建并发布，不需要手动上传。
+正式站点 <https://deepseek-code.io.nexus/> 托管在 Cloudflare Pages，项目名 `deepseek-code-docs`。将项目连接到 GitHub 仓库 [deepseek-code-dev/deepseek-code-docs](https://github.com/deepseek-code-dev/deepseek-code-docs) 后，推送到 `main` 分支即可自动构建并发布，不需要手动上传。
 
 项目的构建设置：
 

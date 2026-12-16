@@ -63,7 +63,7 @@ dcl config set shell.toolDefault brush
 | Effort | `effort` | `default` 跟随模型；`off`、`low`、`medium`、`high`、`xhigh`、`max`，支持情况取决于模型。见 [`/effort`](./providers.md#请求追踪与思考强度) |
 | Auto-compact | `autocompact` | `default`（80%，窗口至少 100 万 token 时 45%）、`off`、`70%`、`80%`、`90%` |
 | Idle compaction | `idle-compaction` | 默认 `on`，可选 `off`；对应 `idleCompaction` |
-| Compact reminder | `compact-reminder` | `default`（60%，窗口至少 100 万 token 时 40%），或 30% 到 90% 每 10 个百分点一档 |
+| Compact reminder | `compact-reminder` | `default`（70% 软提醒、75% 强提醒，窗口至少 100 万 token 时仅 40% 强提醒）；手动选择只设强提醒，面板从 30% 到 90% 每 10 个百分点一档 |
 | Compact minimum | `compact-min` | `default`（10%）、`5%`、`10%`、`20%`、`30%`、`40%`、`50%` |
 | Global memory | `memory.global` | `on` / `off`，默认开 |
 | Project memory | `memory.project` | `on` / `off`，默认开 |

@@ -6,7 +6,7 @@
 
 dcl 首次启动时把随附技能安装到数据目录的 `skills/bundled/<名称>/`。没有保存过状态时：
 
-- `skill-creator`、`computer-use`、`dc-docs`、`llm-proxy-data-troubleshooting`、`paddle-ocr-docs` 和 `project-docs` 默认启用（`user`）。
+- `skill-creator`、`computer-use`、`dc-docs`、[dc-vault](./vault.md)、`llm-proxy-data-troubleshooting`、`paddle-ocr-docs` 和 `project-docs` 默认启用（`user`）。
 - `PATH` 中能找到 `codegraph` 时，该技能默认为 `always`。首轮提供完整 CLI 说明，并检查工作区或 Git worktree 主仓库的 `.codegraph/codegraph.db`。Git 目录尚未初始化时提示模型执行 `codegraph init -y`，不会在后台自动建库；非 Git 目录提示跳过。
 - 其他随附技能默认 `off`，不占用上下文。未安装 `codegraph` 时对应技能也默认关闭。
 

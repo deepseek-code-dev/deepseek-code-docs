@@ -33,7 +33,7 @@ npm run preview
 
 打开[生产预览](http://localhost:4174/)。输出目录为 `.vitepress/dist/`。部署到子路径时设置 `DOCS_BASE`，详见[构建与部署](./deployment.md)。
 
-发现错误可[提交 Issue](https://github.com/litongjava/deepseek-code-docs/issues)，附上页面地址、实际行为和复现步骤。要直接修改，请按[贡献指南](./CONTRIBUTING.md)从独立分支提交 Pull Request。
+发现错误可[提交 Issue](https://github.com/deepseek-code-dev/deepseek-code-docs/issues)，附上页面地址、实际行为和复现步骤。要直接修改，请按[贡献指南](./CONTRIBUTING.md)从独立分支提交 Pull Request。
 
 ## 许可证
 
