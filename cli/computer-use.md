@@ -9,7 +9,7 @@ DeepSeek Code 内置两套按需加载（`on-demand`）的桌面自动化工具�
 
 ## 1. 推荐方式：`cua_js`（Accessibility + QuickJS 持久 REPL）
 
-模型调用 `ToolLoad({"names":["computer_use"]})`（也接受 `computer-use`）加载两者。加载 `cua_js` 时也会一并加载可用的重置工具。向 `cua_js` 传入必填的 `code` 和可选的 `timeout_ms`（至少 100 毫秒）。顶层 `var` 变量与 Accessibility `element_index` 快照会跨轮保留，直到调用无参数的 `cua_js_reset`。
+模型调用 `ToolLoad({"names":["computer_use"]})`（也接受 `computer-use`）加载两者。加载 `cua_js` 时也会一并加载可用的重置工具。向 `cua_js` 传入必填的 `code` 和可选的 `timeout_ms`（至少 100 毫秒）。Linux 还可传顶层 `display` 选择本机 X11 桌面。顶层 `var` 变量与 Accessibility `element_index` 快照会跨轮保留，切换显示器或调用 `cua_js_reset` 会清空它们。
 
 > **是否可以执行普通 JS？** 可以。`cua_js` 运行在嵌入式 QuickJS（ES2020+）沙箱中，不限于 `cua.*` 调用——你可以直接执行普通纯 JavaScript（如数组/对象处理、正则、JSON、数学计算、顶层 `await`、跨轮 `var` 状态缓存）。出于安全隔离，沙箱内**没有** Node.js 的 `fs`/`child_process`/`http`/`require` 或浏览器 `window`/`fetch`，唯一可访问的宿主接口是 `cua.*` 与 `nodeRepl.*`。
 
@@ -52,6 +52,43 @@ nodeRepl.write(state.rendered_tree);
 await app.waitForSettledState({ settleMs: 150 });
 await app.getScreenshot();
 ```
+
+### Linux：读取 Browser 启动的 Chrome 控件 {#linux-chrome}
+
+**Browser 负责启动浏览器，`cua_js` 负责在桌面上找到窗口。** 前者能读网页 DOM，后者通过 AT-SPI（Linux 桌面辅助功能接口）读取控件。能截图、能读网页，都不表示目标 Chrome 已向 AT-SPI 注册。
+
+1. **核对 Browser 后端。** 用 `Browser({ensure_page:false, code:'return browserUse.help("start")'})` 查看运行中服务端的参数。没有 `accessibility` 时，升级 DCL 本身不会给浏览器加上这个功能。已有任务请复用，不要重复启动。
+2. **仅在需要新建时启动。** 支持默认开启的后端会为 Linux 本机 X11 上新启动的有头 Google Chrome 尝试注册。以下示例指定服务端的 `:1`，不改变桌面全局设置。无头浏览器、其他浏览器和已打开的窗口不会因此改变。
+
+   ```js
+   Browser({
+     ensure_page: false,
+     code: `const r = await browserUse.start({browser:'chrome', headless:false, display:':1'});
+            return r.data.browser;`
+   })
+   ```
+
+   查看返回的 `accessibility`。默认注册失败时它为 `false`，`accessibilityNote` 说明原因，网页操作仍可用。必须读控件的任务可在启动参数里加 `accessibility:true`，并显式指定本地显示器，注册失败即报错。传 `accessibility:false` 可关闭这次启动的自动配置。复用时省略参数会沿用原配置，不能靠新开页签切换。
+
+3. **在同一台机器、同一用户桌面核对窗口。** `cua_js` 的 `display` 放在工具参数顶层，不写进 `code`。只接受可信的本机 `:N` 或 `:N.screen`，不会搜索桌面。初次省略时用 `DISPLAY`，之后省略会沿用上次选择。
+
+   ```json
+   {"display":":1","code":"nodeRepl.write(await cua.diagnostics()); nodeRepl.write((await cua.listApps()).apps)"}
+   ```
+
+   下次调用在 `code` 里按目标浏览器的 **PID** 和窗口标题核对。将示例值换成实际值，PID 不是 Browser 任务 ID。
+
+   ```js
+   var pid = '12345';
+   var wins = (await cua.listWindows(pid)).windows;
+   var matches = wins.filter(w => w.title === 'Example Domain - Google Chrome');
+   if (matches.length !== 1) throw new Error('请先核对目标窗口');
+   var app = await cua.getApp(pid, { windowId: matches[0].window_id });
+   var ax = await app.getAXState({ disableDiffing: true });
+   nodeRepl.write({ count: ax.element_count, notes: ax.notes });
+   ```
+
+若能看到窗口但控件数为零，检查 `notes`。提示 PID 未注册时，核对 Chrome 和 DCL 是否使用同一用户会话的辅助功能总线；选中相同的 X11 显示器并不能保证这一点。窗口归属不唯一时先重新核对 PID 和窗口 ID，不要猜坐标点击。操作后读回目标控件或网页结果，不能只看 `delivered`。
 
 ### TUI 展示与模型输出
 
