@@ -136,7 +136,7 @@ Sandbox not active: install bubblewrap (bwrap) and allow unprivileged user names
 - 只有设置了 `allowedDomains` 时，才会合并上述三个沙箱设置文件中的 `WebFetch(domain:...)` 放行规则。只设 `deniedDomains` 时，其余主机默认允许。
 - 命令本身没有网络，只能通过 dcl 在本机启动的过滤代理（HTTP/CONNECT）访问外部；dcl 会为命令设置 `HTTP_PROXY`、`HTTPS_PROXY`。不经过代理的连接会失败。`Python` 和 `Node` 进程使用同一套代理环境变量。
 
-Bash、Python 或 Node 访问允许列表之外的主机且权限模式要求人工确认时，dcl 在输入框的位置询问：
+前台的 Bash、Python 或 Node 访问允许列表之外的主机且权限模式要求人工确认时，dcl 在输入框的位置询问：
 
 ```text
 Network request outside of sandbox
@@ -149,7 +149,7 @@ Network request outside of sandbox
 ```
 
 - 选第 2 项会把 `WebFetch(domain:pypi.org)` 写入项目的 `.agents/settings.local.json`，之后自动加入允许列表。
-- 仍需确认但没有人可以回答时（例如普通 `-p` 模式），这个主机被拒绝。被拒绝的请求返回 403，结果会列出被拦截的主机。
+- 仍需确认但没有人可以回答时（例如普通 `-p` 模式），这个主机被拒绝。代理拒绝连接时返回 403。前台 `Bash` 和 `Node` 的结果会列出被拦截的主机。`Node` 转入后台后仍受同一策略限制，但启动回执不会包含之后被拦截的主机。需要访问新主机时，请在前台运行以便确认。
 - 配置了允许列表时，同一轮里的多个 `Bash`/`Python`/`Node` 调用依次执行，以便逐个询问。
 - `auto` 权限模式下，到公网主机 443 端口的连接（https）不询问，直接放行；明文 http、其他端口和本地/内网主机仍按 [自动权限模式](./auto-mode.md) 的规则交给分类器或询问你。`deniedDomains` 中的主机始终被拒绝。
 
@@ -157,7 +157,7 @@ Network request outside of sandbox
 
 `Python` 和 `Node` 使用与 `Bash` 相同的沙箱策略，但绕过 shell：dcl 把解释器本身交给 `bwrap` 或 `sandbox-exec`，再传入脚本或 Node 入口文件参数。因此：
 
-- 开启沙箱后，两种工具都不会成为未隔离的旁路；网络允许列表、主机审批、代理环境变量和被拦截主机列表与 Bash 相同。`Node` 的 `env` 在沙箱边界内应用，不能改变外层包装器的启动方式，宿主管理的代理和内部环境值继续保留。
+- 开启沙箱后，两种工具都使用与 Bash 相同的网络允许列表、主机审批和代理环境变量。`Node` 的 `env` 在沙箱边界内应用，不能改变外层包装器的启动方式，宿主管理的代理和内部环境值继续保留。
 - Windows 没有可用后端。显式要求隔离时，Python 或 Node 调用报错，Node 在保存 `save_name` 或执行用户代码前失败；沿用默认设置时则在沙箱外执行。审批时拒绝或取消不会改动目标。批准后脚本先保存再启动，后续运行失败或中止不会撤销保存。
 - 临时脚本写在系统临时目录；`save_name` 的草稿写在 `<工作区>/temp/`。写入发生在启动子进程之前，由 dcl 完成；沙箱内只需要能读脚本。`save_name` 仍被限制在工作区 `temp/` 下并拒绝符号链接。read-only 模式和受保护路径都拒绝这种宿主机写入，只读模式的错误会提示省略 `save_name`；未保存的临时脚本仍可运行。
 - Python 和 Node 都不提供 `dangerouslyDisableSandbox`。确实需要绕过沙箱时，改用 `Bash` 并显式设置该参数，或调整 `sandbox.mode`。
