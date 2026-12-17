@@ -115,7 +115,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 - **受管后台**：`run_in_background:true` 立即返回任务 ID，`timeout` 为 1–86400000 毫秒，默认不限时。结束时通知包含 ID、状态、摘要及日志路径，不内联全文。可用 [`/tasks`](./interface.md#background-tasks) 查看。仍有受管任务时前台拒绝单纯的延时轮询，返回运行中任务 ID；引用文字、后台及脱离运行不受此限。读取终态会认领通知，不会重复唤醒。
 - **交互**：后台默认关闭标准输入。`interaction:"pipe"` 用于 Unix 管道；`"pty"` 用于 Linux 或 Windows 伪终端，初始 `rows` 1–500（默认 24）、`cols` 1–1000（默认 80）。PTY 受[平台和沙箱限制](./sandbox.md#平台没有可用的沙箱时)。
 - `TaskInput` 向本会话任务的 `task_id`（也可用 `taskId`、`id`）发送 UTF-8 `data`，最多 64 KiB。`eof:true` 在写入后关闭管道输入，Linux PTY 则发送终端 EOF 字符而不永久关闭；Windows ConPTY 不支持，会拒绝整次调用，且只能由原属进程写入。单独传 `resize:{rows,cols}` 调整终端尺寸，范围同上。`timeout` 为 1–60000 毫秒，默认 10000。写入字节数不等于程序已读取的字节数；部分成功或状态未知时不要直接重发。
-- **常驻服务**：普通调用结束会清理子进程。开发服务器用 `detach:true`，返回 `pid` 和日志路径，不列入受管任务，用完须自行停止。不能同时指定 `timeout` 或 `run_in_background`。Windows 要看 `isolated`：若为 `false` 并提示 `does not allow breakaway`，服务已启动但可能随宿主退出。先查进程再决定是否换终端重启。
+- **常驻服务**：普通调用结束会清理子进程。开发服务器用 `detach:true`，返回 `pid` 和日志路径，不列入受管任务；会话空闲或退出 `dcl` 后服务仍会运行，用完须自行停止。不能同时指定 `timeout` 或 `run_in_background`。Windows 要看 `isolated`：若为 `false` 并提示 `does not allow breakaway`，服务已启动但可能随宿主退出。先查进程再决定是否换终端重启。
 
 前台命令间保留工作目录，不保留变量。同批前台调用都从批前目录开始，批末才提交目录变化；显式后台任务从工作区开始。目录超出项目时下一次调用会重置并提示 `Shell cwd was reset to …`。长输出摘要耗时达到 10 秒时附 `Elapsed:`。bash、zsh 和 Git Bash 使用 `pipefail`，下游提前关闭管道可能出现 141，检查 `pipeline_sigpipe`、`success` 和已返回的内容。
 
