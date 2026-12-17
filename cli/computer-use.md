@@ -17,6 +17,9 @@ DeepSeek Code 内置两套按需加载（`on-demand`）的桌面自动化工具�
 
 - **环境与权限自检**：`await cua.diagnostics()`（一键检查辅助功能权限、屏幕录制权限、锁屏状态与可见窗口数）
 - **应用与窗口**：`cua.listApps()`（返回 `{ apps: [...] }`）、`cua.listWindows(app)`（返回 `{ windows: [...] }`）、`var app = await cua.getApp(name, { windowId? })`、`await app.listWindows()`（若缓存的 `windowId` 关闭或失效，会自动回退到该应用当前可见窗口）
+- **等画面稳定**：操作后用 `await app.getScreenshot({ settle: true })`。它先等画面出现变化（最多 `changeMs`，默认 300 毫秒），再等变化停止（最多 `timeoutMs`，默认 2000 毫秒）。返回 `settled: false` 表示到时间后画面仍在变
+- **连续点击**：窗口的大小和位置不变时，一张截图可以供多次 `clickScreenshot` 使用，每次点击前仍会核对窗口
+- **一次附带多张截图**：默认只附带最后一张；给中间的截图加 `keep: true` 会一并附上，每次调用最多 5 张
 - **等待与延时**：`await cua.sleep(ms)`（沙箱同样兼容全局 `setTimeout`）与 `await app.waitForSettledState({ settleMs: 150 })`
 - **选择性观测**：
   - `await app.getAXState({ disableDiffing? })`：读取目标窗口作用域的 Accessibility 控件树与控件真实屏幕坐标 `frame=(x,y,w,h)`；连续调用同一窗口默认返回增量 Diff（传 `{ disableDiffing: true }` 可强制全量）
@@ -163,7 +166,7 @@ dcl cua setup
 原理与特性：
 - Helper App 安装在 `~/Applications/DeepSeek Computer Use.app`（`CFBundleIdentifier = ai.deepseek.code.computer-use`，`LSUIElement = true` 不占 Dock 图标），通过 `~/Library/LaunchAgents/ai.deepseek.code.computer-use.plist`（`LimitLoadToSessionType = Aqua`）常驻图形会话。
 - Helper 监听仅当前用户可访问的本地 Unix Socket：`~/.deepseek-code/state/cua-helper.sock`（权限 `0600`）。
-- 只要该 Socket 在线，所有本地终端、IDE 终端、**SSH 会话**里的 `dcl`（`cua_js`、`dcl cua call`、`dcl cua setup`）都会自动透明委托给 Helper 执行；若需强制走本进程本地执行，可设置环境变量 `DEEPSEEK_CODE_CUA_LOCAL=1`。
+- 只要该 Socket 在线，所有本地终端、IDE 终端、**SSH 会话**里的 `dcl`（`cua_js`、`dcl cua call`、`dcl cua setup`）都会自动透明委托给 Helper 执行；若需强制走本进程本地执行，可设置环境变量 `DEEPSEEK_CODE_CUA_FORCE_LOCAL=1`。
 - 你只需要在系统设置中为 **DeepSeek Computer Use** 勾选一次辅助功能/设备控制与屏幕录制权限即可，切换终端或重连 SSH 都无需重复授权。
 - **重要提示（避免重复授权）**：Helper App 使用本机 ad-hoc 签名，平时只更新 `/usr/local/bin/dcl` 不会影响已授权的 Helper；授权完成后**请勿反复执行 `dcl cua helper install`**（重新生成签名会改变 CDHash，导致 macOS TCC 要求重新开关权限）。若勾选权限后需要让 Helper 立即生效，**仅重启进程即可**：
   ```bash
