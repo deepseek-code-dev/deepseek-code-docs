@@ -276,15 +276,33 @@ dcl config set shell.toolDefault git-bash   # 随时切回 Git Bash
 ```
 
 - **执行架构**：前台命令、后台任务（`run_in_background: true`）与 `Monitor` 均运行在进程内/专属 OS 线程中，并通过独立的 Windows Job Object（启用 `JOB_OBJECT_LIMIT_BREAKAWAY_OK`，且豁免 `adb` 这类会拉起常驻守护进程的短命客户端，使其守护进程跨调用存活；超时或 `TaskStop` 取消时整棵清理其余子孙进程且不影响宿主 `dcl`）。受管会话下的前台 `brush` 调用同样支持超时自动转后台（`timed_out_to_background: true`）。
-- **内置工具命令与 `rg`**：`brush` 内置 `rg`（支持管道输入、`.gitignore` 与常用 ripgrep 参数）、`dc-glob`、`dc-read`，以及与 `TodoRead`/`TodoWrite` 共享会话待办的 `dc-todo-read`/`dc-todo-write`。在一次 `Bash` 调用中可用管道和 `&&` 串联，例如 `cargo test && dc-todo-write --completed "Add tests" --in-progress "Update docs"`。使用其他 Shell 时，`PATH` 中的 `dc-glob`、`dc-read`、`rg` 会转发给 `dcl tool` 的对应子命令。
+- **内置工具命令与 `rg`**：`brush` 内置 `rg`（支持管道输入、`.gitignore` 与常用 ripgrep 参数）、`dc-glob`、`dc-read`，以及与 `TodoRead`/`TodoWrite` 共享会话待办的 `dc-todo-read`/`dc-todo-write`。在一次 `Bash` 调用中可用管道和 `&&` 串联，例如 `cargo test && dc-todo-write --completed "Add tests" --in-progress "Update docs"`。其他 Shell 见[在其他 Shell 中使用内置命令](#在其他-shell-中使用内置命令)。
 - **内置 MCP 工具命令**：当前会话已启用的 `mcp__<server>__<tool>` 工具会自动去掉 `mcp__` 前缀，以 `<server>__<tool>` 注册为 `brush` 内置命令（支持命令替换 `$()` 与管道），让模型在单次 `Bash` 调用中串行编排多个 MCP 步骤（如 `mobile-mcp__mobile_list_available_devices && mobile-mcp__mobile_click_on_screen_at_coordinates --device <id> --ref @e5 && sleep 1 && mobile-mcp__mobile_take_screenshot --device <id>`）。参数按 JSON Schema 自动做类型转换（支持 `--key value`/`--flag`/`--no-flag`/重复数组、单位置参数绑定、`--json '{...}'`、`--stdin` 管道与 `--help`）；权限校验与原生 MCP 一致（`Plan` 模式放行只读、拒绝写操作）；MCP 返回的图片块除落盘到临时文件外，还会自动将最近 2 张作为多模态附件随本次 `Bash` 结果直接回传给模型看图。
 - **独立子进程场景**：仅 `detach: true`（Windows 下使用 `CREATE_NO_WINDOW` 无黑窗启动，且不再套用 kill-on-close Job Object）与启用 OS 沙箱时通过 `dcl brush` 拉起独立子进程；沙箱下的 `dcl brush` 会通过带随机令牌的临时本地回环桥将 `<server>__<tool>` 调用转发回宿主执行并复用宿主权限与图片附着。
+- **与 Bash 一致的进程行为**：`$$`、`$!`、`wait`、`kill`、`trap`、`coproc`、`<(...)`、`select` 和 `shopt -s globstar` 的 `**` 与 Bash 相同。脚本和子 Shell 使用虚拟进程号，`kill` 只能结束脚本自己、子 Shell 和外部程序，不能结束 dcl。停止任务或超时会结束整个脚本，包括正在等待输入的内置命令。
+- **Windows 上的差别**：`<(...)` 传给外部程序时使用临时文件，内层命令全部输出后程序才启动；`>(...)` 只能用于内置命令。
+- **资源上限**：为避免一个脚本拖垮 dcl，超出以下限制时脚本报错退出：单个变量或命令替换结果 128 MiB，数组或花括号展开 400 万项，同时存在的子 Shell 2000 个，语法嵌套 200 层。递归过深也会报错。内存较小的设备和 32 位系统会自动使用更低的上限。
 - **多调用入口**：`brush` 中的 coreutils/findutils 以独立子进程运行，支持管道和重定向。工具出错时，标准错误以工具名开头：例如读取不存在的文件时，`ls` 输出 `ls:`，`cat` 输出 `cat:`，而不是 `dcl:`。也可以通过 `dcl applet <工具> [参数...]` 直接运行工具，不读取配置、不创建会话，并返回工具自身的退出码：
 
   ```powershell
   dcl applet head -n 2 README.md
   ```
 - **提示词与限制**：选择 `brush` 时，环境提示词自动写入 `Shell: brush` 并列出内置 coreutils/findutils（Windows 上请使用 `D:/...` 盘符路径而非 MSYS2 `/d/...`）；`brush` 不提供交互式 PTY 终端（`terminalDefault` 请保持 `auto` 或选择 `git-bash`/`pwsh`/`wsl`，但 CLI 的 `!` 命令模式支持 `brush`）。
+
+### 在其他 Shell 中使用内置命令
+
+默认 Shell 改为 `bash`、`zsh`、PowerShell 等以后，模型运行的命令仍可使用：
+
+| 命令 | 前台 | 后台任务 | `detach` |
+| --- | --- | --- | --- |
+| `rg`、`dc-glob`、`dc-read` | 可用 | 可用 | 可用 |
+| `dc-todo-read`、`dc-todo-write` | 可用 | 可用 | 不可用 |
+| `<server>__<tool>`（MCP） | 可用 | 可用 | 不可用 |
+| `dc-vault` | 可用 | 不可用 | 不可用 |
+
+`dc-read` 打开音频或视频时，会把默认概览附到这次 Bash 结果，规则与 [`Read`](./file-mentions.md#media) 相同。要选时间段、帧率、原始分辨率，或查看图片，请用 `Read`。
+
+这些命令通过 `PATH` 中的小脚本转发给 dcl，权限检查与 `brush` 中相同。WSL 中均不可用，PTY 会话中不能调用 MCP 和 `dc-vault`。`dc-vault` 的引用规则见[凭据保管库](./vault.md#其他-shell-使用-dc-vault-run)。
 
 Bash 路径优先级：`DEEPSEEK_CODE_BASH_PATH` 环境变量 → `shell.bashPath` → 自动发现。显式路径必须是存在的绝对文件路径；不能填 System32 或 WindowsApps 中的 WSL Bash 别名。路径失效时直接报错。将 `bashPath` 设为 `null` 或删除该字段可恢复自动发现。
 

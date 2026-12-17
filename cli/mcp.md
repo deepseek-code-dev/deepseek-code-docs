@@ -145,6 +145,6 @@ CodeGraph 接入后可在 Plan 中查询符号、源码和调用关系；即使�
 
 需要查询尚未索引的外部参考目录时，可以通过 Shell 运行 `codegraph init --yes "../reference-library"`，完成后再使用 CodeGraph MCP 查询该目录。已有索引用 `codegraph index "../reference-library"` 刷新。生成索引遵守 Plan 的 Shell 权限规则；显式 ask、deny 和危险命令过滤仍然生效。参见[计划模式](./plan-mode.md)。
 
-## 在内置 `brush` 中串行调用 MCP
+## 在 Shell 中串行调用 MCP
 
-当默认工具 Shell 为内置 `brush` 时，当前已启用的 `mcp__<server>__<tool>` 工具会自动去掉 `mcp__` 前缀，以 `<server>__<tool>` 命令暴露给 `brush`（支持 `--key value`、`--json '{...}'`、`--stdin`、`--help`、管道与 `$()` 组合），便于在单次 `Bash` 调用中串行执行多步 MCP 操作；MCP 返回的图片会自动落盘并作为多模态附件随本次 `Bash` 结果直接回传给模型，详见[设置：内置 brush](./settings.md#内置-brush-rust-posix-bash-shell)。
+当前已启用的 `mcp__<server>__<tool>` 工具会自动去掉 `mcp__` 前缀，以 `<server>__<tool>` 命令提供给模型使用的 Shell（支持 `--key value`、`--json '{...}'`、`--stdin`、`--help`、管道与 `$()` 组合），便于在单次 `Bash` 调用中串行执行多步 MCP 操作；MCP 返回的图片会自动落盘并作为多模态附件随本次 `Bash` 结果直接回传给模型，内置 `brush` 和其他本机 Shell 都可用，WSL 除外，详见[设置：内置 brush](./settings.md#内置-brush-rust-posix-bash-shell)。

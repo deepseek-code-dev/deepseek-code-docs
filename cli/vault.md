@@ -61,6 +61,16 @@ GH_TOKEN=vault://github/token gh api user --silent
 
 也可以显式使用 `dc-vault run [--env-file FILE] -- command ...`。不要把引用放在 `sh -c` 等脚本源码中。
 
+## 其他 Shell：使用 dc-vault run
+
+默认 Shell 不是 Brush 时，Agent 仍可使用上面的 `dc-vault` 命令，但引用只在 `dc-vault run` 的参数和环境变量中解析：
+
+```sh
+GH_TOKEN=vault://github/token dc-vault run -- gh api user --silent
+```
+
+只有本机交互主回合中写明 `dc-vault` 的前台命令可以访问，命令结束后权限失效。命令中必须出现所用的凭据名和字段名，或使用 `--env-file`。输出中的明文会被遮盖。WSL 不支持。
+
 ## 普通终端：必须用 run
 
 Bash、Zsh 等普通 Shell 不会自动解析引用。用 `dcl vault run` 启动程序，`--` 后面是程序和参数。例如：
@@ -93,7 +103,7 @@ Browser({
 
 授权 Agent 保存新令牌时，先指定凭据名和一个**未使用的字段名**。例如：“把新令牌存到 `cloudflare` 的 `pages_token`，只告诉我引用。”两种方式都只新增字段；凭据不存在时创建，已有字段、禁用或到期的凭据不会被覆盖。要替换旧值，请在 `/vault` 中手动编辑。
 
-- **前台 Brush**：`trusted-producer | dc-vault set cloudflare pages_token --stdin`。把 `trusted-producer` 换成只向标准输出写新令牌的可信程序。只接受管道，最多 65,536 字节，去掉末尾一个换行。不要用 `echo`、`printf`、`tee`、调试输出或中间文件传递明文。普通终端的 `dcl vault` 没有这个子命令。
+- **前台命令**：`trusted-producer | dc-vault set cloudflare pages_token --stdin`。把 `trusted-producer` 换成只向标准输出写新令牌的可信程序。只接受管道，最多 65,536 字节，去掉末尾一个换行。不要用 `echo`、`printf`、`tee`、调试输出或中间文件传递明文。普通终端的 `dcl vault` 没有这个子命令。
 - **Browser 工具**：在已经绑定的本机浏览器中，通过非机密提示确认网站已签发令牌。用下面的固定操作，把 `origin` 换成准确的 HTTPS 来源（不含路径），`selector` 必须唯一匹配可见的只读文本框、只读文本域、`code` 或 `pre`。这不是 `dsb` 命令行方法。
 
 ```js
