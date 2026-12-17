@@ -8,7 +8,7 @@
 
 **会话**：`Session name` 是会话名，没有时提示用 `/rename` 命名；`Session ID` 可用于 `dcl --resume <ID>`。输入 `/copy-session-id` 可复制完整会话 ID，空闲、运行中及附着 Worker 时均可用。`cwd` 是当前项目目录，`Data directory` 是实际使用的[数据目录](./data-directory.md)。
 
-**模型与路由**：`Provider` 和 `Model` 表示当前使用的[提供商和模型](./providers.md)。`Routing` 区分 `automatic` 和 `selected provider`。`API endpoint` 只显示协议、主机和端口。`API key` 为 `configured (not verified)` 表示本地有凭据，**不代表已验证有效**；`missing` 表示没有配置。使用 Anthropic OAuth 时会显示本地登录或过期状态，不检查服务端刷新结果。
+**模型与路由**：`Provider` 和 `Model` 表示当前使用的[提供商和模型](./providers.md)。`Routing` 区分 `automatic` 和 `selected provider`。`API endpoint` 只显示协议、主机和端口。`Transport` 是主对话最近一次收到响应的请求实际使用的通道：`WebSocket` 或 `HTTP`；切换模型或提供商后，发出下一次请求才会更新。生成标题、压缩等辅助请求不计入。没有记录时显示 `known after the next request`。`API key` 为 `configured (not verified)` 表示本地有凭据，**不代表已验证有效**；`missing` 表示没有配置。使用 Anthropic OAuth 时会显示本地登录或过期状态，不检查服务端刷新结果。
 
 **模式和权限**：`Mode` 是决定可用工具、技能和 MCP 服务的[工作模式](./modes.md)，不同于决定是否询问的 `Permission mode`（[权限模式](./permissions.md)）。`Sandbox` 显示[沙箱](./sandbox.md)状态。
 
