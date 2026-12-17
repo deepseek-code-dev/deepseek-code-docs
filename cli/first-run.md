@@ -12,22 +12,22 @@
 Welcome to DeepSeek Code! Connect a model provider to get started.
 
 Choose a provider:
-   1. OpenCode (recommended)
-   2. DeepSeek
-   3. Anthropic Claude
-   4. OpenAI
-   5. MoArk
-   6. Moonshot Kimi (China)
-   7. Zhipu GLM Coding Plan (China)
-   8. MiniMax (China)
-   9. Alibaba Qwen Token Plan (China)
-  10. OpenCode Go
+   1. OpenCode Go (recommended)
+   2. OpenCode Zen
+   3. DeepSeek
+   4. Anthropic Claude
+   5. OpenAI
+   6. MoArk
+   7. Moonshot Kimi (China)
+   8. Zhipu GLM Coding Plan (China)
+   9. MiniMax (China)
+  10. Alibaba Qwen Token Plan (China)
   11. OpenRouter
   12. Another OpenAI- or Anthropic-compatible endpoint
 Number or saved provider ID [1]:
 ```
 
-1. **选择提供商**：直接回车选择 OpenCode（默认使用 OpenAI Responses 协议）；输入编号选择其他提供商（例如 `2` 选择 DeepSeek）。已经保存过的提供商会列在下方，输入它的 ID 即可使用。
+1. **选择提供商**：直接回车选择 OpenCode Go；输入编号选择其他提供商（例如 `3` 选择 DeepSeek）。已经保存过的提供商会列在下方，输入它的 ID 即可使用。
 2. **提供 API Key**：
    - 如果对应的环境变量已经设置（例如 `MOONSHOT_API_KEY`），直接使用，不需要粘贴；
    - 否则可在隐藏输入中粘贴。Key 会以明文写入[数据目录](./data-directory.md)的 `config/config.json`，请检查文件权限；
@@ -39,7 +39,8 @@ Number or saved provider ID [1]:
 
 | 提供商（预设 ID） | 预设中的模型 | API Key 环境变量 |
 |---|---|---|
-| OpenCode（`opencode`） | 默认推荐，Go 目录中的全部模型统一用 OpenAI Responses | `OPENCODE_API_KEY` |
+| OpenCode Go（`opencode-go`） | 默认推荐，Go 套餐的全部模型，按模型使用四种协议 | `OPENCODE_API_KEY` |
+| OpenCode Zen（`opencode-zen`） | Zen 的全部对话模型，按模型使用四种协议 | `OPENCODE_API_KEY` |
 | DeepSeek（`deepseek`） | deepseek-flash、deepseek-v4-pro | `DEEPSEEK_API_KEY` |
 | Anthropic Claude（`anthropic`） | claude-sonnet-4-5、claude-opus-4-6、claude-haiku-4-5 | `ANTHROPIC_API_KEY` |
 | OpenAI（`openai`） | gpt-5.1、gpt-5-mini、gpt-4.1 | `OPENAI_API_KEY` |
@@ -48,12 +49,11 @@ Number or saved provider ID [1]:
 | 智谱 GLM Coding Plan（`zai-coding-cn`） | glm-5.1、glm-4.7 | `ZAI_API_KEY` |
 | MiniMax（`minimax-cn`） | MiniMax-M3、MiniMax-M2.7 | `MINIMAX_CN_API_KEY` |
 | 阿里 Qwen Token Plan（`qwen-token-plan-cn`） | qwen3.6-flash、deepseek-v4-flash、glm-5.1 | `QWEN_TOKEN_PLAN_API_KEY` |
-| OpenCode Go（`opencode-go`） | 全部模型，按模型使用四种协议 | `OPENCODE_API_KEY` |
 | OpenRouter（`openrouter`） | anthropic/claude-sonnet-4.5、anthropic/claude-opus-4.6 | `OPENROUTER_API_KEY` |
 
 - **配置来源**：除 DeepSeek 外，预设从与 Desktop 共用的目录读取模型。CLI 保存的单次输出上限取目录值与 32,000 的较小值。目录不是账号可用性保证。
 - **DeepSeek**：直接使用官方的 OpenAI 兼容接口 `https://api.deepseek.com`。
-- **OpenCode Go**：一个 Key 覆盖四种协议，模型和地址来自内置目录，详见[接入 OpenCode Go](./opencode-go.md)。
+- **OpenCode Go 与 Zen**：两个服务的地址和模型列表不同，模型和地址都来自内置目录，详见[接入 OpenCode Go 与 Zen](./opencode-go.md)。
 - **其他接口**：选择最后一项，进入[`/provider add` 向导](./providers.md)，按编号选择协议，填写地址和凭据，再从接口返回的模型列表中选择要用的模型。
 
 ## 之后修改

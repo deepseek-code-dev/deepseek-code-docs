@@ -18,7 +18,7 @@ dcl -m openrouter::anthropic/claude-sonnet-4.5
 
 ## 保存一个提供商：`/provider add`
 
-内置服务优先用预设，例如 `/provider add opencode-go` 会按模型分别配置协议，见[接入 OpenCode Go](./opencode-go.md)。自定义连接在交互会话输入 `/provider add`：
+内置服务优先用预设，例如 `/provider add opencode-go` 或 `/provider add opencode-zen` 会按模型分别配置协议，见[接入 OpenCode Go](./opencode-go.md)。自定义连接在交互会话输入 `/provider add`：
 
 1. **Provider ID**：输入未使用的名称，如 `my-gateway`。只用英文字母、数字、`-` 和 `_`。改已有连接用 `/provider edit <ID>`；通用向导会按选定的一个协议重建模型列表。
 2. **API**：`1` 是 [OpenAI Responses](#使用-responses-接口)（新建时默认），`2` 是 OpenAI Chat Completions，`3` 是 Anthropic Messages，`4` 是 Google Gemini。编辑时默认沿用现有 API。按服务商实际支持的接口选择，不要只看“兼容 OpenAI”。

@@ -1,6 +1,22 @@
-# 接入 OpenCode Go
+# 接入 OpenCode Go 与 Zen
 
 [OpenCode Go](https://opencode.ai/auth) 是一个模型聚合网关，一个 Key 可以调用 DeepSeek、GLM、Kimi、Grok、GPT、Claude、Gemini 等多家模型。它的模型分属四种协议，dcl 按所选模型自动切换协议和接口地址，不需要为每个协议单独建一个提供商。
+
+## Go 还是 Zen {#go-or-zen}
+
+OpenCode 有两个服务，dcl 各有一个预设，可以同时保存：
+
+| | OpenCode Go | OpenCode Zen |
+|---|---|---|
+| 预设 ID | `opencode-go` | `opencode-zen` |
+| 地址 | `https://opencode.ai/inference/go/...` | `https://opencode.ai/inference/...` |
+| 适用 | Go 套餐包含的模型 | Zen 提供的模型 |
+
+两边的模型列表不同，选错服务会报 `Model … isn't included in OpenCode Go` 或找不到模型。名称带 `-free` 的模型有上游限额，用完会返回 `Free usage limit reached`。
+
+两个预设默认读取同一个变量 `OPENCODE_API_KEY`。如果两边使用不同的 Key，请不要设置这个变量，而是在添加每个预设时分别粘贴。
+
+下文以 Go 为例。使用 Zen 时把预设 ID 换成 `opencode-zen`，并去掉地址中的 `/go`。
 
 下文介绍直连预设。如果你通过本地网关统一使用 Responses，请[单独添加网关](./providers.md#local-gateway)，按网关的要求填写凭据和模型 ID。
 
@@ -23,10 +39,10 @@ $env:OPENCODE_API_KEY = [System.Net.NetworkCredential]::new('', $secret).Passwor
 
 ## 首次启动选择 OpenCode Go
 
-在[首次启动列表](./first-run.md#引导流程)中选择 **OpenCode Go**（第 `10` 项），不是默认的 **OpenCode (recommended)**。两者使用同一密钥，后者统一使用 OpenAI Responses，而 Go 按模型选协议。
+在[首次启动列表](./first-run.md#引导流程)中选择 **OpenCode Go**（第 `1` 项，直接回车即可）；使用 Zen 选第 `2` 项 **OpenCode Zen**。
 
 ```text
-Number or saved provider ID [1]: 10
+Number or saved provider ID [1]: 1
 Using the API key from OPENCODE_API_KEY.
  Choose the model to use
  Change it later with /model
@@ -45,6 +61,7 @@ Using the API key from OPENCODE_API_KEY.
 
 ```text
 ❯ /provider add opencode-go
+❯ /provider add opencode-zen
 ```
 
 带预设 ID 时跳过通用向导。重新配置会替换同 ID 的连接和模型列表；有手工修改时先备份。
@@ -56,11 +73,11 @@ Using the API key from OPENCODE_API_KEY.
 ```text
 Base URL: https://opencode.ai/v1
   OpenCode Go serves this protocol at https://opencode.ai/inference/go/openai/v1; using that URL.
-  For every OpenCode model and protocol, choose the OpenCode Go preset (/provider add opencode-go).
+  For every OpenCode model and protocol, choose a preset: /provider add opencode-go or /provider add opencode-zen.
 API key, or environment variable name (key:<key> forces a literal key) [OPENCODE_API_KEY]:
 ```
 
-识别到 OpenCode 地址时，密钥栏默认建议 `OPENCODE_API_KEY`，回车采用。手填只查询所选协议的模型，纠正后的地址见下节。要一次添加四种协议，请用预设。
+识别到 OpenCode 地址时，密钥栏默认建议 `OPENCODE_API_KEY`，回车采用。手填只查询所选协议的模型，纠正后的地址见下节。填写 Zen 地址（如 `https://opencode.ai/inference/openai/v1`）时按原样保存。要一次添加四种协议，请用预设。
 
 ## 四种协议与地址
 
@@ -74,7 +91,7 @@ API key, or environment variable name (key:<key> forces a literal key) [OPENCODE
 常用的代表模型：
 
 - chat：`deepseek-v4.1-flash`、`deepseek-v4-pro`、`glm-5.3`、`kimi-k3`
-- responses：`grok-4.7`、`gpt-6-luna`、`muse-spark-1.3-contributor`
+- responses：`grok-4.7`、`gpt-6-luna`、`muse-ember-1.1`
 - messages：`minimax-m3`、`claude-haiku-5-5`、`qwen3.8-max`
 - Gemini：`gemini-4-argon`
 
@@ -127,7 +144,7 @@ dcl 支持流式响应省略用量或返回 `usage: null`，继续保留模型�
 
 ## 手工编辑 `config.json`
 
-预设保存的提供商 `base_url` 为空，由目录按模型提供地址；`settings.builtinId` 必须为 `opencode-go`，否则运行时找不到目录条目：
+预设保存的提供商 `base_url` 为空，由目录按模型提供地址；`settings.builtinId` 在 Go 中必须为 `opencode-go`，在 Zen 中必须为 `opencode`，否则运行时找不到目录条目：
 
 ```json
 {

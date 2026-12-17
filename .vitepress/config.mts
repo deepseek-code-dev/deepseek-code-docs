@@ -115,7 +115,7 @@ export default defineConfig({
         ] },
         { text: '配置', items: [
           { text: '接入 DeepSeek', link: '/cli/deepseek' },
-          { text: '接入 OpenCode Go', link: '/cli/opencode-go' },
+          { text: '接入 OpenCode Go 与 Zen', link: '/cli/opencode-go' },
           { text: '模型与提供商', link: '/cli/providers' },
           { text: '模式管理（Mode）', link: '/cli/modes' },
           { text: '数据目录', link: '/cli/data-directory' },
