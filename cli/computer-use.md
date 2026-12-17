@@ -142,6 +142,15 @@ dcl cua call get_app_state --args '{"app":"Notepad","include_screenshot":false}'
 | `Screenshot` | 截取主屏幕并保存文件 | 保存到 `~/.deepseek-code/cache/screenshots/` 并自动附带给模型 |
 | `Wait` | 等待 | `duration_ms`，默认 `1000` |
 
+在 macOS 上，Helper 运行时由它执行这些操作，所以通过 SSH 登录也能截全屏、点击和输入：
+
+- 截图上的像素坐标就是鼠标坐标，不用换算 Retina 倍率。
+- 屏幕锁定时不能截图和输入。点击位置或当前应用是密码管理器时拒绝输入。
+- 提示 Helper 太旧时，在这台 Mac 的终端里重新运行 `dcl cua helper install`。
+- 如果提示 `uncertain_delivery`，先截图确认操作是否已生效，再决定要不要重试。
+
+系统授权弹窗等窗口也会出现在 `cua.listApps()` 和 `cua.listWindows()` 中，带有 `layer` 字段。
+
 ---
 
 ## 4. macOS 桌面操作配置指南（按步骤操作）
@@ -168,7 +177,7 @@ dcl cua setup
 - Helper 监听仅当前用户可访问的本地 Unix Socket：`~/.deepseek-code/state/cua-helper.sock`（权限 `0600`）。
 - 只要该 Socket 在线，所有本地终端、IDE 终端、**SSH 会话**里的 `dcl`（`cua_js`、`dcl cua call`、`dcl cua setup`）都会自动透明委托给 Helper 执行；若需强制走本进程本地执行，可设置环境变量 `DEEPSEEK_CODE_CUA_FORCE_LOCAL=1`。
 - 你只需要在系统设置中为 **DeepSeek Computer Use** 勾选一次辅助功能/设备控制与屏幕录制权限即可，切换终端或重连 SSH 都无需重复授权。
-- **重要提示（避免重复授权）**：Helper App 使用本机 ad-hoc 签名，平时只更新 `/usr/local/bin/dcl` 不会影响已授权的 Helper；授权完成后**请勿反复执行 `dcl cua helper install`**（重新生成签名会改变 CDHash，导致 macOS TCC 要求重新开关权限）。若勾选权限后需要让 Helper 立即生效，**仅重启进程即可**：
+- **重要提示（避免重复授权）**：Helper App 使用本机 ad-hoc 签名，平时只更新 `/usr/local/bin/dcl` 不会影响已授权的 Helper；授权完成后**请勿反复执行 `dcl cua helper install`**（重新生成签名会改变 CDHash，导致 macOS TCC 要求重新开关权限）。若勾选权限后需要让 Helper 立即生效，**仅重启进程即可**。需要更新 Helper 时，如果你有 Apple 开发证书，可以加 `--signing-identity "<证书名称>"`；一直用同一张证书签名，更新后通常不用重新授权。签名要用到钥匙串，请在 Mac 本机的终端里运行，不要通过 SSH。重启命令：
   ```bash
   launchctl kickstart -k "gui/$(id -u)/ai.deepseek.code.computer-use"
   dcl cua helper status
@@ -305,7 +314,7 @@ dcl cua call list_apps
 - **UIPI 权限检查（Windows）**：目标窗口进程完整性级别高于当前进程时拒绝投递输入。
 - **平台边界**：
   - **Windows**：依赖主桌面 `ApplicationFrameHost` 的 UWP/Store 应用需在主桌面操作；部分 WinUI3/XAML 画布会忽略后台鼠标拖拽。
-  - **macOS**：`cua_js`（AXUIElement + CoreGraphics + `CGVirtualDisplay`）与 `computer_control` 本地截图（原生 `screencapture`）均已支持；需在系统设置中授予终端/宿主**辅助功能（Accessibility）**与**屏幕录制（Screen Recording）**权限。若控制台处于锁屏状态（`CGSSessionScreenIsLocked=true`），截图可能呈纯黑且非活跃窗口不可见，`cua_js` 会在 `notes` 和错误消息中明确提示锁屏状态。
+  - **macOS**：`cua_js`（AXUIElement + CoreGraphics + `CGVirtualDisplay`）与 `computer_control` 均已支持；需在系统设置中授予 Helper（未安装 Helper 时为终端/宿主）**辅助功能（Accessibility）**与**屏幕录制（Screen Recording）**权限。若控制台处于锁屏状态（`CGSSessionScreenIsLocked=true`），截图可能呈纯黑且非活跃窗口不可见，`cua_js` 会在 `notes` 和错误消息中明确提示锁屏状态。
   - **Linux**：使用 AT-SPI2 读取控件树，图形操作需检查 X11 环境。
 
 工具审批规则见[权限模式与工具审批](./permissions.md)，其他工具见[内置工具](./tools.md)。
