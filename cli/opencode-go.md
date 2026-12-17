@@ -14,7 +14,7 @@ OpenCode 有两个服务，dcl 各有一个预设，可以同时保存：
 
 两边的模型列表不同，选错服务会报 `Model … isn't included in OpenCode Go` 或找不到模型。
 
-Zen 按账户余额扣费，不使用 Go 套餐的额度；余额为空时返回 402。Zen 的免费对话模型（名称以 `-free` 结尾的模型和 `big-pickle`）[只能在 OpenCode 客户端中使用](https://opencode.ai/docs/zen)，从 dcl 调用会返回 429 `Free usage limit reached`，充值也不能解除，因此 Zen 预设不列出它们。Go 套餐自带的免费模型（如 `iceman-contributor-free`）可以在 dcl 中使用。
+Zen 按账户余额扣费，不使用 Go 套餐的额度；余额为空时返回 402。Zen 的免费对话模型（名称以 `-free` 结尾的模型和 `big-pickle`）[只能在 OpenCode 客户端中使用](https://opencode.ai/docs/zen)，从 dcl 调用会返回 429 `Free usage limit reached`，充值也不能解除。Zen 预设仍会列出它们。Go 套餐自带的免费模型（如 `iceman-contributor-free`）可以在 dcl 中使用。
 
 两个预设默认读取同一个变量 `OPENCODE_API_KEY`。如果两边使用不同的 Key，请不要设置这个变量，而是在添加每个预设时分别粘贴。
 
