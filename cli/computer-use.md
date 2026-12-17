@@ -133,7 +133,7 @@ dcl cua call get_app_state --args '{"app":"Notepad","include_screenshot":false}'
 
 | action_type | 功能 | 参数与默认值 |
 |---|---|---|
-| `MouseMove` | 移动鼠标 | `coordinate: {"x": 100, "y": 200}`，屏幕像素坐标 |
+| `MouseMove` | 移动鼠标 | `coordinate: {"x": 100, "y": 200}`，最近一张全屏截图上的像素坐标，需要先截图；大图缩小后会自动换算 |
 | `MouseClick` | 单击 | 可选 `coordinate`；`button` 默认 `Left` |
 | `MouseDown` / `MouseUp` | 按住 / 松开鼠标按钮 | `button` 默认 `Left` |
 | `MouseScroll` | 滚动 | `scroll_x` / `scroll_y` |
@@ -144,7 +144,6 @@ dcl cua call get_app_state --args '{"app":"Notepad","include_screenshot":false}'
 
 在 macOS 上，Helper 运行时由它执行这些操作，所以通过 SSH 登录也能截全屏、点击和输入：
 
-- 截图上的像素坐标就是鼠标坐标，不用换算 Retina 倍率。
 - 屏幕锁定时不能截图和输入。点击位置或当前应用是密码管理器时拒绝输入。
 - 提示 Helper 太旧时，在这台 Mac 的终端里重新运行 `dcl cua helper install`。
 - 如果提示 `uncertain_delivery`，先截图确认操作是否已生效，再决定要不要重试。
