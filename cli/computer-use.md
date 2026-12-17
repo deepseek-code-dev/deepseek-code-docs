@@ -91,7 +91,13 @@ await app.getScreenshot();
    nodeRepl.write({ count: ax.element_count, notes: ax.notes });
    ```
 
-若能看到窗口但控件数为零，检查 `notes`。提示 PID 未注册时，核对 Chrome 和 DCL 是否使用同一用户会话的辅助功能总线；选中相同的 X11 显示器并不能保证这一点。窗口归属不唯一时先重新核对 PID 和窗口 ID，不要猜坐标点击。操作后读回目标控件或网页结果，不能只看 `delivered`。
+若能看到窗口但控件数为零，检查 `notes`。提示 PID 未注册时，核对 Chrome 和 DCL 是否使用同一用户会话的辅助功能总线；选中相同的 X11 显示器并不能保证这一点。窗口归属不唯一时先重新核对 PID 和窗口 ID，不要猜坐标点击。此时结果会自动附上窗口截图，可接着用 `await app.clickScreenshot([x, y])` 点击图中位置。操作后读回目标控件或网页结果，不能只看 `delivered`。
+
+### Linux：激活窗口、键盘与密码 {#linux-input}
+
+- **点击前自动激活窗口**：点击、滚动和拖拽会先把目标窗口切到前台，不需要另外用 `xdotool` 或 `wmctrl`。窗口未获得焦点（例如同一应用还开着对话框）或操作点仍被遮挡时拒绝操作。
+- **键盘**：不支持 `typeText` 和 `pressKey`。可编辑控件用 `setValue`；没有控件的应用仍需借助 `xdotool` 输入，之后的步骤继续用 `cua_js`。
+- **密码**：可以用 Vault 凭据填写桌面应用的密码框，见[桌面应用](./vault.md#desktop-apps)。
 
 ### TUI 展示与模型输出
 
