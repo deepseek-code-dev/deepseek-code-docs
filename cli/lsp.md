@@ -78,7 +78,7 @@ The Java language server (jdtls) is not installed, so LSP features are unavailab
 Install it by running `dcl lsp install java --yes` in Bash, which needs no administrator rights, ...
 ```
 
-模型用 `ToolLoad` 加载 `LSP` 时，也会看到当前项目主要语言的安装状态。
+模型用 `ToolLoad` 加载 `LSP` 时，会看到当前项目主要语言的安装状态，并收到加载内置技能 `dc-lsp-docs` 的提醒。该技能说明如何安装、验证和排查语言服务器。
 
 ## Python 虚拟环境 {#python-env}
 
