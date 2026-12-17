@@ -185,12 +185,12 @@
 - `/cd 路径` 切换会话工作目录；`/add-dir 路径` 添加目录，`/list-dir` 列出目录；`/worktree status|detach|remove` 查看、解绑保留或明确清理托管工作树。`/diff [on|off|staged]` 查看 Git 差异。
 - `/init [说明]` 让模型扫描项目生成 `AGENTS.md`，已有文件且没附说明时跳过；`/memory` [查看或编辑项目说明和记忆](./memory.md)。`/ide` 选编辑器，`None` 断开，`/ide status` 查状态；`/lsp` [管理语言服务器](./lsp.md)。
 - `/tools` [工具面板](./tools.md)，`/skills`、`/reload-skills` 管理和重载[技能](./skills.md)，`/plugins` 插件面板，`/plugin` 安装和管理插件，`/reload-plugins` 重载已启用配置。`/skill-doctor`（`/doctor skill`）和 `/experience-doctor`（`/doctor experience`）查看技能与项目经验开销。
-- `/mcp` [管理服务](./mcp.md)，`/mcp__…` 调用服务提供的提示；`/hooks` 按事件查看匹配条件、动作与超时，`/hooks list` 输出 JSON；`/alias` 管理[项目别名](./alias.md)。`/powerup [主题]` 浏览教程，`/powerup done 主题` 标记完成。
+- `/mcp` [管理服务](./mcp.md)，`/mcp__…` 调用服务提供的提示；`/hooks` 按事件查看匹配条件、动作与超时，`/hooks list` 输出 JSON；`/alias` 管理[项目别名](./alias.md)，`/db-config` 和 `/ssh-config` 管理保存的[数据库](./database-tools.md#连接面板)与 [SSH](./ssh.md#连接面板) 连接。`/powerup [主题]` 浏览教程，`/powerup done 主题` 标记完成。
 - `/design` 管理 Design 同意与项目授权，`/design-login` 单独授权读写，`/design-sync plan|show|upload` 预览、查看或上传预构建包。
 
 ### 任务与协作
 
-- `/plan [任务]` [进入计划模式](./plan-mode.md)，`/goal` 设定、查看或清除目标，`/btw 问题` 问不写入主对话的旁支问题，`/loop` [循环执行](./scheduling.md)，`/workflows` [查看、执行或停止工作流](./workflows.md)。
+- `/plan [任务]` [进入计划模式](./plan-mode.md)，`/persistent [on|off]` 切换[持久模式](./persistent-mode.md)，`/goal` 设定、查看或清除目标，`/btw 问题` 问不写入主对话的旁支问题，`/loop` [循环执行](./scheduling.md)，`/workflows` [查看、执行或停止工作流](./workflows.md)。
 - `/tasks` 后台任务，`/background [提示]`、`/fork [提示]` [复制会话或转到后台](#fork-background)，`/subtask 提示` 带上下文启动后台子任务，`/batch 指令` 规划隔离工作树任务，`status ID`、`run ID`、`cancel ID` 分别查看、运行、取消。
 - `/agents` 全部会话，`/subagents` 当前会话的直接子代理，`/role agent|router` 选择 Super Agent 角色；`/remote-control`（`/rc`）[远程控制](./remote-control.md)，`/im` [消息渠道](./im.md)。
 

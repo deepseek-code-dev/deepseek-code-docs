@@ -147,6 +147,7 @@ export default defineConfig({
           { text: '权限模式与工具审批', link: '/cli/permissions' },
           { text: 'Shell 危险命令规则', link: '/cli/dangerous-commands' },
           { text: '计划模式', link: '/cli/plan-mode' },
+          { text: '持久模式', link: '/cli/persistent-mode' },
           { text: '自动权限模式', link: '/cli/auto-mode' },
           { text: '沙箱', link: '/cli/sandbox' }
         ] },

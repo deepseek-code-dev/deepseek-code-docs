@@ -85,7 +85,7 @@ Anthropic Messages 接口要求工具调用之后紧接配对的结果。并行�
 
 ## `/provider add` 报 The endpoint answered ... with a web page
 
-服务返回了 HTML 而不是模型列表。核对 Base URL 是否为 API 根地址，而不是网站首页或登录页。dcl 不会把整页 HTML 打到终端。OpenCode 请用[各协议对应的地址](./opencode-go.md#四种协议与地址)。
+服务返回了 HTML 而不是模型列表。核对 Base URL 是否为 API 根地址，而不是网站首页或登录页。dcl 不会把整页 HTML 打到终端。OpenCode 请用[各协议对应的地址](./opencode-go.md#协议与地址)。
 
 ## OpenCode 返回 400 MissingSessionID
 
