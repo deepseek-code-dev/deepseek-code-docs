@@ -71,13 +71,23 @@ Installed TypeScript/JavaScript (4.2s).
 2. 在 Claude Code 里安装的 LSP 插件（见下一节）；
 3. 内置列表：先找 `PATH`，再找 `resources/lsp/` 下的托管安装。
 
-都找不到时，`LSP` 工具不会只报"无法启动"，而是说明缺哪个服务端、怎么安装，模型会把这些信息转告你：
+都找不到时，`LSP` 工具会说明缺哪个服务端和安装命令。模型可以自己运行 `dcl lsp install <语言> --yes`，按正常的[权限规则](./permissions.md)确认，装好后重试即可，不用重启会话：
 
 ```text
 The Java language server (jdtls) is not installed, so LSP features are unavailable for these files.
-Install it with: download Eclipse JDT Language Server and put its jdtls launcher on PATH (requires a recent JDK).
-Or ask the user to run `/lsp install java` in dcl (or `dcl lsp install java`) ...
+Install it by running `dcl lsp install java --yes` in Bash, which needs no administrator rights, ...
 ```
+
+模型用 `ToolLoad` 加载 `LSP` 时，也会看到当前项目主要语言的安装状态。
+
+## Python 虚拟环境 {#python-env}
+
+要跳转到第三方库的定义，Python 语言服务器需要知道项目使用哪个虚拟环境。dcl 按以下顺序选择：
+
+1. 插件配置中的 `VIRTUAL_ENV`，或启动 `dcl` 前已激活的虚拟环境；
+2. 从文件所在目录逐级向上到工作目录，最近一级的 `.venv` 或 `venv`；同一级没有这两个目录时，使用其他含 `pyvenv.cfg` 的目录，例如 `my-project-venv`。
+
+同一级有多个其他名称的虚拟环境时，dcl 不会猜测，而是在结果的 `note` 中列出路径，模型再用 `pythonEnv` 参数指定。语言服务器会运行所选环境中的 Python，请只在可信的项目中使用。
 
 ## 使用 Claude Code 里安装的 LSP 插件
 
