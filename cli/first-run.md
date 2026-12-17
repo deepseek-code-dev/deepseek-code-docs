@@ -39,7 +39,7 @@ Number or saved provider ID [1]:
 
 | 提供商（预设 ID） | 预设中的模型 | API Key 环境变量 |
 |---|---|---|
-| OpenCode Go（`opencode-go`） | 默认推荐，Go 套餐的全部模型，按模型使用四种协议 | `OPENCODE_API_KEY` |
+| OpenCode Go（`opencode-go`） | 默认推荐，Go 套餐的全部模型，按模型使用三种协议 | `OPENCODE_API_KEY` |
 | OpenCode Zen（`opencode-zen`） | Zen 的全部对话模型，按模型使用四种协议 | `OPENCODE_API_KEY` |
 | DeepSeek（`deepseek`） | deepseek-flash、deepseek-v4-pro | `DEEPSEEK_API_KEY` |
 | Anthropic Claude（`anthropic`） | claude-sonnet-4-5、claude-opus-4-6、claude-haiku-4-5 | `ANTHROPIC_API_KEY` |

@@ -22,7 +22,7 @@
 | Anthropic Messages | `anthropic-messages` | 无 |
 | Google Gemini | `google-generative-ai` | Google Vertex AI（`google-vertex`） |
 
-OpenCode Go 是目录中的一个特殊供应商：它的全部模型分属四种协议（Chat Completions、Responses、Messages、Gemini），每个模型在目录里自带协议和接口地址，供应商的 Base URL 留空。选择 `OpenCode Go` 后按模型选择即可，不要手工填一个统一的地址，否则其他协议的模型会发到错误的端点。Key 使用 `OPENCODE_API_KEY`，或在该供应商设置里直接填写。命令行侧的说明见[接入 OpenCode Go](../../cli/opencode-go.md)。
+OpenCode Go 是目录中的一个特殊供应商：它的全部模型分属三种协议（Responses、Messages、Gemini），每个模型在目录里自带协议和接口地址，供应商的 Base URL 留空。选择 `OpenCode Go` 后按模型选择即可，不要手工填一个统一的地址，否则其他协议的模型会发到错误的端点。Key 使用 `OPENCODE_API_KEY`，或在该供应商设置里直接填写。命令行侧的说明见[接入 OpenCode Go](../../cli/opencode-go.md)。
 
 ### 从 models.dev 添加已知第三方供应商
 

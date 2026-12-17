@@ -76,7 +76,7 @@ AgentOptions options = new AgentOptions()
     .model("deepseek-v4.1-flash");
 ```
 
-先用 `/provider add opencode-go` 或首次引导保存预设。四种协议对应的模型示例见[接入 OpenCode Go](/cli/opencode-go)。每次只选一个模型，多次调用 `model()` 会覆盖前一个值。
+先用 `/provider add opencode-go` 或首次引导保存预设。各协议对应的模型示例见[接入 OpenCode Go](/cli/opencode-go)。每次只选一个模型，多次调用 `model()` 会覆盖前一个值。
 
 如果提供商配置引用 `OPENCODE_API_KEY`，在启动 JVM 前设置该变量，子进程会继承。也可以用 `env("OPENCODE_API_KEY", key)` 覆盖子进程环境；值会保留在 `AgentOptions` 的环境变量表中，不要记录或公开这个对象。
 

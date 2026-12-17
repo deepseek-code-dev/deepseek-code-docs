@@ -1,6 +1,6 @@
 # 接入 OpenCode Go 与 Zen
 
-[OpenCode Go](https://opencode.ai/auth) 是一个模型聚合网关，一个 Key 可以调用 DeepSeek、GLM、Kimi、Grok、GPT、Claude、Gemini 等多家模型。它的模型分属四种协议，dcl 按所选模型自动切换协议和接口地址，不需要为每个协议单独建一个提供商。
+[OpenCode Go](https://opencode.ai/auth) 是一个模型聚合网关，一个 Key 可以调用 DeepSeek、GLM、Kimi、Grok、GPT、Claude、Gemini 等多家模型。它的模型分属几种协议，dcl 按所选模型自动切换协议和接口地址，不需要为每个协议单独建一个提供商。
 
 ## Go 还是 Zen {#go-or-zen}
 
@@ -79,21 +79,20 @@ Base URL: https://opencode.ai/v1
 API key, or environment variable name (key:<key> forces a literal key) [OPENCODE_API_KEY]:
 ```
 
-识别到 OpenCode 地址时，密钥栏默认建议 `OPENCODE_API_KEY`，回车采用。手填只查询所选协议的模型，纠正后的地址见下节。填写 Zen 地址（如 `https://opencode.ai/inference/openai/v1`）时按原样保存。要一次添加四种协议，请用预设。
+识别到 OpenCode 地址时，密钥栏默认建议 `OPENCODE_API_KEY`，回车采用。手填只查询所选协议的模型，纠正后的地址见下节。填写 Zen 地址（如 `https://opencode.ai/inference/openai/v1`）时按原样保存。要一次添加全部协议的模型，请用预设。
 
-## 四种协议与地址
+## 协议与地址
 
 每个模型在内置目录里记录了自己的协议和接口地址，dcl 发送时按模型选择：
 
-- `chat-completions` 对应 `openai-completions`，地址 `https://opencode.ai/inference/go/openai/v1`，请求发往 `/chat/completions`
-- `responses` 对应 `openai-responses`，地址同上，请求发往 `/responses`
+- `responses` 对应 `openai-responses`，地址 `https://opencode.ai/inference/go/openai/v1`，请求发往 `/responses`。对话请求[默认先试 WebSocket](./providers.md#codex-responses-自动连接)
 - `messages` 对应 `anthropic-messages`，地址 `https://opencode.ai/inference/go/anthropic/v1`，请求发往 `/messages`
 - `generate-content` 对应 `google-generative-ai`，地址 `https://opencode.ai/inference/go/google/v1beta`
+- `chat-completions` 对应 `openai-completions`，只有 Zen 的部分模型使用
 
 常用的代表模型：
 
-- chat：`deepseek-v4.1-flash`、`deepseek-v4-pro`、`glm-5.3`、`kimi-k3`
-- responses：`grok-4.7`、`gpt-6-luna`、`muse-ember-1.1`
+- responses：`deepseek-v4.1-flash`、`deepseek-v4-pro`、`glm-5.3`、`kimi-k3`、`grok-4.7`、`gpt-6-luna`、`muse-ember-1.1`
 - messages：`minimax-m3`、`claude-haiku-5-5`、`qwen3.8-max`
 - Gemini：`gemini-4-argon`
 
@@ -168,7 +167,7 @@ dcl 支持流式响应省略用量或返回 `usage: null`，继续保留模型�
           "supports_tools": true,
           "supports_streaming": true,
           "context_window": 1000000,
-          "api": "openai-completions"
+          "api": "openai-responses"
         },
         {
           "id": "gemini-4-argon",
@@ -195,9 +194,9 @@ dcl 支持流式响应省略用量或返回 `usage: null`，继续保留模型�
 }
 ```
 
-`models[].api` 决定协议，取值与上面的四种协议对应。字段含义见[模型与提供商](./providers.md#手工编辑-config-json)。
+`models[].api` 决定协议，取值与上面的协议对应。字段含义见[模型与提供商](./providers.md#手工编辑-config-json)。
 
-上例只展示两个模型，预设会保留完整目录。CLI 使用随应用发布的目录，不会实时从网关同步全部协议。更新应用后可重新选择预设。
+上例只展示两个模型，预设会保留完整目录。CLI 使用随应用发布的目录，不会实时从网关同步全部协议。更新应用后，**已保存的模型仍用原来的协议**；重新运行 `/provider add opencode-go` 可换成新目录。
 
 ## 相关文档
 

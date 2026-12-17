@@ -21,7 +21,7 @@ dcl -p "只读 README，概括安装步骤"  # 配好模型后执行一次
 | 从源码构建 `dcl` | [安装与构建](./install.md) |
 | 第一次启动、内置的提供商 | [首次启动与内置提供商](./first-run.md) |
 | 使用 DeepSeek 官方接口 | [接入 DeepSeek](./deepseek.md) |
-| 用一个 Key 调用四种协议的模型 | [接入 OpenCode Go 与 Zen](./opencode-go.md) |
+| 用一个 Key 调用多家模型 | [接入 OpenCode Go 与 Zen](./opencode-go.md) |
 | 同时保存多个提供商、随时切换 | [模型与提供商](./providers.md) |
 | 按场景组合并切换 MCP 与技能（默认 `code`） | [模式管理（Mode）](./modes.md) |
 | 会话和配置存在哪里 | [数据目录](./data-directory.md) |

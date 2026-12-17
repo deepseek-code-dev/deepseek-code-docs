@@ -194,7 +194,7 @@ JSON 写错时启动会报 `Invalid config` 并指出文件位置，不会用默
 
 ### 通过本地网关使用 OpenCode Go {#local-gateway}
 
-如果本地网关把 OpenCode Go 模型统一接到 `/responses`，请另建连接，不要改[多协议预设](./opencode-go.md#四种协议与地址)。
+如果本地网关把 OpenCode Go 模型统一接到 `/responses`，请另建连接，不要改[多协议预设](./opencode-go.md#协议与地址)。
 
 1. 输入 `/provider add`，给网关取一个新 ID。**API** 选 OpenAI Responses，**Protocol** 选 `openai-responses`。
 2. **Base URL** 填网关的 API 根地址，保留网关要求的 `/v1` 等前缀，不再加 `/responses`。凭据填网关要求的环境变量名，例如 `env:MY_GATEWAY_KEY`。
@@ -208,7 +208,8 @@ JSON 写错时启动会报 `Invalid config` 并指出文件位置，不会用默
 
 - **何时回退**：服务不支持升级到 WebSocket，或在首个 Responses 事件前断开、超时或返回 `websocket_not_supported`，dcl 会在同一次尝试中用 HTTP 发送一次完整请求。等待首个事件最多 5.25 秒，含建立连接。同一进程会为该端点和模型记住结果 30 秒，之后可再试，不用新建会话。
 - **何时不回退**：认证失败、额度不足或模型错误不表示 WebSocket 不可用。服务已接受请求后断流，按[流式重试规则](#流式请求超时与重试)处理，不重放已交付的内容。
-- **哪些请求仍走 HTTP**：非流式请求、压缩、标题和建议等辅助请求。目标地址匹配系统转发代理时，也会通过代理走 HTTP，不绕过代理直连。
+- **哪些请求仍走 HTTP**：非流式请求、压缩、标题和建议等辅助请求。
+- **使用代理时**：同样先试 WebSocket：HTTP 代理用 `CONNECT` 建立隧道，SOCKS5 代理直接转发。代理地址和绕过列表的设置方法与其他请求相同。代理拒绝建立隧道时改用 HTTP，仍经过这个代理，不会绕过它直连。
 
 每个会话单独复用连接。首次发送完整输入；请求的其他字段不变，且历史与上次输入、输出匹配时，只需用 `previous_response_id` 续接并发送新增输入。连接空闲 5 分钟或建立满 55 分钟后，下次请求会换连接。换连接、换凭据或改动历史都可能重发完整输入，**不代表切回了 HTTP**。见[核对增量发送](./request-recording.md#核对增量发送)。
 
