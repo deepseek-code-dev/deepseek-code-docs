@@ -11,7 +11,7 @@
 普通对话、上下文压缩和供应商原生联网搜索共用以下 HTTP 请求头。复用 WebSocket 时不会为每条消息重新握手，请结合本机记录区分各次发送。
 
 - `user-agent`、`x-app`、`originator` 标识 dcl 或 Desktop；`x-dcl-runtime`、`x-dcl-os`、`x-dcl-arch` 描述运行环境。
-- `x-dcl-session-id` 对应当前会话，恢复后不变。子代理有自己的会话 ID，能取得父 ID 时附带 `x-parent-session-id`。
+- `x-dcl-session-id` 对应当前会话，恢复后不变。子代理有自己的会话 ID，能取得父 ID 时附带 `x-parent-session-id`。[Checkpoint](./orchestration.md#checkpoint) 的 Operator 例外：它使用 Supervisor 的会话 ID，并附带 `x-dcl-role: operator`。
 - `x-dcl-request-kind` 区分 `turn`、`compaction` 和 `web-search`。同一轮工具循环共用 `x-dcl-turn-id`，新一轮或恢复执行会生成新值。手动压缩可按会话 ID 查。
 - `x-request-id` 与 `x-client-request-id` 标识一次模型请求，对应主循环请求详情中的 ID。网络重试保留它，`x-dcl-retry-count` 从 `0` 递增。
 

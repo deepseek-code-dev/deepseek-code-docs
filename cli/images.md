@@ -19,7 +19,7 @@
 
 ## 规则
 
-- **格式与大小**：支持 PNG、JPEG、GIF、WebP，每张不超过 5 MiB。先取占位符对应的文件，再取提示词里的图片路径。图片与 PDF、音视频[共用附件名额](./file-mentions.md#media-limits)，`@` 引用的文本另计。
+- **格式与大小**：支持 PNG、JPEG、GIF、WebP，每张不超过 20 MiB（GIF 5 MiB）。会话保存原图，发给模型的是缩小后的副本，长边最多 1,568 像素。先取占位符对应的文件，再取提示词里的图片路径。图片与 PDF、音视频[共用附件名额](./file-mentions.md#media-limits)，`@` 引用的文本另计。
 - **模型要求**：默认发送原图；模型输入列表明确不含图片时，自动改用[本地 OCR](./ocr.md) 文字。也可以在[模型设置](../desktop/configuration/models.md#输入类型)中指定图片处理方式。
 - **非交互模式**：直接写路径，例如 `dcl -p "检查 @screen.png 里的报错"`。
 

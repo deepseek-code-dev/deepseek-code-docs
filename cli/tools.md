@@ -257,7 +257,7 @@ Browser({
 - 无需另跑 `dsb health` 或读启动日志。连接本机回环 HTTP 地址失败时，工具调用 PATH 上的 `dsb` 并等待服务就绪；需先配置好后端。`DSB_AUTO_START=0` 可关闭自动启动。远端服务需自行启动。认证沿用 `DSB_SERVER_TOKEN`。
 - 默认检查任务是否存在，缺失才打开可见浏览器。只查帮助、手动启动、附着或释放任务时传 `ensure_page:false`，例如 `Browser({code:"return await browserUse.close({})", ensure_page:false})`。不要关闭共享服务。
 - `description` 是给你看的操作说明，不发给 dsb。CLI 显示说明、Vault 引用和脚本预览，展开可看完整脚本；没有说明时直接显示脚本。旧调用的 `sensitive:true` 也不会再隐藏脚本。说明和代码中不要写明文凭据。
-- 脚本上限 1 MiB。`args` 通过 `browserUse.args` 读取；`state:true` 附加页面状态。使用 Vault 时只返回执行状态和绑定信息，不返回页面状态。`timeout_ms` 为脚本执行时限（1–900000 毫秒，默认 300000）。结果不确定时先观察，不要重放提交。
+- 脚本上限 1 MiB。`args` 通过 `browserUse.args` 读取；`state:true` 附加页面状态。使用 Vault 时只返回执行状态、绑定信息和一行固定的 `Page now:` 提示，说明登录页接下来要账号、密码还是验证码，不返回页面内容。`timeout_ms` 为脚本执行时限（1–900000 毫秒，默认 300000）。结果不确定时先观察，不要重放提交。
 
 ### 技能、脚本与兼容工具
 

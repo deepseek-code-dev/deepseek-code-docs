@@ -42,7 +42,7 @@ dcl app-server
 - `turn/steer`：向正在运行的回合追加 `input`。可带 `expectedTurnId`，与活动回合不符时拒绝。返回 `turnId`。
 - `turn/interrupt`：按 `threadId` 中断当前回合，不校验 `turnId`。回合记为已中断，用户消息保留，线程可继续使用。不要重发过期的中断请求。
 
-`turn/start` 和 `turn/steer` 都会检查整组图片。网络 URL、无效的内嵌数据、读不到或扩展名不支持的本地图片都会使整次请求返回 `-32600`，同一条消息的文字也不会提交。请改用服务端可读的图片路径或内嵌数据，大小限制见 [SDK 输入](./sdk.md#宿主发送的消息)。
+`turn/start` 和 `turn/steer` 都会检查整组图片。网络 URL、无效的内嵌数据、读不到或扩展名不支持的本地图片都会使整次请求返回 `-32600`，同一条消息的文字也不会提交。遇到不支持的输入类型（如 `audio`）时同样返回 `-32600`。请改用服务端可读的图片路径或内嵌数据，大小限制见 [SDK 输入](./sdk.md#宿主发送的消息)。
 
 `thread/read` 默认不带回合，需传 `includeTurns: true`；`thread/resume` 和 `thread/fork` 可用 `excludeTurns: true` 跳过历史。线程和回合列表用 `limit`（默认 25，限制在 1–100）、字符串 `cursor` 和返回的 `nextCursor` 分页，`sortDirection: "asc"` 可从旧到新读取。
 
@@ -58,7 +58,7 @@ dcl app-server
 
 dcl 的输出按以下方式转换为 Codex 条目：
 
-- 回复正文为 `agentMessage`，思考内容为 `reasoning`。
+- 回复正文为 `agentMessage`，思考内容为 `reasoning`；读取历史时，每次模型请求的思考单独成一条，排在它引出的工具调用之前。
 - Bash 为 `commandExecution`，带输出和退出码。
 - Edit、MultiEdit、Write、NotebookEdit、ApplyPatch 为 `fileChange`，带文件路径和改动内容。
 - MCP 工具为 `mcpToolCall`，其他工具为 `dynamicToolCall`。

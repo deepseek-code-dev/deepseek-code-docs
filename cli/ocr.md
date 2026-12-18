@@ -35,7 +35,7 @@ DeepSeek Code 内置可选的本地 PP-OCRv6 引擎（独立 `dc-ocr-worker` 子
 
 ### 3. 模型主动调用 `OcrImage` 工具
 
-无论模型是否能看图，都可以按需加载 `OcrImage`。必填 `path` 指向本地图片或已保存的截图，最多 5 MiB。例如只识别表头：
+无论模型是否能看图，都可以按需加载 `OcrImage`。必填 `path` 指向本地图片或已保存的截图，最多 20 MiB。例如只识别表头：
 
 ```json
 {"path":"report.png","region":{"x":0,"y":0,"width":600,"height":100},"scale":2}
