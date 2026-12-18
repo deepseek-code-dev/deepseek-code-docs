@@ -41,11 +41,11 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
 ```
 
 - ↑/↓ 换行，Tab 在模型和推理强度之间切换，←/→ 修改。在模型上按 Enter 打开可搜索的列表，两个角色可以用不同提供商。
-- `session model` 表示使用会话当前的模型，`default` 表示使用模型的默认强度。
+- `session model` 表示使用启用 Checkpoint 前会话所用的模型，`default` 表示使用默认强度；模型为 `session model` 时，沿用会话原来的强度。
 - `Task budget` 是一项任务最多让 Operator 调用模型多少次，默认 `unlimited`（不限）。在这一行直接输入数字，或用 ←/→ 选择；删空数字恢复不限。
 - Ctrl+S 保存，Ctrl+U 保存并启用，Esc 放弃未保存的修改。
 
-启用时，会话会切换到 Supervisor 的模型和强度。关闭 Checkpoint 后继续使用这个模型，需要时用 `/model` 换回。
+启用时，会话会切换到 Supervisor 的模型和强度，并记住原来的设置。关闭 Checkpoint 后恢复原来的模型和强度。启用期间用 `/model` 换的是 Supervisor 的模型。
 
 ### 检查和验收
 
