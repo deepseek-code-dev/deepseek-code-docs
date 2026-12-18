@@ -38,6 +38,7 @@ dcl app-server
 - `thread/list`：按更新时间列出会话，支持 `cwd`、`archived`、`searchTerm`（按标题）、排序和分页。
 - `thread/read`、`thread/turns/list`：读取线程和保存的回合。每条用户消息开始一个回合，回合 ID 是该用户消息的 ID。正在运行的回合使用实时的回合 ID。回放的思考和工具输出每条最多约 8 KiB，超出时保留开头和结尾并注明省略的字数；会话里保存的完整内容不变。
 - `thread/name/set`、`thread/archive`、`thread/unarchive`、`thread/unsubscribe`、`thread/settings/update`。`thread/unsubscribe` 之后会收到 `thread/closed` 通知；有回合在运行时，回合结束后才发。
+- `thread/goal/get`、`thread/goal/set`、`thread/goal/clear`：查看、设定或清除[目标](#目标)。
 - `turn/start`：同一线程一次只运行一个回合。响应中的 `turn.id` 只表示已开始，最终状态看 `turn/completed`。`input` 数组支持 `text.text`、`image.url`（内嵌 Base64 data URL）、`localImage.path`（服务端本机 PNG、JPEG、GIF、WebP）、`mention.path`（转成 `@路径`）和 `skill.name`（转成 `/名称`）。
 - `turn/steer`：向正在运行的回合追加 `input`。可带 `expectedTurnId`，与活动回合不符时拒绝。返回 `turnId`。
 - `turn/interrupt`：按 `threadId` 中断当前回合，不校验 `turnId`。回合记为已中断，用户消息保留，线程可继续使用。不要重发过期的中断请求。
@@ -47,6 +48,22 @@ dcl app-server
 `thread/read` 默认不带回合，需传 `includeTurns: true`；`thread/resume` 和 `thread/fork` 可用 `excludeTurns: true` 跳过历史。线程和回合列表用 `limit`（默认 25，限制在 1–100）、字符串 `cursor` 和返回的 `nextCursor` 分页，`sortDirection: "asc"` 可从旧到新读取。
 
 线程或回合请求可带 `model`、`effort`（或 `reasoningEffort`）、`approvalPolicy` 和沙箱设置。思考强度 `none` 对应 `off`，`minimal` 对应 `low`；另有 `low`、`medium`、`high`、`xhigh`、`max`。
+
+## 目标
+
+目标与终端里的 `/goal` 是同一份数据：设定后 dcl 会一个回合接一个回合地做下去，直到检查认为目标已达成。
+
+```json
+{"id":4,"method":"thread/goal/set","params":{"threadId":"THREAD_ID","objective":"所有测试通过"}}
+{"id":5,"method":"thread/goal/set","params":{"threadId":"THREAD_ID","status":"paused"}}
+{"id":6,"method":"thread/goal/clear","params":{"threadId":"THREAD_ID"}}
+```
+
+- `objective` 为 1–4000 个字符。线程空闲时立即开始一个回合；有回合在运行时，等它结束后再按新目标检查。
+- `status` 可设为 `paused` 或 `active`。暂停不会中断正在运行的回合，要停下还需调用 `turn/interrupt`；设回 `active` 会继续。没有目标时只传 `status` 会返回 `-32600`。
+- 返回的 `status` 为 `active`、`paused`、`blocked`（需要你处理后才能继续）或 `complete`，并带 `tokensUsed` 和 `timeUsedSeconds`。不支持 `tokenBudget`。
+- 回合被中断或失败、检查出错，或连续 8 次检查仍未达成时，目标自动暂停。给暂停的目标发一条新消息也会让它继续。
+- 目标变化时发送 `thread/goal/updated`，清除后发送 `thread/goal/cleared`。自动开始的回合没有 `userMessage` 条目。
 
 ## 回合中的通知
 
