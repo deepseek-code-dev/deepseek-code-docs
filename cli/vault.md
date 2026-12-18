@@ -31,7 +31,7 @@
 
 ## Agent 如何查询凭据
 
-`/vault` 打开管理面板，`/dc-vault` 调用内置技能。Agent 用 [Brush](./settings.md#内置-brush-rust-posix-bash-shell) 内置命令查询。以下查询都支持 `--json`；普通终端把开头的 `dc-vault` 换成 `dcl vault`。
+`/vault` 打开管理面板，`/dc-vault` 调用内置技能。这个技能不出现在技能列表里，但在每种模式下都能加载；模型没有加载就使用 Vault 时，dcl 会提醒它一次。Agent 用 [Brush](./settings.md#内置-brush-rust-posix-bash-shell) 内置命令查询。以下查询都支持 `--json`；普通终端把开头的 `dc-vault` 换成 `dcl vault`。
 
 ```sh
 dc-vault status                 # 查看保管库状态
