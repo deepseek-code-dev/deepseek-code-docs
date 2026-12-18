@@ -37,11 +37,12 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
 > Supervisor   ◂ [openai:gpt-6.2-astra] ▸       Effort   ●━━━━●━━━━◉────○────○   high
   Operator        deepseek:deepseek-flash       Effort   ●━━━━●━━━━◉────○────○   high
   Check every     10    Operator model calls
-  Task budget     200    model calls, then pause
+  Task budget     unlimited
 ```
 
 - ↑/↓ 换行，Tab 在模型和推理强度之间切换，←/→ 修改。在模型上按 Enter 打开可搜索的列表，两个角色可以用不同提供商。
 - `session model` 表示使用会话当前的模型，`default` 表示使用模型的默认强度。
+- `Task budget` 是一项任务最多让 Operator 调用模型多少次，默认 `unlimited`（不限）。在这一行直接输入数字，或用 ←/→ 选择；删空数字恢复不限。
 - Ctrl+S 保存，Ctrl+U 保存并启用，Esc 放弃未保存的修改。
 
 启用时，会话会切换到 Supervisor 的模型和强度。关闭 Checkpoint 后继续使用这个模型，需要时用 `/model` 换回。
@@ -64,7 +65,7 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
 
 ### 自动暂停
 
-连续两次检查没有实质进展，或用完任务预算，任务会暂停并说明卡在哪里。只有你回复后才能继续，两个模型不能自己解除。预算用完后继续，会再增加一份相同的额度。
+连续两次检查没有实质进展，任务会暂停并说明卡在哪里。只有你回复后才能继续，两个模型不能自己解除。设置了任务预算时，用完也会暂停；你同意继续后会再增加一份相同的额度。
 
 ### 注意事项
 
@@ -84,7 +85,7 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
       "supervisor": { "model": "openai::gpt-6.2-astra", "effort": "high" },
       "operator": { "model": "deepseek::deepseek-flash", "effort": "high" },
       "callsPerCheck": 10,
-      "maxCalls": 200
+      "maxCalls": null
     }
   }
 }
@@ -95,4 +96,4 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
 | `supervisor.model`、`operator.model` | 会话当前模型 | `提供商::模型 ID` |
 | `supervisor.effort`、`operator.effort` | 模型默认值 | `low`、`medium`、`high`、`xhigh`、`max` |
 | `callsPerCheck` | `10` | 两次检查之间的模型调用次数，1–100 |
-| `maxCalls` | `200` | 一项任务的 Operator 调用上限，不小于 `callsPerCheck`，最大 5000 |
+| `maxCalls` | `null` | 一项任务的 Operator 模型调用上限，`null` 表示不限，可设 1–100000 |
