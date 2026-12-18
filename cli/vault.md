@@ -99,7 +99,7 @@ Browser({
 })
 ```
 
-带凭据的 Browser 调用只支持本机 dsb，只返回执行状态和绑定信息。用 `dsb` 命令行时，通过 `--arg password=vault://demo/password` 传参。在 Brush 中可直接运行，普通终端仍须用 `dcl vault run --` 启动 `dsb`。不要把字段值作为脚本结果返回。
+带凭据的 Browser 调用只支持本机 dsb，只返回执行状态和绑定信息；失败时另外说明出错的行号、方法和原因类别，不返回错误原文。用 `dsb` 命令行时，通过 `--arg password=vault://demo/password` 传参。在 Brush 中可直接运行，普通终端仍须用 `dcl vault run --` 启动 `dsb`。不要把字段值作为脚本结果返回。
 
 ## 桌面应用 {#desktop-apps}
 
