@@ -201,6 +201,7 @@ export default defineConfig({
           { text: '本地协调与运行中的会话', link: '/cli/local-coordination' },
           { text: '会话 Worker 与进程模型', link: '/cli/session-worker-and-processes' },
           { text: '代理团队', link: '/cli/agent-teams' },
+          { text: '协作方式', link: '/cli/orchestration' },
           { text: 'Super Agent', link: '/cli/super-agent' }
         ] },
         { text: '实战与参考', items: [

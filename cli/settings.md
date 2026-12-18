@@ -85,10 +85,8 @@ dcl config set shell.toolDefault brush
 | Web fetch Playwright | `fetch-playwright` | 默认 `on`，可选 `off`；见[浏览器回退](#webfetch-外部-reader-与本机无头-chrome-playwright-回退) |
 | Shell | `shell` | 初始 `brush (built-in)`；[可选程序因平台而异](#shell-配置) |
 | Status line | `statusline` | `configure ›` 打开 `/statusline`；默认用主题色，显示模式、权限、模型与推理、目录、分支、会话名、上下文和费用，未设自定义命令 |
-| Coder model | `superAgent.agents.coder.model` | `inherit` 继承 Router 模型，或填模型 ID |
-| Reviewer model | `superAgent.agents.reviewer.model` | `inherit` 或模型 ID |
-| Enable Tester | `superAgent.agents.tester.enabled` | 默认 `true`，可设 `false` |
-| Tester model | `superAgent.agents.tester.model` | `inherit` 或模型 ID，见 [Super Agent](./super-agent.md) |
+
+Super Agent 的成员设置在 [`/orchestration`](./orchestration.md) 面板中，也可用 `dcl config set superAgent.agents.<成员>.model` 设置，见[成员设置](./super-agent.md#members)。
 
 直接输入 `/config autocompact 75%` 也能设置面板之外的百分比。三项范围和作用见[上下文用量](./context-and-cost.md)。记忆用 `/config memory team on`，不要写成 `/config memory.team on`。`sandbox`、`idle-compaction`、`experience`、`knowledge`、`editor` 只能在面板中按这些键筛选，不能作为 `/config` 子命令。终端可用 `dcl config set knowledge.enabled true` 和 `dcl config set experience.enabled false`。
 
@@ -380,7 +378,7 @@ dcl config show                      # 查看保存值
 - `--data-dir` 选择[数据目录](./data-directory.md)，`--coordination-dir` 单独选择[本地协调目录](./local-coordination.md)。
 - `--name <标题>` 保存会话标题。`--session-id <UUID>` 指定未用过的新 ID。`-w, --worktree [名称]` 为新会话创建独立 Git 工作树，不填名称自动生成，退出后保留。用 `/worktree status` 查看。
 - `-r, --resume <ID>` 与 `-c, --continue` 二选一，后者恢复本项目最近的会话。加 `--fork-session` 复制到新会话再继续。恢复或分叉都不能同时用 `--session-id` 或 `--worktree`。见[恢复会话](./index.md#恢复会话)。
-- `--role agent`（默认）或 `--role router` 选择 [Super Agent](./super-agent.md) 角色，独立于权限模式。`--agent-teams` 启用实验性[代理团队](./agent-teams.md)。
+- `--role agent`（默认）、`--role router`（[Super Agent](./super-agent.md)）或 `--role supervisor`（[Checkpoint](./orchestration.md#checkpoint)）选择会话角色，独立于权限模式。`--agent-teams` 启用实验性[代理团队](./agent-teams.md)。
 - `--init` 或 `--maintenance` 在启动时运行相应的设置 Hook；`--init-only` 运行初始化 Hook 后退出，不请求模型，不能配合工作树、分叉或流式输入。两个初始化选项均与 `--maintenance` 互斥。它们不同于创建项目说明的 `dcl init`。
 
 ### 模型和提示词

@@ -24,7 +24,7 @@
 3. 等待 `plan approval` 提示。核对任务、目标分支和计划后，在同一会话告诉 Router `同意审批 <审批 ID> 的计划`，或明确拒绝并说明原因。有多个任务时不要只回复“同意”。计划获批且计划回合结束后，Coder 在原会话实施。**同意计划不等于放行所有工具**，仍需按[权限模式与工具审批](./permissions.md)处理工具请求。
 4. 用 `/tasks` 查看任务，核对测试结果和交付状态。如果还想改需求，让 Router **更新任务规格**，不要只给成员留言。旧规格下的报告不能用于新规格验收。
 
-已有交互会话可用 `/role` 查看角色、`/role router` 切换为 Router、`/role agent` 切回普通 Agent。角色独立于权限模式，恢复会话时保留。Coder、Tester 和 Reviewer 是系统分配的成员，不是 `--role` 的选项。
+已有交互会话可用 [`/orchestration`](./orchestration.md) 面板启用或关闭 Super Agent，也可直接输入 `/orchestration use super-agent` 或 `/orchestration use off`。角色独立于权限模式，恢复会话时保留。Coder、Tester 和 Reviewer 是系统分配的成员，不是 `--role` 的选项。
 
 ## 查看进度与测试证据
 
@@ -38,7 +38,7 @@
 
 ## 成员设置 {#members}
 
-Router 使用当前会话的[模型与提供商](./providers.md)。三个成员默认继承 Router 的模型。在 `/config` 中可编辑 `Coder model`、`Reviewer model`、`Tester model` 和 `Enable Tester`。也可在终端设置，例如启用 Tester 并让它继承 Router 的模型：
+Router 使用当前会话的[模型与提供商](./providers.md)。三个成员默认继承 Router 的模型。在 `/orchestration` 面板中选 Super Agent 后按 Tab，可编辑三个成员的模型和 Tester 开关。也可在终端设置，例如启用 Tester 并让它继承 Router 的模型：
 
 ```sh
 dcl config set superAgent.agents.tester.enabled true
@@ -69,7 +69,7 @@ Tester 默认开启。关闭后，未绑定 Tester 的任务可按 Coder、Revie
 
 ## 任务没有继续时
 
-- **看不到任务**：确认 `/role` 为 Router，并恢复创建任务的会话。普通 Agent、其他 Router 和只读历史视图不能替原会话推进任务。恢复后如在等待输入，用 `/continue` 或发新指令继续，见[交互界面](./interface.md)。
+- **看不到任务**：确认 `/orchestration` 中启用的是 Super Agent，并恢复创建任务的会话。普通 Agent、其他 Router 和只读历史视图不能替原会话推进任务。恢复后如在等待输入，用 `/continue` 或发新指令继续，见[交互界面](./interface.md)。
 - **无法准备目标**：确认已列出具体路径，且目录在授权范围内。没有首次提交的仓库需要先完成初始化；`HEAD` 分离时指定已有的目标分支。Git 检测出错不会自动改用非 Git 模式。
 - **测试受阻**：检查测试命令、依赖、失败日志和修复轮次。Bash 管道启用 `pipefail`，只有 `sh` 时拆成单条命令。PowerShell 7.4 之前的版本，一个管道只用一个原生程序，可接 `Tee-Object` 等 cmdlet 保存输出。
 - **目标分支已移动或有未提交、未跟踪文件**：先核对自己的改动。系统不会替你暂存或丢弃这些文件来完成交付。多仓库交付可能只完成了一部分，要逐仓库检查。

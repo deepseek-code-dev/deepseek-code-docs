@@ -192,6 +192,6 @@
 
 - `/plan [任务]` [进入计划模式](./plan-mode.md)，`/persistent [on|off]` 切换[持久模式](./persistent-mode.md)，`/goal` 设定、查看或清除目标，`/btw 问题` 问不写入主对话的旁支问题，`/loop` [循环执行](./scheduling.md)，`/workflows` [查看、执行或停止工作流](./workflows.md)。
 - `/tasks` 后台任务，`/background [提示]`、`/fork [提示]` [复制会话或转到后台](#fork-background)，`/subtask 提示` 带上下文启动后台子任务，`/batch 指令` 规划隔离工作树任务，`status ID`、`run ID`、`cancel ID` 分别查看、运行、取消。
-- `/agents` 全部会话，`/subagents` 当前会话的直接子代理，`/role agent|router` 选择 Super Agent 角色；`/remote-control`（`/rc`）[远程控制](./remote-control.md)，`/im` [消息渠道](./im.md)。
+- `/agents` 全部会话，`/subagents` 当前会话的直接子代理，`/orchestration` 选择[协作方式](./orchestration.md)（Super Agent 或 Checkpoint）；`/remote-control`（`/rc`）[远程控制](./remote-control.md)，`/im` [消息渠道](./im.md)。
 
 技能和项目别名按当前环境补充命令，不属于固定目录。例如先启用相应技能再用 `/code-review`、`/security-review` [审查代码](./code-review.md)或 `/deep-research` [联网研究](./web-search.md#deep-research)。
