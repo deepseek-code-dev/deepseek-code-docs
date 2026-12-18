@@ -65,7 +65,7 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
 
 ### 查看 Operator 的执行过程
 
-Operator 的每次工具调用都会显示在终端里，编号跟在启动它的调用后面。例如 `#9 OperatorStart` 期间的步骤是 `#9-1`、`#9-2`，下一次检查 `#10 OperatorCheck` 期间的步骤从 `#10-1` 开始。恢复会话后仍能看到。
+两个角色的工具调用都显示在终端里，按先后顺序共用一个编号，编号后是角色，例如 `#13 Operator Bash`、`#14 Supervisor Bash`。Operator 的思考显示为 `Operator thought for 3s`，点击可展开。运行中的 `OperatorStart`、`OperatorCheck` 在最下面占一行并显示已用时间，结束后取下一个编号。恢复会话后编号和内容不变。
 
 两个角色的模型请求记在同一个会话 ID 下。开启[请求记录](./request-recording.md)后，`dcl requests <会话ID>` 会按顺序列出全部请求，Operator 的用途显示为 `operator`。
 
