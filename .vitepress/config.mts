@@ -149,6 +149,7 @@ export default defineConfig({
           { text: 'Shell 危险命令规则', link: '/cli/dangerous-commands' },
           { text: '计划模式', link: '/cli/plan-mode' },
           { text: '持久模式', link: '/cli/persistent-mode' },
+          { text: '模型提示', link: '/cli/model-tips' },
           { text: '自动权限模式', link: '/cli/auto-mode' },
           { text: '沙箱', link: '/cli/sandbox' }
         ] },
