@@ -170,6 +170,8 @@ try {
 
 ## 联网搜索与网页抓取代理
 
+通过 [Antigravity 使用 Gemini 原生搜索](./web-search.md#antigravity-search)时，用 `search.antigravity_model` 单独指定搜索模型。默认值是 `gemini-3.1-flash-lite`，无需修改对话模型或下面的 `search.model`。
+
 独立联网搜索（`deepseek_search`）与 `WebFetch` 代理（`web_fetch.proxy`）保存在 `config/config.json`，每次调用实时生效，无需重启：
 
 ```bash
