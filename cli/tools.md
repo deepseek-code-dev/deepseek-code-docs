@@ -208,7 +208,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 依次为列出默认模型、为类型指定模型、恢复继承。会话外用 `dcl agents model`，设置保存在 `config/agent-models.json`。调用参数优先，其次是类型设置，最后继承父模型；启动代理时检查模型 ID。
 
-前台子代理返回、失败或中断时会清理它启动的受管 Bash 和 Monitor。结果列出已停止、5 秒内未确认停止、停止失败或未完成检查的任务。后台代理仍在运行时，交互会话 worker 不会因空闲回收；最后一个监督进程结束后重新计时 10 分钟，显式关闭或致命错误除外。遇到 `unresponsive`，查 `tasks/background/<任务 ID>/` 中的 `state.json`、`stderr.log`、`supervisor.stderr.log` 和 `supervisor.exit.json`（启动方先退出时可能没有）。旧 `running` 记录不能证明进程存活。
+前台子代理返回、失败或中断时会清理它启动的受管 Bash 和 Monitor。结果列出已停止、5 秒内未确认停止、停止失败或未完成检查的任务。后台代理仍在运行时，交互会话 worker 不会因空闲回收；最后一个监督进程结束后重新计时 10 分钟，显式关闭或致命错误除外。遇到 `unresponsive`，查 `data/sessions/<storage_key>/turns/<任务 ID>/` 中的 `state.json`、`stderr.log`、`supervisor.stderr.log` 和 `supervisor.exit.json`（启动方先退出时可能没有）。旧 `running` 记录不能证明进程存活。
 
 ### 消息、团队与工作树
 

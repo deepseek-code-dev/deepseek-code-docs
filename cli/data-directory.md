@@ -65,7 +65,7 @@ Linux 上可以显式开启[本地协调](./local-coordination.md)，再用 `dcl
 | `state/` | 启动、暂存、在线状态、Worker（`state/workers/`，见[会话 Worker 与进程模型](./session-worker-and-processes.md)）、回合完成、Shell 工作目录、会话环境、运行辅助目录（`hook-once/`、`plugin-runs/`、`skill-runs/`）和各类锁；`state/locks/session/` 是会话存储的锁与初始化标记，`state/presence/` 供[会话消息](./session-messages.md)判断会话是否在线 |
 | `state/http-grants.db` | 用户已保存的[明文 HTTP 授权](./web-fetch.md#明文-http-的四档授权)；用 `dcl config http-grants list` 查看 |
 | `state/server-token`、`state/dev-bridge-key` | 服务器令牌和开发调试密钥，不要分享 |
-| `tasks/` | 可恢复任务：`background/`、`shell/`、`detached-shells/`、`checkpoints/`、`plans/`、`turn-context/`、`design-plans/`、`super-agent/`、`toolscript-jobs/`、`workflows/`、`workplans/`、`wakeups/` |
+| `tasks/` | 可恢复任务：`shell/`、`detached-shells/`、`checkpoints/`、`plans/`、`turn-context/`、`design-plans/`、`super-agent/`、`toolscript-jobs/`、`workflows/`、`workplans/`、`wakeups/` |
 | `cache/` | `environment/`、`mcp-tool-snapshots/`、`tool-outputs/`、`tool-output-metadata/`、`git-status/`、`file-state/`、`compactions/`、`screenshots/`、`updates/`、`plugins/` 等；历史里引用的截图和工具输出不一定能重新生成 |
 | `diagnostics/` | `request-records/<会话ID>/`、`logs/`、`debug/`、`design-conversions/`、`hook-transcripts/` |
 | `resources/lsp/`、`resources/linux/rootfs/` | `/lsp install` 托管安装的语言服务器（见[语言服务器](./lsp.md)），以及 Android 应用的 Ubuntu 根文件系统 |
@@ -143,7 +143,9 @@ dcl sessions export $sessionId --output session.jsonl
 
 ## 异常关机后的后台任务
 
-后台任务状态保存在 `tasks/background/<任务ID>/state.json`。状态更新使用临时文件、落盘同步和原子替换，减少突然断电时丢失状态的风险。
+每一轮对话和后台任务的状态保存在 `data/sessions/<storage_key>/turns/<任务ID>/state.json`，删除会话时一起删除。状态更新先写临时文件再原子替换，程序崩溃不会留下写了一半的文件。突然断电可能丢失最后几秒的任务状态，该任务会显示为中断；已发送的消息在请求模型前就存入会话数据库。
+
+同目录的 `output.jsonl` 是这一轮的事件日志，供界面重新连接时补看。任务结束 24 小时后，它只保留最终结果，完整对话仍在会话数据库中。
 
 启动和任务列表扫描会跳过无法解析的状态记录，并写入诊断日志，让其他会话继续使用。损坏文件会保留，便于排查；不会自动重跑任务，也不会把未知结果当成成功。直接查看或停止这个损坏任务仍会报告错误。
 
