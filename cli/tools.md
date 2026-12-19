@@ -255,10 +255,10 @@ Browser({
 ```
 
 - 工具说明里的 `Task binding` 标明未绑定或已绑定的 ID。通常省略 `task_id`；首次调用会分配 ID，恢复会话时复用。接管自己已有的任务时可在首次调用提供正整数 `task_id`（长 ID 用十进制字符串），或由宿主设置 `DSB_TASK_ID`。不要并发控制同一任务。
-- 会话 shell 里的 `dsb` 与 Browser 工具使用同一个任务，dcl 会自动设置 `DSB_TASK_ID`。要用命名资料或指定显示器，先以 `ensure_page:false` 执行 `browserUse.start({profile:"名称", display:":1"})`，之后照常调用。
+- 会话 shell 里的 `dsb` 与 Browser 工具使用同一个任务，dcl 会自动设置 `DSB_TASK_ID`。要用命名资料或指定显示器，或中途更换，先执行 `await browserUse.close({}); await browserUse.start({profile:"名称", display:":1"})`，之后照常调用。服务会为另一份资料另开一个 Chrome，其他任务的浏览器不受影响（需要更新 dsb 服务端）。
 - 每次调用都要等一次模型回复。能预料的步骤应写进同一段脚本，只在登录、验证码、提交前等需要判断时分开。
 - 无需另跑 `dsb health` 或读启动日志。连接本机回环 HTTP 地址失败时，工具调用 PATH 上的 `dsb` 并等待服务就绪；需先配置好后端。`DSB_AUTO_START=0` 可关闭自动启动。远端服务需自行启动。认证沿用 `DSB_SERVER_TOKEN`。
-- 默认检查任务是否存在，缺失才打开可见浏览器。只查帮助、手动启动、附着或释放任务时传 `ensure_page:false`，例如 `Browser({code:"return await browserUse.close({})", ensure_page:false})`。不要关闭共享服务。
+- 默认检查任务是否存在，缺失才打开可见浏览器。脚本自己调用 `browserUse.start` 时不会预先打开页面。只查帮助、附着或释放任务时传 `ensure_page:false`，例如 `Browser({code:"return await browserUse.close({})", ensure_page:false})`。用户要求关掉浏览器窗口时用 `browserUse.close({closeBrowser:true})`，还有其他任务在用时 dsb 会拒绝。不要停止共享服务。
 - `description` 是给你看的操作说明，不发给 dsb。CLI 显示说明、Vault 引用和脚本预览，展开可看完整脚本；没有说明时直接显示脚本。旧调用的 `sensitive:true` 也不会再隐藏脚本。说明和代码中不要写明文凭据。
 - 脚本上限 1 MiB。`args` 通过 `browserUse.args` 读取；`state:true` 附加页面状态。使用 Vault 时只返回执行状态、绑定信息和一行固定的 `Page now:` 提示，说明登录页接下来要账号、密码还是验证码，不返回页面内容。`timeout_ms` 为脚本执行时限（1–900000 毫秒，默认 300000）。结果不确定时先观察，不要重放提交。
 
