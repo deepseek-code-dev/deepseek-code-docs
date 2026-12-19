@@ -98,13 +98,23 @@ dcl requests $sessionId
 
 查看时必须使用记录生成时的同一个数据目录；自定义目录可用 `--data-dir` 或 `DEEPSEEK_CODE_DATA_DIR` 指定。没有记录时显示 `No request records`，不会补录历史请求，也不会为查看而创建记录目录。会话已删除但记录目录仍存在时，仍可查看。
 
+### 查看请求体
+
+列表中的序号加到 `--show` 后面，就会输出那次请求的完整内容：
+
+```bash
+dcl requests "$session_id" --show 12
+```
+
+输出与实际发送的内容完全相同，可以存成文件，或交给 `jq` 等工具处理。
+
 ## 保存位置与文件
 
 记录位于[数据目录](./data-directory.md)下的 `diagnostics/request-records/<会话ID>/`。
 
 同一次尝试的各个文件使用相同的文件名前缀 `NNNN-<请求ID>-aK`：`NNNN` 是会话内递增序号，至少四位；`K` 是尝试次数，从 `1` 开始，重试为 `a2`、`a3` 等，每次重试也分配新的会话内序号。恢复会话后继续编号，不覆盖已有文件。
 
-- `.request.json`：完整请求体。HTTP 按原始字节保存；WebSocket 即使只发送增量，也保存**完整逻辑请求**，不是原始帧。
+- `requests.sqlite`：本会话所有请求的完整请求体。每次请求都会重复大部分历史，因此相同的消息和工具定义只存一份，仍能逐字节还原，上下文压缩后也一样。查看方法见[查看请求体](#查看请求体)。HTTP 按原始字节保存；WebSocket 即使只发送增量，也保存**完整逻辑请求**，不是原始帧。只有数据库无法写入时，才改存为单独的 `.request.json`。
 - `.headers.json`：移除认证和可识别敏感信息后的请求头。
 - `.response.json`：完整响应。流式响应正常结束后，各个事件合并成一份 JSON，支持 Responses、Chat Completions、Anthropic 和 Gemini 格式；`.meta.json` 的 `stream_events` 记录合并前的事件数，`other_events` 保留响应以外的事件，例如额度信息。非流式响应和 HTTP 错误响应保存原始正文，错误正文可能是纯文本或 HTML，不保证是有效 JSON。
 - `.sse.txt`：流式响应的原始内容，接收过程中写入，合并后删除。中断、出错或含有无法识别内容的流不合并，一直保留此文件。WebSocket 事件按 SSE 格式保存；Bedrock 是二进制事件流，不一定能当文本读。
@@ -118,9 +128,9 @@ dcl requests $sessionId
 
 - `transport` 是传输方式；`incremental` 表示是否只发送新增项；`previous_response_id` 指向续接的响应；`full_reason` 说明改发完整输入的原因（如有）。
 - `full_reason` 为 `connection_age` 表示连接已满 55 分钟，下次发送时主动换连接；`continuation_reset` 表示连接到期或上次响应找不到，已重连并重发。这两种完整发送都可以走 WebSocket，不能据此判断已回退到 HTTP。见 [Responses 自动连接](./providers.md#codex-responses-自动连接)。
-- `bytes_sent` 计算请求载荷的 UTF-8 字节数，不含 TLS、HTTP 或 WebSocket 的封装开销。不要用 `.request.json` 的文件大小估算增量流量。
+- `bytes_sent` 计算请求载荷的 UTF-8 字节数，不含 TLS、HTTP 或 WebSocket 的封装开销。不要用请求体的大小估算增量流量。
 
-若随后看到 `purpose=suggestion`，这是独立的 [HTTP 建议请求](./suggestions.md#建议从哪里来)，不是主请求回退。对照最后一次成功主请求的 `.request.json` 核对完整前缀，不要只比较 WebSocket 增量帧。前缀相同不代表缓存命中。
+若随后看到 `purpose=suggestion`，这是独立的 [HTTP 建议请求](./suggestions.md#建议从哪里来)，不是主请求回退。对照最后一次成功主请求的请求体核对完整前缀，不要只比较 WebSocket 增量帧。前缀相同不代表缓存命中。
 
 ### 上下文压缩
 
