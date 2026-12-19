@@ -61,7 +61,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 ### 读取与搜索
 
 - `Read`：传 `file_path`，文本从第 1 行开始，默认最多 2,000 行。用 `offset`、`limit` 分段。也可改传 `files`（1–20 个文本文件，逐项指定路径和选项），不与单文件参数混用。默认单份和合计的文本结果都不能超过 256 KiB，确需大段内容时用 `allow_large`。
-- 读取单张 PNG、JPEG、GIF、WebP 上限 5 MiB。发送给模型时长边最多 1,568 像素，保留最近 3 张工具图片，历史仍存原图；本地 OCR 模式转为文字。`.ipynb` 按单元格显示。PDF 和音视频见[按页或按时间读取](#read-media)。
+- 读取单张 PNG、JPEG、GIF、WebP 上限 5 MiB。发送给模型时长边最多 1,568 像素，工具图片满 12 张后，再来一张就只保留最近 4 张，历史仍存原图；本地 OCR 模式转为文字。`.ipynb` 按单元格显示。PDF 和音视频见[按页或按时间读取](#read-media)。
 - `Read` 折叠长 Base64（普通数据至少 1,024 个字符，`data:` 载荷至少 256 个），`raw:true` 可查看原文。`Bash`、Shell 任务的 `TaskGet`、`Monitor` 也折叠预览，可按占位符[读取完整输出](./context-and-cost.md#发给模型的工具结果)。
 - `Glob`：在 `path` 下用 `pattern` 或 `patterns`（1–50 项）找文件。多模式只遍历一次，去重后按修改时间从新到旧最多列 100 项。要分别列出或搜索不同目录则用 `searches`。`ListDir` 列单个目录，`path` 默认为当前工作目录。
 - `Grep`：必填 Rust 正则 `pattern`，可指定 `path`、`glob`、`type`、`-i`（忽略大小写）、`multiline`。`output_mode` 默认 `files_with_matches`，可选 `count` 或 `content`。内容模式下 `-n` 默认显示行号，`-o` 只取匹配，`-A`/`-B`/`-C` 或 `context` 设置上下文。`offset` 默认 0，`head_limit` 默认 250，0 不限条数；长行预览限 500 字符。
