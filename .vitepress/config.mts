@@ -128,6 +128,7 @@ export default defineConfig({
           { text: '凭据保管与引用（Vault）', link: '/cli/vault' },
           { text: '数据库工具', link: '/cli/database-tools' },
           { text: 'SSH 工具', link: '/cli/ssh' },
+          { text: '本机仓库', link: '/cli/repositories' },
           { text: '桌面操作与截图', link: '/cli/computer-use' },
           { text: '! 命令模式', link: '/cli/shell-mode' },
           { text: '@ 引用文件', link: '/cli/file-mentions' },

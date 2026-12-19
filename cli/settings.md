@@ -70,6 +70,7 @@ dcl config set shell.toolDefault brush
 | Team memory | `memory.team` | `on` / `off`，默认关；开启但未绑定团队时显示 `Team memory (no bound team)` |
 | Session memory | `memory.session` | `on` / `off`，默认开 |
 | Profile memory | `memory.profile` | `on` / `off`，默认开；见[记忆开关](#记忆开关) |
+| Repository index | `memory.repositories` | 默认 `on`，可选 `off`；[本机 Git 仓库列表](./repositories.md) |
 | Experience | `experience` | 默认 `on`，可选 `off`；项目经验提醒 |
 | Project knowledge | `knowledge` | 默认 `off`，可选 `on`；[项目概览和区域卡片](./project-knowledge.md) |
 | Theme | `theme` | 初始 `dark`；另有 `light`、`dark-daltonized`、`light-daltonized`、`dark-ansi`、`light-ansi` |

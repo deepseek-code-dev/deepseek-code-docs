@@ -55,6 +55,7 @@ Linux 上可以显式开启[本地协调](./local-coordination.md)，再用 `dcl
 | `data/pasted-images/` | 用 `Ctrl+V` 粘贴的图片 |
 | `memory/profile/MEMORY.md` | [用户画像](./memory.md#用户画像)正文；同目录的 Markdown 引用文件按需读取 |
 | `data/connections.sqlite` | [数据库工具](./database-tools.md)和 [SSH 工具](./ssh.md)保存的连接，其中的密码是明文 |
+| `data/repositories.sqlite` | [本机仓库](./repositories.md)列表，只含路径和去掉凭据的远程地址 |
 | `data/memory.sqlite3`、`data/memory/` | 本地记忆归档和 Markdown 记忆文件 |
 | `data/teams/`、`data/agent-memory/`、`data/agent-messages.sqlite3`、`data/team-server.sqlite3` | 团队和代理消息数据 |
 | `data/schedules.sqlite3`、`data/knowledge/`、`data/costs/`、`data/analytics/`、`data/uploads/`、`data/app-studio/` | 定时任务、知识库、成本、分析、上传和 App Studio 数据 |
