@@ -119,6 +119,8 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 前台命令间保留工作目录，不保留变量。同批前台调用都从批前目录开始，批末才提交目录变化；显式后台任务从工作区开始。目录超出项目时下一次调用会重置并提示 `Shell cwd was reset to …`。长输出摘要耗时达到 10 秒时附 `Elapsed:`。bash、zsh 和 Git Bash 使用 `pipefail`，下游提前关闭管道可能出现 141，检查 `pipeline_sigpipe`、`success` 和已返回的内容。
 
+使用内置 shell（`brush`）时，命令最后一步是 `grep`、`rg`、`which` 或 `diff`，且只是没找到内容或文件不同，不算失败，显示为 `Exit code 1 (no match)` 或 `(the files differ)`。其他命令失败仍标为错误。
+
 冗余 `cd`、等待轮询、反复嵌套 PowerShell、内联 Python 或 Node、拆散前台命令或串行只读搜索可能触发临时提醒。同类提醒有 4 轮冷却期，不属于命令输出。独立读取可批量提交；命令有依赖时用 `&&` 遇错即停，`;` 则继续。`brush` 中可串联 `dc-read`、`rg`、`dc-glob`。Windows 路径用 `D:/…`，不用 `/d/…`。
 
 ### Monitor
