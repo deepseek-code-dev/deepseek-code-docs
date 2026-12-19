@@ -41,7 +41,7 @@ dcd
 
 ## 查看与保留
 
-记录保存在 `<数据目录>/diagnostics/request-records/<会话ID>/`，每次尝试独立编号。请求体、过滤后的请求头、响应及元数据分别存放。HTTP 保存原始请求体；WebSocket 即使只发送增量，也保存完整逻辑请求，响应事件按 SSE 格式保存，不记录原始帧。要区分增量、换连接和回退到 HTTP，见[核对增量发送](../../cli/request-recording.md#核对增量发送)。上下文压缩还会保存摘要请求与 `compaction-*.json` 压缩记录。
+记录保存在 `<数据目录>/diagnostics/request-records/<会话ID>/`，每次尝试独立编号。请求体、过滤后的请求头、响应及元数据分别存放。HTTP 保存原始请求体；WebSocket 即使只发送增量，也保存完整逻辑请求，不记录原始帧。流式响应正常结束后合并为一份 JSON，中断或出错时保留已收到的事件。要区分增量、换连接和回退到 HTTP，见[核对增量发送](../../cli/request-recording.md#核对增量发送)。上下文压缩还会保存摘要请求与 `compaction-*.json` 压缩记录。
 
 安装了 CLI 时，在终端运行 `dcl sessions list` 查找会话 ID，再用 `dcl requests <会话ID>` 列出请求及文件路径。CLI 必须指向 Desktop 使用的同一个数据目录。也可以直接打开记录目录中的文件；文件命名、完成状态和排查步骤见 [CLI 请求记录](../../cli/request-recording.md#保存位置与文件)。
 
