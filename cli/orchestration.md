@@ -22,12 +22,24 @@
 
 ## Checkpoint {#checkpoint}
 
-Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
+Checkpoint 让两个模型在同一个会话里轮流工作：一个规划和检查，一个执行。两个模型用同一份提示词、同一组工具和同一段对话，一方读过的文件、跑过的命令，另一方直接就能看到，不用再读一遍。
 
-- **Supervisor** 定目标和完成标准，分阶段检查，最后验收。它有单独的提示词和工具：可以读文件、搜索、联网、向你提问，也能用 Bash 构建、测试和后台运行命令，权限规则照常生效。它没有文件编辑工具，项目文件的修改交给 Operator。启用后状态栏依次显示两个角色的模型和强度，例如 `Checkpoint gpt-6.3-astra [high] deepseek-v4.1-flash [high]`。
-- **Operator** 在同一个会话里改代码、跑测试、处理问题。它只能报告“等待验收”，不能宣布任务完成。
+- **Supervisor** 先收到你的消息。提问和几步就能做完的小事它自己完成；较大的任务由它定目标和完成标准，再交给 Operator，之后负责检查和验收。
+- **Operator** 改代码、跑测试、处理问题。它只能报告“做完了”或“受阻”，不能宣布任务完成。
 
-它和“先规划、再执行”的区别是执行中途可以纠偏。简单任务不会多出一轮规划，Supervisor 整理一下需求就直接交给 Operator。遇到不了解的第三方产品或只有你能定的选择，Supervisor 会先问你。
+启用后状态栏依次显示两个角色的模型和强度，例如 `Checkpoint gpt-6.3-astra [high] deepseek-v4.1-flash [high]`。
+
+### 两个模型怎样切换 {#switching}
+
+| 时机 | 下一次模型调用由谁来做 |
+|---|---|
+| 你发来消息 | Supervisor |
+| Supervisor 调用 `OperatorStart` 交出任务 | Operator |
+| Operator 用完约定的调用次数，或停下来报告 | Supervisor |
+| Supervisor 调用 `OperatorCheck`，结论是继续或纠偏 | Operator |
+| Supervisor 的结论是通过或阻塞 | 仍是 Supervisor，由它向你说明 |
+
+`OperatorStart` 和 `OperatorCheck` 只能由 Supervisor 调用。
 
 ### 选择模型
 
@@ -42,6 +54,7 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
 
 - ↑/↓ 换行，Tab 在模型和推理强度之间切换，←/→ 修改。在模型上按 Enter 打开可搜索的列表，两个角色可以用不同提供商。
 - `session model` 表示使用启用 Checkpoint 前会话所用的模型，`default` 表示使用默认强度；模型为 `session model` 时，沿用会话原来的强度。
+- `Check every` 是两次中途检查之间的 Operator 模型调用次数。用 ←/→ 选择，选到 `off` 就不做中途检查：Operator 一直做到完成或受阻，再由 Supervisor 验收。
 - `Task budget` 是一项任务最多让 Operator 调用模型多少次，默认 `unlimited`（不限）。在这一行直接输入数字，或用 ←/→ 选择；删空数字恢复不限。
 - Ctrl+S 保存，Ctrl+U 保存并启用，Esc 放弃未保存的修改。
 
@@ -49,23 +62,23 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
 
 ### 检查和验收
 
-1. Operator 每完成 10 次模型调用检查一次。工具调用和网络重试不计。到数后先等当前这批工具执行完。Operator 受阻、完成一个阶段或认为做完时会提前检查。
-2. Supervisor 看到的是宿主收集的证据：自任务开始的文件改动、执行过的命令及退出码、Operator 的报告。它给出一个结论：
+1. 默认 Operator 每完成 10 次模型调用检查一次。工具调用和网络重试不计。到数后先等当前这批工具执行完。Operator 受阻或认为做完时会提前检查。
+2. Supervisor 能看到 Operator 的全部操作和结果，另外还会收到自任务开始的文件改动摘要。它给出一个结论：
 
    | 结论 | 接下来 |
    |---|---|
    | 继续 | Operator 按原计划往下做 |
-   | 纠偏 | 说明停止什么、下一步做什么、怎么验证，由原 Operator 会话接着做 |
+   | 纠偏 | 说明停止什么、下一步做什么、怎么验证，由 Operator 接着做 |
    | 阻塞 | 停下来，由 Supervisor 向你说明 |
    | 通过 | 逐条核对完成标准；指定了检查命令时由宿主运行，全部返回 0 才算通过 |
 
-3. 每次检查都会保存目标、完成标准、最近的证据和下一步。压缩上下文、断线或重启后从这里继续，每次给 Operator 的消息也都带上原始目标和标准。
+3. 每次检查都会保存目标、完成标准和下一步。压缩上下文后会重新告诉模型目标、标准和当前角色；断线或重启后从上次检查继续。
 
 任务范围以外的问题会单独记录并告诉你，不会顺手处理。
 
 ### 查看 Operator 的执行过程
 
-两个角色的工具调用都显示在终端里，按先后顺序共用一个编号，编号后是角色，例如 `#13 Operator Bash`、`#14 Supervisor Bash`。Operator 的思考显示为 `Operator thought for 3s`，点击可展开。运行中的 `OperatorStart`、`OperatorCheck` 在最下面占一行并显示已用时间，结束后取下一个编号。恢复会话后编号和内容不变。
+两个角色的工具调用都显示在终端里，按先后顺序共用一个编号，编号后是角色，例如 `#13 Operator Bash`、`#14 Supervisor Bash`。Operator 的思考显示为 `Operator thought for 3s`，点击可展开。`OperatorStart` 和 `OperatorCheck` 只负责切换，会立即结束，后面接着显示 Operator 的操作。恢复会话后编号和角色不变。
 
 两个角色的模型请求记在同一个会话 ID 下。开启[请求记录](./request-recording.md)后，`dcl requests <会话ID>` 会按顺序列出全部请求，Operator 的用途显示为 `operator`。
 
@@ -76,8 +89,9 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
 ### 注意事项
 
 - Operator 使用当前会话的权限模式，需要审批的操作照常询问你。计划模式下不能启动 Operator。
-- Operator 暂停或结束一轮时，它启动的后台命令会停止。
-- Supervisor 使用 `gpt-*` 模型时，Operator 的上下文达到 200k tokens 就会提醒压缩。其他情况按 Operator 模型自己的阈值。
+- 对话要同时放得进两个模型的上下文窗口，所以 Operator 工作时按较小的窗口压缩。
+- 两个模型各有自己的缓存。每次切换后，对方新增的内容第一次按未命中缓存计费，之前的部分仍可命中。增大 `Check every` 或设为 `off` 可以减少切换次数。
+- 新会话的文件编辑工具按 Operator 的模型选择。
 - 没有 Git 仓库时仍可使用，但检查时看不到文件改动摘要。
 
 ### 配置文件
@@ -101,5 +115,5 @@ Checkpoint 用两个角色完成一项任务。你只和 Supervisor 对话。
 |---|---|---|
 | `supervisor.model`、`operator.model` | 会话当前模型 | `提供商::模型 ID` |
 | `supervisor.effort`、`operator.effort` | 模型默认值 | `low`、`medium`、`high`、`xhigh`、`max` |
-| `callsPerCheck` | `10` | 两次检查之间的模型调用次数，1–100 |
+| `callsPerCheck` | `10` | 两次检查之间的模型调用次数，1–100；`null` 表示关闭中途检查 |
 | `maxCalls` | `null` | 一项任务的 Operator 模型调用上限，`null` 表示不限，可设 1–100000 |

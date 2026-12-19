@@ -112,7 +112,7 @@ SDK 的纯文本 `user` 消息和 `dcl -p` 支持下列内置命令。dcl 在本
 - `result`：每轮一条，含 `subtype`（`success`、`error_max_turns`、`error_during_execution`）、`is_error`、`result`（本轮最后一次工具调用之后的回复文本；本轮没有工具调用或最后一段为空时是本轮全部文本）、`num_turns`、`duration_ms`、`total_cost_usd`（会话累计）、`usage`、`structured_output`，以及 `permission_denials`（本轮被规则、模式、Hook 或宿主拒绝的工具调用）。
 - `prompt_suggestion`：`initialize` 打开 `promptSuggestions` 后，符合缓存条件时可在回合结束后发出。恢复会话时也可收到仍有效的建议，`suggestion` 是文本，`session_id` 是所属会话。
 - `request_attempt`：请求尝试诊断，包含 `requestId` 和 `outcome`。`retry_wait` 表示正在等待常规重试，例如收到 HTTP 503 后等待重连，`requestId` 是同一请求各次常规尝试共用的 ID。`post_content_retry` 仅在[开启内容后超时恢复](./providers.md#流式请求超时与重试)时出现，表示即将重新请求当前尚未提交的模型步骤，`requestId` 是将被替换的原超时请求的 ID。两种通知都无需开启 `--include-partial-messages`，此时回合仍在进行。
-- `operator_call`：[Checkpoint](./orchestration.md#checkpoint) 中 Operator 的一次工具调用，包含 `parent_id`（启动它的 Supervisor 调用）、`sequence`、`id`、`name` 和 `input`。开始时没有 `output`，结束时再发一次，带 `output` 和 `is_error`。
+- `checkpoint_role`：[Checkpoint](./orchestration.md#checkpoint) 会话中，接下来的模型调用由谁来做。`role` 为 `supervisor` 或 `operator`，每轮开始和每次切换时各发一次。
 - `compaction_notice`：`message` 是可向用户显示的压缩提示。回合开始前达到压缩阈值、工具调用之间发生自动压缩，或请求超出上下文限制后压缩重试时，开始提示和完成报告各有自己的帧。宿主按收到的 `message` 显示一次；对应的 `context_reset` 带有 `reason: "auto_compact"` 和新边界 ID。自动压缩失败但下一次请求仍能发出时，宿主可显示警告并继续读取，直到本轮的 `result`。
 - `context_reset`：上下文已重置，含 `session_id`、`boundary_id` 和 `reason`。自动压缩失败后继续使用原上下文时，无需等待此帧。
 - `resource_alert`：内置宿主机资源监控在活动回合触发告警时发出，包含 `kind`（`cpu`、`memory` 或 `disk`）、`summary`（单行摘要）和 `details`（详细指标），同时会在下一个模型安全边界以 `<task-notification>` 告知模型。空闲会话不会发送该事件；配置与开关见[系统资源监控](./settings.md#系统资源监控)。
