@@ -58,7 +58,7 @@ public class QuickStart {
       System.err.println(result.getError());
       return;
     }
-    System.out.println("轮次: " + result.getNumTurns());
+    System.out.println("模型请求次数: " + result.getNumRequests());
   }
 }
 ```

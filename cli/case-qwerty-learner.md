@@ -42,14 +42,14 @@ git switch -c fix/issue-1095
 Linux / macOS：
 
 ```bash
-dcl -m deepseek-flash --permission-mode accept-edits --output-format stream-json --verbose --max-turns 120 --print < ../gallery.prompt > ../gallery.jsonl 2> ../gallery.err
+dcl -m deepseek-flash --permission-mode accept-edits --output-format stream-json --verbose --max-requests 120 --print < ../gallery.prompt > ../gallery.jsonl 2> ../gallery.err
 ```
 
 Windows PowerShell：
 
 ```powershell
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-Get-Content -Raw -Encoding UTF8 ../gallery.prompt | dcl -m deepseek-flash --permission-mode accept-edits --output-format stream-json --verbose --max-turns 120 --print > ../gallery.jsonl 2> ../gallery.err
+Get-Content -Raw -Encoding UTF8 ../gallery.prompt | dcl -m deepseek-flash --permission-mode accept-edits --output-format stream-json --verbose --max-requests 120 --print > ../gallery.jsonl 2> ../gallery.err
 ```
 
 从 `gallery.jsonl` 检查 `tool_start`、`tool_result` 和最终 `result`，错误输出另看 `gallery.err`。事件可能含源码，请勿直接公开。若外层脚本有时间限制，给安装依赖或编译留足时间。遇到并行工具结果配对错误，见[故障排查](./troubleshooting.md#tool-use-ids-were-found-without-tool-result)。

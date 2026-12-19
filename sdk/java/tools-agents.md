@@ -81,4 +81,4 @@ AgentOptions options = new AgentOptions().cliPath("dcl").agent("coordinator", co
 
 该字段随 `initialize` 的 `agents.coordinator.skills` 发送，预加载作用于这个子代理。要在普通交互会话中也能调用模板，可用 `dcl skills state task-template user` 启用。
 
-`AgentDefinition.tools(...)` 和 `model(...)` 设置工具与模型，`set(...)` 传其他字段，最终由 CLI 校验。dcl 最多接收 100 个定义；每个定义的 `tools` 最多 256 项，`disallowedTools` 和 `skills` 各最多 100 项。`maxTurns` 必须大于 0，`mcpServers` 只能引用已配置的名称，不支持内联服务或 `background: true`。子代理不能显式选 `auto`，也不能在非 bypass 会话中自行切到 bypass。
+`AgentDefinition.tools(...)` 和 `model(...)` 设置工具与模型，`set(...)` 传其他字段，最终由 CLI 校验。dcl 最多接收 100 个定义；每个定义的 `tools` 最多 256 项，`disallowedTools` 和 `skills` 各最多 100 项。`maxRequests` 限制子代理最多请求模型几次，必须大于 0，`mcpServers` 只能引用已配置的名称，不支持内联服务或 `background: true`。子代理不能显式选 `auto`，也不能在非 bypass 会话中自行切到 bypass。

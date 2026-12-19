@@ -16,7 +16,7 @@ dcl --input-format stream-json --output-format stream-json --permission-mode ask
 - `--include-partial-messages`：额外输出 `stream_event` 增量事件。
 - `--replay-user-messages`：回显收到的每条用户消息（带 `uuid`）；回合进行中发送的消息在交付给模型时才回显，见下文“回合进行中发送的消息”。
 - `--permission-prompt-tool stdio`：工具审批交给宿主（SDK 模式下默认如此，参数用于兼容）。
-- 其它参数（`--model`、`--system-prompt`、`--allowedTools`、`--max-turns`、`--json-schema`、`--resume` 等）与非交互模式相同。
+- 其它参数（`--model`、`--system-prompt`、`--allowedTools`、`--max-turns`、`--max-requests`、`--json-schema`、`--resume` 等）与非交互模式相同。
 
 stdin 关闭后，`dcl` 处理完已排队的消息再退出。如果当前会话仍持有受管后台工作（`Bash(run_in_background: true)`、`Monitor` 或后台 `Agent`），即使上游已经关闭 `stdin`，`dcl` 也会继续在本地零请求等待，待任务完成后按 `<task-notification>` 自动运行通知回合、输出后续 `assistant`/`result` 帧，全部收尾后再退出；`Bash(detach: true)` 启动的非受管常驻服务不会阻塞退出。通知回合同样受 `--max-turns` 约束，并在执行期间继续响应 `interrupt`、`set_permission_mode` 与只读查询控制请求（`mcp_status`、`get_context_usage`、`get_settings`）。
 
@@ -44,7 +44,7 @@ stdin 关闭后，`dcl` 处理完已排队的消息再退出。如果当前会�
 
 ### 本地斜杠命令
 
-SDK 的纯文本 `user` 消息和 `dcl -p` 支持下列内置命令。dcl 在本地解析命令，成功结果的 `num_turns` 为 `0`。压缩本身仍会向会话的提供商发送压缩请求。
+SDK 的纯文本 `user` 消息和 `dcl -p` 支持下列内置命令。dcl 在本地解析命令，成功结果的 `num_turns` 和 `num_requests` 为 `0`。压缩本身仍会向会话的提供商发送压缩请求。
 
 | 输入 | 用途 |
 |---|---|
@@ -109,7 +109,7 @@ SDK 的纯文本 `user` 消息和 `dcl -p` 支持下列内置命令。dcl 在本
   dcl 的前台 `Bash` 事件保留原始结果文本，成功时通常是包含 `stdout`、`stderr`、`exit_code` 的 JSON 字符串；工具失败时也可能是带 `Error: ` 前缀的文本。长 Base64 在模型预览中折叠，stream-json 仍保留原始工具结果。用 `tool_use_id` 关联调用，用 `is_error` 判断调用是否报错。普通后台 Shell 的 `TaskGet` 返回快照，其中的 `output` 和 `result` 是精简文本；控制台任务的终态仍是 JSON 字符串。见 [Java 读取示例](/sdk/java/sessions#读取-shell-任务结果)。
 - `stream_event`：仅在 `--include-partial-messages` 时输出，`event` 为 `message_start`、`content_block_start`、`content_block_delta`（`text_delta`、`thinking_delta`、`input_json_delta`）、`content_block_stop`、`message_delta`、`message_stop`。
 - `notice`：媒体未能全部发送时，`message` 说明原因。提示不代表整轮失败，仍要读取 `result`。
-- `result`：每轮一条，含 `subtype`（`success`、`error_max_turns`、`error_during_execution`）、`is_error`、`result`（本轮最后一次工具调用之后的回复文本；本轮没有工具调用或最后一段为空时是本轮全部文本）、`num_turns`、`duration_ms`、`total_cost_usd`（会话累计）、`usage`、`structured_output`，以及 `permission_denials`（本轮被规则、模式、Hook 或宿主拒绝的工具调用）。
+- `result`：每轮一条，含 `subtype`（`success`、`error_max_requests`、`error_during_execution`）、`is_error`、`result`（本轮最后一次工具调用之后的回复文本；本轮没有工具调用或最后一段为空时是本轮全部文本）、`num_turns`（这次提交已运行的轮数）、`num_requests`（已请求模型的次数）、`duration_ms`、`total_cost_usd`（会话累计）、`usage`、`structured_output`，以及 `permission_denials`（本轮被规则、模式、Hook 或宿主拒绝的工具调用）。
 - `prompt_suggestion`：`initialize` 打开 `promptSuggestions` 后，符合缓存条件时可在回合结束后发出。恢复会话时也可收到仍有效的建议，`suggestion` 是文本，`session_id` 是所属会话。
 - `request_attempt`：请求尝试诊断，包含 `requestId` 和 `outcome`。`retry_wait` 表示正在等待常规重试，例如收到 HTTP 503 后等待重连，`requestId` 是同一请求各次常规尝试共用的 ID。`post_content_retry` 仅在[开启内容后超时恢复](./providers.md#流式请求超时与重试)时出现，表示即将重新请求当前尚未提交的模型步骤，`requestId` 是将被替换的原超时请求的 ID。两种通知都无需开启 `--include-partial-messages`，此时回合仍在进行。
 - `checkpoint_role`：[Checkpoint](./orchestration.md#checkpoint) 会话中，接下来的模型调用由谁来做。`role` 为 `supervisor` 或 `operator`，每轮开始和每次切换时各发一次。

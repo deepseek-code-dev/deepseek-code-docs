@@ -27,7 +27,8 @@
 
 - `cliPath(path)`：CLI 路径。省略时读取环境变量 `AGENT_CLI_PATH`。
 - `cwd(directory)`、`addDir(directory)`：工作目录和额外目录，参数都是 `File`。
-- `provider(id)`、`model(id)`、`maxTurns(n)`：提供商、模型和每次提交的轮数预算。
+- `provider(id)`、`model(id)`：提供商和模型。
+- `maxTurns(n)`、`maxRequests(n)`：每次提交最多运行几轮、最多请求模型几次，默认都不限。
 - `systemPrompt(text)`、`appendSystemPrompt(text)`：替换或追加系统提示。`jsonSchema(schema)` 指定[结构化输出](/cli/structured-output)。
 - `permissionMode(mode)`、`allowedTools(...)`、`disallowedTools(...)`：权限模式、预先允许和拒绝规则。`canUseTool(...)`、`hook(...)` 见[工具权限与 Hook](./permissions-hooks)。
 - `mcpServer(...)`、`agent(...)` 注册[进程内工具和子代理](./tools-agents)。`elicitationHandler(...)` 处理 MCP 向用户索取信息的请求；未配置或返回 `null` 时回复 `cancel`。

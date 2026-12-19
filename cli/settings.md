@@ -398,7 +398,7 @@ dcl config show                      # 查看保存值
 
 ### 脚本和诊断
 
-- `-p, --print` 或 `-n, --no-interactive` [非交互执行](./non-interactive.md)。`--max-turns` 用正整数限制每条用户消息的模型和工具循环次数，默认不限。`--json-schema` 传入 [JSON Schema 字符串](./structured-output.md)。
+- `-p, --print` 或 `-n, --no-interactive` [非交互执行](./non-interactive.md)。`--max-turns` 和 `--max-requests` 分别限制每条用户消息的运行轮数和模型请求次数，默认都不限。`--json-schema` 传入 [JSON Schema 字符串](./structured-output.md)。
 - `--output-format` 可用 `text`（默认）、`json`、`stream-json`。`--input-format` 默认 `text`，用 `stream-json` 时输出也须选 `stream-json`。流式输入支持 `--replay-user-messages` 回显已接收消息和 `--permission-prompt-tool stdio` 交给宿主审批；流式输出支持 `--include-partial-messages`。见 [SDK](./sdk.md)。
 - `--ax-screen-reader` 使用平铺输出，禁用边框、动画、鼠标捕获和全屏。`-v, --verbose` 增加事件或日志详情。
 - `-d, --debug [类别]` 开启诊断，可用 `--debug api,hooks` 等形式选择 `api`、`hooks`、`mcp`、`lsp`、`skills`、`permissions`、`cli`。`--debug-file <文件>` 追加脱敏的 UTF-8 诊断；`--record-requests` 则记录**未脱敏**的模型通信，包括 HTTP 请求和 WebSocket 逻辑请求，不保存原始 WebSocket 帧。

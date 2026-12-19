@@ -61,7 +61,7 @@ public class Conversation {
 - `SystemMessage`：系统事件，`isInit()` 时包含会话 ID 和模型。
 - `AssistantMessage`：助手回复，`getText()` 取文本，内容块包括文本、思考和工具调用。
 - `UserMessage`：用户消息和工具结果。
-- `ResultMessage`：一轮结束。用 `getSubtype()`、`getError()` 检查失败，`getNumTurns()`、`getDurationMs()`、`getUsage()` 查看本轮统计，`getTotalCostUsd()` 是会话累计费用。工具拒绝见 `getRaw().get("permission_denials")`。
+- `ResultMessage`：一轮结束。用 `getSubtype()`、`getError()` 检查失败，`getNumTurns()`（轮数）、`getNumRequests()`（模型请求次数）、`getDurationMs()`、`getUsage()` 查看本轮统计，`getTotalCostUsd()` 是会话累计费用。工具拒绝见 `getRaw().get("permission_denials")`。
 - `StreamEvent`：开启 `includePartialMessages(true)` 后收到的增量事件，`getTextDelta()` 取增量文本，适合打字机效果。
 
 接收 dcl 的输入建议时，同时设置 `initializeField("promptSuggestions", true)` 和 `includeRawFrames(true)`。有可用建议时，`RawMessage.getType()` 为 `prompt_suggestion`，`getRaw().get("suggestion")` 是建议文本，`getSessionId()` 标识会话。建议可在本轮 `result` 之后到达；在长连接上用 `nextMessage(...)` 或 `receiveMessages()` 继续读取。恢复时 dcl 可再次发送尚有效的建议，无需发起新的模型请求。
@@ -82,7 +82,7 @@ if (compact.isError()) {
 }
 ```
 
-成功时 `getNumTurns()` 为 `0`，`getResult()` 包含压缩报告。开启 `includeRawFrames(true)` 后，回调还可在最终结果前收到 `reason` 为 `manual_compact` 的 `context_reset` 和 `compaction_notice`。摘要生成失败时，`getError()` 给出原因，原有历史仍可使用。
+成功时 `getNumTurns()` 和 `getNumRequests()` 为 `0`，`getResult()` 包含压缩报告。开启 `includeRawFrames(true)` 后，回调还可在最终结果前收到 `reason` 为 `manual_compact` 的 `context_reset` 和 `compaction_notice`。摘要生成失败时，`getError()` 给出原因，原有历史仍可使用。
 
 ## 查询已保存的会话历史
 

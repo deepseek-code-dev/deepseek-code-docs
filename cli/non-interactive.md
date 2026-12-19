@@ -17,7 +17,8 @@ dcl -p "总结 README 的安装步骤" < /dev/null
 | `-C, --path <dir>` | 项目目录，默认当前目录 |
 | `--output-format text\|json\|stream-json` | 输出格式；`json` 输出单个 JSON 文档，`stream-json` 每行一个事件 |
 | `--verbose` | 增加诊断输出；不必打开它才能收到 `stream-json` 事件。要额外接收 `stream_event`，用 `--include-partial-messages` |
-| `--max-turns <n>` | 限制每次提交任务（含后台通知唤醒轮）的模型请求预算；默认不限，模型一直工作到完成任务 |
+| `--max-turns <n>` | 每次提交最多运行几轮，默认不限。从提交到回答结束是一轮，目标或后台任务完成后自动继续的轮次也算 |
+| `--max-requests <n>` | 每次提交最多请求模型几次，默认不限。一轮里每调用一次模型算一次，常用来控制费用 |
 | `--json-schema <schema>` | 要求最终回复是符合该 JSON Schema 的 JSON，结果在 `json` 输出的 `structured_output` 字段；见[结构化输出](./structured-output.md) |
 | `--permission-mode <mode>` | 权限模式，见[权限模式与工具审批](./permissions.md) |
 | `--allowed-tools <规则>`、`--disallowed-tools <规则>` | 本次启动允许或拒绝匹配的工具，允许规则不能覆盖拒绝规则或计划模式 |
@@ -48,7 +49,8 @@ Warning: no stdin data received in 3s, proceeding without it; redirect stdin fro
 - 若之前已用 `TaskGet` 读到某个托管 Shell 的终态快照，该完成通知会被标记为已认领，不再重复触发唤醒。
 - 使用 `Bash(detach: true)` 启动的常驻服务属于非受管后台进程，不会阻止 `-p` 模式退出。
 - 在 `--output-format json` 模式下，dcl 会暂存中间回合的结果并在最后一个唤醒轮结束后统一写出，确保 `stdout` 始终只包含**一个**可解析的 JSON 文档。
-- 指定 `--max-turns <n>` 时，预算覆盖同一次用户提交期间的全部模型请求（包括通知唤醒轮，即使未启用 `/goal`）；达到上限后不会再发出新的唤醒请求。
+- `--max-turns` 和 `--max-requests` 都覆盖同一次提交的全部轮次，包括后台通知唤醒的轮次。达到轮数上限时，当前一轮会做完，之后不再开始新的一轮；达到请求上限时立即停止，结果的 `subtype` 为 `error_max_requests`。
+- 结果中的 `num_turns` 是这次提交已运行的轮数，普通问答为 1；`num_requests` 是已请求模型的次数。自动继续了几轮时，最后一条结果是总数。
 
 ## 退出码、中断与请求超时
 
@@ -87,14 +89,14 @@ dcl -c -p "/compact 保留接口设计的讨论" < /dev/null
 ## 记录完整过程
 
 ```bash
-dcl --output-format stream-json --verbose --max-turns 60 \
+dcl --output-format stream-json --verbose --max-requests 60 \
   -p "$(cat task.md)" < /dev/null > run.jsonl 2> run.err
 ```
 
 PowerShell：
 
 ```powershell
-Get-Content -Raw -Encoding utf8 task.md | dcl -p --output-format stream-json --verbose --max-turns 60 > run.jsonl 2> run.err
+Get-Content -Raw -Encoding utf8 task.md | dcl -p --output-format stream-json --verbose --max-requests 60 > run.jsonl 2> run.err
 ```
 
 `run.jsonl` 中常用事件：
