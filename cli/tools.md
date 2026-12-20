@@ -112,6 +112,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 `Bash` 必填 `command`，可用 `description` 加说明。`shell` 可选本机列出的解释器，默认值见 [shell.toolDefault](./settings.md)。按所选语法直接写命令，例如 PowerShell 用 `$env:NAME`，cmd 用 `%NAME%`。Windows 选择 Bash 时查找 Git for Windows（含 PATH 中的非系统盘安装），跳过 System32 和 WindowsApps 的 WSL 别名，找不到时报错。原始结果记录实际程序路径，发生回退时才提示模型。`dangerouslyDisableSandbox:true` 仅在[沙箱策略](./sandbox.md)允许时生效。
 
 - **前台**：`timeout` 以毫秒计，1–600000，默认 120000。受管会话会把超过上限但不超过 86400000 的值折算为 600000。到时仍在运行就转后台并返回现有输出和任务编号。没有受管会话时超时终止。
+- **上传和下载**：`scp`、`rsync`、`rclone copy`、`wget`、`yt-dlp`、`curl -O`、`cf r2 objects put`、`aws s3 cp` 等传输命令在前台最多等 30 秒，之后自动转入后台继续，完成时通知。用 [`/tasks`](./interface.md#background-tasks) 看进度。使用 Vault 引用的命令除外，它们须在前台完成。
 - **受管后台**：`run_in_background:true` 立即返回任务 ID，`timeout` 为 1–86400000 毫秒，默认不限时。结束时通知包含 ID、状态、摘要及日志路径，不内联全文。可用 [`/tasks`](./interface.md#background-tasks) 查看。仍有受管任务时前台拒绝单纯的延时轮询，返回运行中任务 ID；引用文字、后台及脱离运行不受此限。读取终态会认领通知，不会重复唤醒。
 - **交互**：后台默认关闭标准输入。`interaction:"pipe"` 用于 Unix 管道；`"pty"` 用于 Linux 或 Windows 伪终端，初始 `rows` 1–500（默认 24）、`cols` 1–1000（默认 80）。PTY 受[平台和沙箱限制](./sandbox.md#平台没有可用的沙箱时)。
 - `TaskInput` 向本会话任务的 `task_id`（也可用 `taskId`、`id`）发送 UTF-8 `data`，最多 64 KiB。`eof:true` 在写入后关闭管道输入，Linux PTY 则发送终端 EOF 字符而不永久关闭；Windows ConPTY 不支持，会拒绝整次调用，且只能由原属进程写入。单独传 `resize:{rows,cols}` 调整终端尺寸，范围同上。`timeout` 为 1–60000 毫秒，默认 10000。写入字节数不等于程序已读取的字节数；部分成功或状态未知时不要直接重发。
@@ -198,7 +199,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 - [`web-fetch`](./web-fetch.md#web-fetch-agent) 只读网页，默认前台等待。其余默认 `run_in_background:true`，完成时通知父会话，不需轮询。独立任务可以并行。
 - `fork` 复制截至分叉时的完整历史和本轮工具结果，`prompt` 只需写旁支任务。标题为 `Fork: <description>`，继承模型及绑定代理，只在后台运行；不能再分叉，不能传 `run_in_background:false`、`model`、输出结构或工具列表。
 
-普通委派可指定当前提供商的 `model`、`effort`（`low`、`medium`、`high`、`xhigh`、`max`）及 `isolation`。省略或 `null` 使用当前目录，`worktree` 为子会话创建独立 Git 工作树，不改变父目录。续接保留子会话模型、权限和工作树。`SendMessage` 可使用返回的 `to`、`session_id` 或父会话拿到的 `agent_id`。
+普通委派可指定当前提供商的 `model`、`effort`（`low`、`medium`、`high`、`xhigh`、`max`）及 `isolation`。省略或 `null` 使用当前目录，`worktree` 为子会话创建独立 Git 工作树，不改变父目录。续接保留子会话模型、权限和工作树。与父会话同目录的新子代理还会得到父会话用 `--add-dir` 或 `/add-dir` 添加的目录；在独立工作树或其他目录中的不会。`SendMessage` 可使用返回的 `to`、`session_id` 或父会话拿到的 `agent_id`。
 
 ```text
 /agents model
@@ -212,7 +213,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ### 消息、团队与工作树
 
-- `ListAgents` 列可联系的代理，`q`、`channel` 是保留字段（各最多 256 字符，暂不过滤）。`SendMessage` 默认 `operation:send`，`to` 为队友名、团队 `*` 或列表中的地址（最多 300 字符），`message` 为文本或协议对象。`summary` 仅显示给发件方（最多 200 字符），`notify_when_idle` 保留不用。运行中的收件方在下次模型调用时读取，空闲或关闭的会话在下轮或恢复时读取。
+- `ListAgents` 列可联系的代理，`q`、`channel` 是保留字段（各最多 256 字符，暂不过滤）。`SendMessage` 默认 `operation:send`，`to` 为队友名、`*`、`parent` 或列表中的地址（最多 300 字符）。有团队时 `*` 发给全队，没有时发给本会话正在运行的后台子代理；`parent` 在子代理中指启动它的会话，`message` 为文本或协议对象。`summary` 仅显示给发件方（最多 200 字符），`notify_when_idle` 保留不用。运行中的收件方在下次模型调用时读取，空闲或关闭的会话在下轮或恢复时读取。
 - 其他 `operation`：`receive`、`pending_count`、`mark_read`、`sent`、`peers`、`shutdown_request`（仅团队负责人可发起）、`shutdown_response`、`plan_approval_response`、`request_status`。按操作传 `request_id`、`approve`（布尔或 yes/no）、`reason`、`feedback`、`message_id`、`unread_only`、`timeout_ms`（至少 1，默认 60000）。
 - `team` 管理持久项目团队。`operation` 为 `create`、`get`、`list`、`delete`、`run` 或 `reset_task`，按操作传 `team_id`、`task_id`、`name`、`tasks`（每项含 `prompt`、`description`）。
 - 另有实验性 `--agent-teams`，打开后增加三个按需工具：`TeamCreate`（`team_name`、`description`、`agent_type`）、`TeamSpawn`（`team_name`、1–8 个 `members`，每项 `name`、`prompt`、`agent_type`，类型默认 `general`）和无参数 `TeamDelete`。
