@@ -110,7 +110,7 @@
 
 ### 插话、排队和中断
 
-- `Enter` 发送补充要求。模型在下次收到工具结果时读到它，消息在送达位置进入记录。若本轮直接结束，则作为下一条提示词执行。`Tab` 可把普通输入排到后面。消息送达前显示 `Queued`；空输入框按 `↑` 可一次取回尚未送达的消息，修改重发或清空撤回。没有排队消息时，`↑` 取回已发送的提示词和命令。
+- `Enter` 发送补充要求。模型在下次收到工具结果时读到它，消息在送达位置进入记录。若本轮直接结束，则作为下一条提示词执行。粘贴的多行内容同样处理，即使首行是 `# ` 开头的标题；`!` 命令和单行 `# ` 笔记则等回合结束后执行。`Tab` 可把普通输入排到后面。消息送达前显示 `Queued`；空输入框按 `↑` 可一次取回尚未送达的消息，修改重发或清空撤回。没有排队消息时，`↑` 取回已发送的提示词和命令。
 - 运行中 `/` 菜单有 9 项：`/agents`、`/background`、`/btw`、`/copy-session-id`、`/goal`、`/mcp`、`/status`、`/subagents`、`/tasks`。可立即查看或清除目标，不能直接换成新目标。支持 `/status --check`、`/subagents list`、`/subagents inbox`、`/subagents sent`、`/tasks list`、`/tasks show ID`、`/tasks logs ID` 和 `/effort +`、`/effort -`。MCP 限菜单及 `list`、`state`、`enable`、`disable`、`reconnect`。其他斜杠命令若提示稍后使用，等本轮结束再输入，不要假定已排队。`!`、`# ` 不作为本轮插话。
 - 需要回答时看输入区的[审批菜单](./permissions.md#审批提示)或[问题选项](./tool-calls.md#模型向你提问)。需要文字时提示 `↑ Answer the question above`，输入前缀为 `Answer ›`。
 - Bash 超过 3 秒会提示 `Ctrl+B to run in background · click to show output`，单击命令展开或收起最新输出。按 `Ctrl+B` 让命令继续在后台跑，模型可先做别的事；没有前台命令时分离整个会话。看到 `ctrl+x ctrl+s to send now` 时，2 秒内依次按两键可把命令转入后台并立即送达消息。

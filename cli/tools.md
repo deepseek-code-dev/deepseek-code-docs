@@ -267,7 +267,7 @@ Browser({
 
 - `Skill` 传 `skill`（不带 `/`，插件技能用 `插件:技能`）和可选 `args`。`context: fork` 在隔离会话执行。见[技能](./skills.md)。`PluginRun` 用 `plugin`、`command`、`input` 以本机用户权限执行已安装并启用的插件命令。
 - [Workflow](./workflows.md) 在后台运行，按 `scriptPath`、`script`、`name` 的顺序选择来源，可传 `args`、`title`、`resumeFromRunId`。脚本上限 512 KiB，同时最多 4 个代理。
-- `ToolScript`：传 JS `source`（256 KiB）和 `args`（1 MiB），`run_in_background` 默认否。不是通用 Node.js 环境，不安装 npm 包，不能递归调用、启动 Agent、Workflow 或后台 Bash/Node；调用其他工具（含前台 `Node`）仍按该工具的加载、权限、计划和沙箱规则处理。内存 64 MiB、栈 1 MiB、总时限 300 秒、结果 4 MiB、日志 64 KiB。最多调用 512 次工具，同时运行 8 次，待处理 64 次。每次最多 120 秒，名称 128 字节、参数 64 KiB、结果 1 MiB，嵌套深度 64。
+- `ToolScript`：传 JS `source`（64 KiB）和 `args`（256 KiB），可用 `description` 简述用途，`run_in_background` 默认否。终端的工具行显示用途和源码；展开后显示完整源码、`args`，以及调用次数、日志、返回值和错误。脚本自身报错时状态为 `failed`，只有主动停止才是 `cancelled`。不是通用 Node.js 环境，不安装 npm 包，不能递归调用、启动 Agent、Workflow 或后台 Bash/Node；调用其他工具（含前台 `Node`）仍按该工具的加载、权限、计划和沙箱规则处理。内存 64 MiB、栈 1 MiB、总时限 600 秒、结果 2 MiB、日志 64 KiB。最多调用 256 次工具，默认同时运行 10 次，待处理 32 次。每次最多 600 秒，名称 128 字节、参数 32 KiB、结果 2 MiB，嵌套深度 64；更大的补丁或文件内容应分多次调用。
 - `brief`：`operation:brief` 摘取 `content`，可设 `include_keywords` 和 `format`。`short`、`medium`（默认）、`detailed`、`bulletpoints`/`bullets` 分别默认 50、150、300、200 字符，`max_length` 可改为 1–100000。`code_summary` 取 `code` 首尾，`diff_summary` 统计 `diff`。
 - `SyntheticOutput` 返回明确标记的模拟结果，用 `content`、`output_type`（`text`、`json`、`error`）、`metadata`，不代表真实执行。
 - `Config` 只管理旧项目 `.claude.json`、`.clauderc.json`，不是 `dcl config`。按 `operation`（`get`、`set`、`list`、`merge`、`sources`、`create`）传 `source`（`local`、`project`、`default`）、`key`、`value`，文件上限 1,000,000 字节。
