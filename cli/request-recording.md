@@ -136,6 +136,8 @@ dcl requests "$session_id" --show 12
 
 开启记录后，文字摘要和 Responses 原生压缩请求都以 `purpose=compaction` 逐次保存。用 `compaction_stage`、`compaction_label` 区分分段、合并、恢复、最终摘要和原生压缩（`native`）。原生请求可与主请求对照 `prompt_cache_key`。
 
+如果[原生压缩](./context-and-cost.md#responses-原生压缩)因连接中断而重试，会看到两条 `native` 记录。两条记录的 `request_id` 相同，`attempt` 分别是 `1` 和 `2`。第一条的 `http_status` 为空。若第一次就收到 503，原生请求只有一条，后面是文字摘要请求。
+
 原生成功后若另做[用户输入精简](./context-and-cost.md#responses-原生压缩)，会多一条 `purpose=compaction-user-pruning`、`compaction_stage=user-pruning` 的记录，用量单独统计。只有 0 或 1 条真实候选时没有这条请求。核对原生响应的 `output` 和续接请求的 `input` 时，区分明文用户项、加密 `compaction` 项和宿主重新附上的提醒，不要按 `user` 条数判断是否漏发。
 
 每次压缩还会生成独立编号的 `compaction-NNNN.json`，包含触发原因、压缩前消息、压缩前 token 估算、开始与结束时间、完成状态、摘要和压缩后边界。`request_sequences` 关联这次压缩实际发出的请求序号，便于对照请求和响应；提交前取消或压缩未完成时，记录保持未完成状态。
