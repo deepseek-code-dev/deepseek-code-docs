@@ -51,10 +51,10 @@
 在本机设置此 Lark 应用的凭证；不要把密钥发到聊天中。
 
 ```bash
-dcl im login lark --app-id "$LARK_APP_ID" --app-secret "$LARK_APP_SECRET" --name "Global Lark"
+DCL_IM_LARK_APP_SECRET="$LARK_APP_SECRET" dcl im login lark --app-id "$LARK_APP_ID" --name "Global Lark"
 ```
 
-PowerShell：`dcl im login lark --app-id "$env:LARK_APP_ID" --app-secret "$env:LARK_APP_SECRET" --name "Global Lark"`。
+PowerShell：先设 `$env:DCL_IM_LARK_APP_SECRET = $env:LARK_APP_SECRET`，再运行 `dcl im login lark --app-id "$env:LARK_APP_ID" --name "Global Lark"`。
 
 `login` 会向所选平台请求 `tenant_access_token`，成功后才保存账号，并按 CLI 配置的界面语言提示运行 `dcl im run`。如果返回 `10014: app secret invalid`，请核对所选平台、App ID 与当前 App Secret，再重新登录。失败不会覆盖已有账号；此时提示的 `dcl im run` 仍可用于监听已经配置的账号，不会让被拒绝的凭证生效。`dcl im` 只列出已保存的账号，不代表已连接或已订阅消息。
 
@@ -78,7 +78,7 @@ PowerShell：`dcl im login lark --app-id "$env:LARK_APP_ID" --app-secret "$env:L
 
 ## 4. 能力与特性
 
-- `dcl im run` 等模型生成完毕后，把最终回答作为 Markdown 消息卡片发到原会话，不逐字更新。可以让机器人「用粗体、列表和一个代码块介绍 Markdown」来检查效果；`/help`、错误提示和主动通知仍是普通文本。
+- `dcl im run` 收到问题后先回一句短消息，等模型生成完毕后，把最终回答作为 Markdown 消息卡片发到原会话，不逐字更新。可以让机器人「用粗体、列表和一个代码块介绍 Markdown」来检查效果；`/help`、错误提示和主动通知仍是普通文本。
 - 长回答会分段发送。代码块放不下一张卡片时，会在下一张卡片中继续；如果配置的单段字数连代码围栏也容不下，则按纯文本分段保留源码。
 - CLI 的工具审批使用文本提示，请按收到的提示回复，而不是等待卡片按钮。
 

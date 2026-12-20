@@ -25,11 +25,11 @@
 1. 在**凭证与基础信息**中找到该应用的 App ID 和 App Secret。在本机设置下列变量，不要把密钥放进聊天或截图。Verification Token 和 Encrypt Key 不能代替 App Secret。
 
    ```bash
-   dcl im login feishu --app-id "$FEISHU_APP_ID" --app-secret "$FEISHU_APP_SECRET" --name "研发飞书"
+   DCL_IM_FEISHU_APP_SECRET="$FEISHU_APP_SECRET" dcl im login feishu --app-id "$FEISHU_APP_ID" --name "研发飞书"
    dcl im run
    ```
 
-   PowerShell 登录命令：`dcl im login feishu --app-id "$env:FEISHU_APP_ID" --app-secret "$env:FEISHU_APP_SECRET" --name "研发飞书"`。
+   PowerShell 登录命令：先设 `$env:DCL_IM_FEISHU_APP_SECRET = $env:FEISHU_APP_SECRET`，再运行 `dcl im login feishu --app-id "$env:FEISHU_APP_ID" --name "研发飞书"`。
 
    `login` 验证凭证后才保存账号。若返回 `10014: app secret invalid`，核对 App ID 和 App Secret 是否来自同一个国内飞书应用；登录失败不会覆盖已有账号。若新增账号前已有监听进程，用 Ctrl+C 停止旧进程再启动，保持监听终端运行。
 

@@ -65,12 +65,14 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 | `/new [标题]` | 新建并切换会话 |
 | `/list`、`/switch <编号、ID 前缀或标题片段>` | 列出会话，选一个唯一匹配的会话 |
 | `/resume`、`/resume all` | 列出可恢复的历史会话；`all` 或 `--all` 跨工作区。再发 `/resume 编号` 或 `/resume 会话ID` |
-| `/model [编号或模型 ID]` | 查看或切换模型，列表最多显示 20 项 |
+| `/model [编号或关键字]` | 查看或切换模型。每页 20 个，`/model page 2` 翻页；`/model 关键字` 搜索，只有一个匹配时直接切换。编号在翻页和搜索时不变 |
 | `/effort [档位]` | 查看或设置 `default`、`off`、`low`、`medium`、`high`、`xhigh`、`max` |
 | `/workspace [绝对路径]`、`/ws` | 不带参数查看；指定路径会在该目录新建会话。解析后必须是现有目录，不能是文件系统根目录 |
 | `/compact` | 压缩上下文 |
 | `/cancel`、`/stop` | 中断当前生成 |
 | `/restart [--continue]` | 重启 `dcl im run`，加 `--continue` 请求重启后继续当前会话；其他宿主不一定支持 |
+
+发普通问题后，机器人先随机回一句「思考中…」「处理中…」之类的短消息，处理完再发正式回答；上一个问题还没答完时回「已排队」。指令直接返回结果，没有这句。微信和 QQ 限制每次能回复的条数，短消息占用其中一条。
 
 机器人指令结果和提示跟随 `dcl` 的界面语言；在 `/config` 修改后重启监听生效。未设置时跟随系统语言。
 
@@ -86,7 +88,18 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 - [钉钉](./im-dingtalk.md)：企业内部机器人单发或群机器人 Webhook 推送。`dcl im run` 不提供钉钉入站回调。
 - [Telegram](./im-telegram.md)：Bot API 长轮询；[Slack](./im-slack.md)：Socket Mode；[QQ](./im-qq.md)：扫码或应用凭证连接消息网关。都不要求公网回调地址。
 
-渠道页的命令使用预先设置的环境变量。注意变量展开后凭据仍可能出现在进程参数中，只在可信机器上操作。`dcl im rename 渠道 账号ID "备注"` 修改显示名；`dcl im disconnect 渠道 --account 账号ID` 移除一个登录，**省略 `--account` 会移除该渠道全部账号**。
+凭据不必写在命令行参数里：登录命令会读取本渠道自己的环境变量。写成参数时，其他本机进程可能看到它。
+
+| 渠道 | 环境变量 | 对应参数 |
+|---|---|---|
+| Lark | `DCL_IM_LARK_APP_SECRET` | `--app-secret` |
+| 飞书 | `DCL_IM_FEISHU_APP_SECRET` | `--app-secret` |
+| 钉钉 | `DCL_IM_DINGTALK_APP_SECRET` | `--app-secret` |
+| QQ（应用凭证登录） | `DCL_IM_QQ_APP_SECRET` | `--app-secret` |
+| Telegram | `DCL_IM_TELEGRAM_TOKEN` | `--token` |
+| Slack | `DCL_IM_SLACK_TOKEN`、`DCL_IM_SLACK_APP_TOKEN` | `--token`、`--app-token` |
+
+`dcl im rename 渠道 账号ID "备注"` 修改显示名；`dcl im disconnect 渠道 --account 账号ID` 移除一个登录，**省略 `--account` 会移除该渠道全部账号**。
 
 ## 5. 用 ImNotify 主动推送
 
