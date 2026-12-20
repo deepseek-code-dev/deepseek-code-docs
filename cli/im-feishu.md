@@ -31,7 +31,9 @@
 
    PowerShell 登录命令：先设 `$env:DCL_IM_FEISHU_APP_SECRET = $env:FEISHU_APP_SECRET`，再运行 `dcl im login feishu --app-id "$env:FEISHU_APP_ID" --name "研发飞书"`。
 
-   `login` 验证凭证后才保存账号。若返回 `10014: app secret invalid`，核对 App ID 和 App Secret 是否来自同一个国内飞书应用；登录失败不会覆盖已有账号。若新增账号前已有监听进程，用 Ctrl+C 停止旧进程再启动，保持监听终端运行。
+   `login` 验证凭证后才保存账号。若返回 `10014: app secret invalid`，核对 App ID 和 App Secret 是否来自同一个国内飞书应用；登录失败不会覆盖已有账号。
+
+   同一个数据目录只运行一个监听。如果已有监听，新增飞书账号或更换凭据后需要重启原进程，不要再开第二个。前台运行时用 Ctrl+C 停止旧进程再启动。若已有 Linux 用户服务 `dcl-im.service`，先确认其他渠道没有任务在处理，再执行 `systemctl --user restart dcl-im.service`，不用另跑 `dcl im run`。
 
 2. 在 **Events & Callbacks → Event Configuration（事件配置）** 编辑 **Subscription mode**，选择 **Receive events through persistent connection（使用长连接接收事件）** 并保存。再点 **Add Events**，在 **Tenant Token-Based Subscription** 下搜索 `im.message.receive_v1`，勾选 **Message received** 后点 **Add**。回到列表，确认该事件显示 **Tenant token**。只开通权限而不订阅事件，机器人不会收到单聊消息。
 
@@ -55,10 +57,51 @@
 
 ## 4. 主动推送与断开连接
 
-`ImNotify` 可向已知会话主动推送文本。主动推送和用户发消息给机器人方向相反，不能用推送成功代替私聊测试。
+### 找到正确的收件人 {#recipient}
+
+在支持 [ImNotify](./im.md#_5-用-imnotify-主动推送) 的会话里，让模型「只列出国内飞书机器人和已知会话，先不要发」。下面是工具参数，不是终端命令：
 
 ```json
-{ "action": "send", "channel": "feishu", "chat_id": "oc_xxxxxxxx", "text": "构建完成。" }
+{ "action": "list_targets", "channel": "feishu" }
 ```
+
+在 `connected_accounts` 核对发送机器人的 `account_id`（App ID），再在 `recipients` 里找同渠道、同账号的 `chat_id`。机器人备注不是收件人姓名，只有一个会话也可能是群聊。可以在[飞书网页版](https://www.feishu.cn/next/messenger)核对 **BOT** 单聊标题，新发 `/help` 并确认收到新的命令列表，再对比目标列表。仍无法区分时，先确认收件人，不要试发猜测。
+
+`reply_only: true` 表示只记录过机器人回复，例如只发过 `/help`，没有建立模型会话或记录回复令牌。此时必须填写 `chat_id`。旧版可能要等正常对话建立会话后才能列出目标。主动推送不能替代 `/help` 的收发验证。
+
+### 发送文字和附件 {#attachments}
+
+替换下面的占位 ID 和本地文件路径。只发文字时去掉 `file_path`，只发文件时去掉 `text`。
+
+```json
+{
+  "action": "send",
+  "channel": "feishu",
+  "account_id": "cli_xxxxxxxx",
+  "chat_id": "oc_xxxxxxxx",
+  "file_path": "./report.txt",
+  "text": "构建完成，报告见附件。"
+}
+```
+
+支持飞书附件的版本每次发送一个非空本地文件，最大 30 MiB。文件和文字同时提供时，先发附件，再单独发说明；`message_id` 对应附件。`sent` 是平台回执，不是已读。第一次用小文件测试，核对下载内容。旧版可能只发说明；若明确提示说明失败而文件已发，只补发说明。
+
+| 本地文件 | 飞书单聊中的显示形式 |
+| --- | --- |
+| JPEG、PNG、WebP、GIF、TIFF、BMP、ICO，不超过 10 MiB | 图片 |
+| `.opus` | 语音 |
+| `.mp4` | 视频，自动附带通用封面 |
+| 其他文件，包括 MP3、文档、压缩包和超过 10 MiB 的图片 | 可下载的文件，不自动转码 |
+
+语音能播放却显示 `0:00` 时，先检查原件和发送端版本。飞书需要上传时另传毫秒时长。支持时长的版本从 Ogg Opus 和常规 MP4 文件中读取；无法识别时仍上传原文件。视频有回执却显示不支持时，检查发送端是否同时上传了封面。不要只凭回执重复发送。
+
+### 文字能发，附件上传失败 {#attachment-permissions}
+
+如果错误 `99991672` 列出 `im:resource:upload` 或 `im:resource`，在**发送机器人的应用**里打开 **Permissions & Scopes → Tenant token scopes**，不是个人云盘权限。
+
+1. 优先选择仅上传权限 `im:resource:upload`。若搜索 `im:resource` 只看到 **Read and upload images or other files**，核对关联的 **Upload file** 和 **Upload image**。此权限同时允许读取，确认可以授予后再添加。
+2. 刷新页面。如果权限为 **Added** 且显示 **The current changes have been published**，可以直接测试小文件，无需为此再建版本。若仍有未发布的更改，保持原有可用范围，按第 2 节发布后再验证。
+
+### 断开指定账号
 
 Desktop / `dc-server` 的回调入口是 `POST /api/im/webhook/feishu`，不会转发给独立运行的 CLI。用 `dcl im disconnect feishu --account "账号ID"` 断开单个账号，省略 `--account` 会移除全部飞书账号。

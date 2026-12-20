@@ -118,7 +118,9 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 
 建议明确填写 `channel`、`account_id` 和 `chat_id`。微信、扫码绑定的 QQ 有绑定用户信息时可以省略 `chat_id`。向话题发送时，使用同一账号、同一会话返回的 `thread_id`，不要把话题 ID 当作会话 ID。只在工具和渠道都支持话题时使用此参数。
 
-`file_path` 指向一个本地文件，相对路径从工作目录解析。先检查渠道是否支持发送附件，并核对文件和收件人。Lark 文字能发但文件上传被拒时，见[附件权限排查](./im-lark.md#attachment-permissions)。
+如果目标标有 `reply_only: true`，说明只记录过机器人回复，例如响应了 `/help`。这不代表已建立模型会话，也不代表有可用的回复额度。向这样的飞书或 Lark 会话发送时必须指定 `chat_id`。
+
+`file_path` 指向一个本地文件，相对路径从工作目录解析。先检查渠道是否支持发送附件，并核对文件和收件人。文字能发但文件上传被拒时，按平台检查[国内飞书附件权限](./im-feishu.md#attachment-permissions)或[国际 Lark 附件权限](./im-lark.md#attachment-permissions)。
 
 | 返回状态 | 下一步 |
 |---|---|
