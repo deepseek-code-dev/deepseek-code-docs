@@ -27,7 +27,11 @@
 
 在[代理团队](./agent-teams.md)中，`to` 可以直接写队员名字，`*` 表示广播。
 
-后台 `Agent` 的返回值提供 `to` 和 `session_id`，两者均可作为收件地址。不在团队中时，启动它的父会话还可以使用返回的 `agent_id`；系统只解析当前父会话拥有的任务。后台子进程已经结束时，消息以 `next_resume` 保存，等待下次恢复读取，不会自动重跑任务。
+给后台 `Agent` 追加任务时，把它返回的 `to` 或 `session_id` 填到 `SendMessage` 的 `to`。不在团队中时，启动它的父会话也可以填 `agent_id`。
+
+如果子代理已经完成或执行失败，父会话单独给它发消息，它会在原会话里继续工作。它能看到之前的对话，沿用原来的代理类型、模型、推理强度和工作目录，权限模式跟随父会话当前的设置。完成后，父会话会再次收到通知，不用轮询。
+
+广播、给队友发消息或从其他会话发消息都不会这样启动它。手动停止或取消的子代理也不会自动启动。如果消息已排队但启动失败，回执会说明原因。解决问题后，发一条简短的跟进消息即可，不用重发原文。
 
 不能发给自己。正文不能为空，最多 64 KiB；每个收件箱待投递的消息（包括 `claimed` 和 `blocked`）最多 256 条、合计 1 MiB。遇到 `Recipient inbox is full`，先让收件方处理积压或排查阻塞。不要设置 `notify_when_idle: true`，当前不支持。
 
@@ -35,11 +39,10 @@
 
 单发返回 `state: queued` 只表示已排队，不代表对方已经处理。`delivery` 说明消息何时进入对方的上下文：
 
-| 值 | 含义 |
-|---|---|
-| `next_safe_model_boundary` | 对方正在执行一轮，消息会在下一个安全的模型调用之间插入 |
-| `next_recipient_turn` | 对方开着但空闲，会提示它的用户，消息在它下一轮进入上下文 |
-| `next_resume` | 对方已关闭，消息在它下次被恢复时读取 |
+- `resumed_in_background`：子代理已在后台继续工作。`session_id` 不变，`agent_id` 是这次任务的新编号。
+- `next_safe_model_boundary`：对方正在运行，会在下一次调用模型时读取消息。
+- `next_recipient_turn`：对方的会话开着但空闲。用户会收到提示，会话在下一轮读取消息。
+- `next_resume`：对方的会话已关闭，消息留在队列里，等下次恢复时读取。
 
 托管 Git 工作树中的消息若停在 `blocked`，可用 `SendMessage` 的 `receive` 或 `sent` 查看 `blocked_reason`。若原因是 `Git directory override in effect: peer identity cannot be verified`，请检查启动 dcl 时是否设置了 `GIT_DIR`、`GIT_WORK_TREE` 等覆盖变量。在清除这些覆盖的环境中恢复会话后，已有消息可以重新投递。
 

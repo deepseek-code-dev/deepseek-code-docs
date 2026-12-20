@@ -203,7 +203,9 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 - [`web-fetch`](./web-fetch.md#web-fetch-agent) 只读网页，默认前台等待。其余默认 `run_in_background:true`，完成时通知父会话，不需轮询。独立任务可以并行。
 - `fork` 复制截至分叉时的完整历史和本轮工具结果，`prompt` 只需写旁支任务。标题为 `Fork: <description>`，继承模型及绑定代理，只在后台运行；不能再分叉，不能传 `run_in_background:false`、`model`、输出结构或工具列表。
 
-普通委派可指定当前提供商的 `model`、`effort`（`low`、`medium`、`high`、`xhigh`、`max`）及 `isolation`。省略或 `null` 使用当前目录，`worktree` 为子会话创建独立 Git 工作树，不改变父目录。续接保留子会话模型、权限和工作树。与父会话同目录的新子代理还会得到父会话用 `--add-dir` 或 `/add-dir` 添加的目录；在独立工作树或其他目录中的不会。`SendMessage` 可使用返回的 `to`、`session_id` 或父会话拿到的 `agent_id`。
+普通委派可指定当前提供商的 `model`、`effort`（`low`、`medium`、`high`、`xhigh`、`max`）及 `isolation`。省略或 `null` 使用当前目录，`worktree` 为子会话创建独立 Git 工作树，不改变父目录。与父会话同目录的新子代理还会得到父会话用 `--add-dir` 或 `/add-dir` 添加的目录；在独立工作树或其他目录中的不会。
+
+要让已完成的后台子代理接着做，用 `SendMessage` 单独发给它，`to` 填 `Agent` 返回的 `session_id`。它会带着原来的对话和工作树继续，完成后再次通知父会话。重新调用 `Agent` 会另开会话。详见[会话消息](./session-messages.md#什么时候送达)。
 
 ```text
 /agents model
@@ -217,7 +219,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ### 消息、团队与工作树
 
-- `ListAgents` 列可联系的代理，`q`、`channel` 是保留字段（各最多 256 字符，暂不过滤）。`SendMessage` 默认 `operation:send`，`to` 为队友名、`*`、`parent` 或列表中的地址（最多 300 字符）。有团队时 `*` 发给全队，没有时发给本会话正在运行的后台子代理；`parent` 在子代理中指启动它的会话，`message` 为文本或协议对象。`summary` 仅显示给发件方（最多 200 字符），`notify_when_idle` 保留不用。运行中的收件方在下次模型调用时读取，空闲或关闭的会话在下轮或恢复时读取。
+- `ListAgents` 列可联系的代理，`q`、`channel` 是保留字段（各最多 256 字符，暂不过滤）。`SendMessage` 默认 `operation:send`，`to` 为队友名、`*`、`parent` 或列表中的地址（最多 300 字符）。有团队时 `*` 发给全队，没有时发给本会话正在运行的后台子代理；`parent` 在子代理中指启动它的会话，`message` 为文本或协议对象。`summary` 仅显示给发件方（最多 200 字符），`notify_when_idle` 保留不用。运行中的收件方在下次调用模型时读取消息，不会重复启动。
 - 其他 `operation`：`receive`、`pending_count`、`mark_read`、`sent`、`peers`、`shutdown_request`（仅团队负责人可发起）、`shutdown_response`、`plan_approval_response`、`request_status`。按操作传 `request_id`、`approve`（布尔或 yes/no）、`reason`、`feedback`、`message_id`、`unread_only`、`timeout_ms`（至少 1，默认 60000）。
 - `team` 管理持久项目团队。`operation` 为 `create`、`get`、`list`、`delete`、`run` 或 `reset_task`，按操作传 `team_id`、`task_id`、`name`、`tasks`（每项含 `prompt`、`description`）。
 - 另有实验性 `--agent-teams`，打开后增加三个按需工具：`TeamCreate`（`team_name`、`description`、`agent_type`）、`TeamSpawn`（`team_name`、1–8 个 `members`，每项 `name`、`prompt`、`agent_type`，类型默认 `general`）和无参数 `TeamDelete`。
