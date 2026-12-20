@@ -68,6 +68,8 @@
 
 完全访问生效时，`ApplyPatch` 可以通过绝对路径修改工作区外的文件。修改已有文件仍需先读取，文件在读取后有变化则要重新读取。补丁仍会拒绝 `..` 路径和符号链接目标。普通 bypass 下，补丁范围仍限于工作区和通过 `--add-dir` 或 `/add-dir` 添加的目录。
 
+**子代理继承完全访问**：主会话以完全访问运行且处于 `bypass` 时，它启动的子代理也有完全访问，同样忽略 deny 规则、不进沙箱。只读代理仍不能修改文件。`ToolScript` 脚本里的工具调用也一样。
+
 完全访问启动还会自动开启[请求记录](./request-recording.md)，保存未脱敏的模型请求体和原始响应。可用 `DEEPSEEK_CODE_RECORD_REQUESTS=0` 或数据目录 `config/settings.json` 中的 `"requestRecording": { "enabled": false }` 显式关闭；环境变量优先于配置，`--record-requests` 则始终强制开启。
 
 **网络例外**：`Browser` 和以 `http://` 为目标的 `WebFetch` 即使在完全访问下仍检查显式规则。普通批准或切换 `bypass` 都不能替代[明文 HTTP 授权](./web-fetch.md#明文-http-的四档授权)。所有模式仍受操作系统权限限制。

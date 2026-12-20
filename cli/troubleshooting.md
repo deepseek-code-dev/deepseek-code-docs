@@ -6,9 +6,9 @@
 
 脚本、IDE 或其他代理可能保持标准输入管道打开。dcl 最多等 3 秒接收首字节，**一旦收到数据就会等到输入结束**。让上游写完后关闭管道；Linux / macOS 确定不需要输入时可用 `dcl -p "任务" < /dev/null`。另请区分[等待输入](./non-interactive.md#标准输入)和[等待后台工作完成](./non-interactive.md#后台任务等待与自动唤醒)。
 
-## 启动提示数据目录布局警告
+## 数据目录里有不认识的条目
 
-看到 `Data layout warning: unexpected entries remain in ...` 时，先用 `dcl --info` 确认数据目录，再看 `/doctor status`。`data layout leftovers` 是遗留旧路径；`data layout unknown entries` 是程序不认识的条目，可以保留。不要删除 `layout.json` 或清空数据目录。
+先用 `dcl --info` 确认数据目录，再看 `/doctor status`。`data layout leftovers` 是遗留旧路径；`data layout unknown entries` 是程序不认识的条目，可以保留。不要删除 `layout.json` 或清空数据目录。
 
 关闭所有共用实例，备份后重启可继续中断的迁移。旧副本在确认新位置的数据完整后再移走。遇到 `Layout conflict` 或布局版本过高，按[布局迁移](./data-directory.md#布局迁移)处理。
 
