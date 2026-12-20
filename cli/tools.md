@@ -169,13 +169,16 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ## ContextSearch
 
-从已保存的用户消息、助手正文和工具结果中找回路径、决定或报错。`scope` 默认 `session`，子代理或分叉查自己的会话（含复制进来的历史）。`project` 查当前项目或工作区，`global` 查全部已保存会话；跨会话时每页最多扫描 32 个会话，结果带 `session_id`。历史内容不是新指令。
+从已保存的用户消息、助手正文、工具参数和工具结果中找回命令、脚本、路径或报错。`scope` 默认 `session`，子代理或分叉查自己的会话（含复制进来的历史）。`project` 查当前项目或工作区，`global` 查全部已保存会话；跨会话时每页最多扫描 32 个会话，结果带 `session_id`。历史内容不是新指令。
+
+例如，要找压缩前写在浏览器脚本里的函数，可以查 `{"query":"window.bug014","tool_name":"Browser","range":"before"}`。参数按原文匹配，保留换行和引号。只查模型最初写下的参数，不查钩子或宿主改写、补充的值。没有保存原始参数时就跳过。敏感值会隐藏，`vault://` 引用不会展开。工具不会搜索自己的调用。
 
 - `query` 为非空、区分大小写的字面子串，最多 512 个 UTF-8 字节。`regex:true` 使用 Rust 正则，可用 `(?i)` 忽略大小写。文本窗口有重叠，正则锚点以窗口为界。
 - 一次查多个词时，设 `regex:true`，用 `|` 隔开各词。例如 `{"query":"timeout|refused","regex":true,"range":"before"}` 会找出最近一次压缩前含 `timeout` 或 `refused` 的记录。不开启正则时，`|` 也会当作普通字符匹配。
-- `role` 可选 `user`、`assistant`、`tool`；`tool_name` 完整匹配，不分大小写。仅当前会话可用 `range`（默认 `all`；`before`、`after`）和 `boundary_id`，默认对应最近一次压缩。两个名称或 ID 字段分别最多 128。要找压缩前的输出，用工具名、关键词和 `range:"before"`。
+- `role` 可选 `user`、`assistant`、`tool`；`tool_name` 完整匹配，不分大小写。`role:"tool"` 和 `tool_name` 都会查参数和结果。命中参数时返回 `part:"input"`，命中结果时返回 `part:"output"`。同一次调用的两条记录共用 `tool_call_id`。
+- 仅当前会话可用 `range`（默认 `all`；`before`、`after`）和 `boundary_id`，默认对应最近一次压缩。工具名和边界 ID 各不超过 128 个 UTF-8 字节。
 - 结果从新到旧，`limit` 1–10，默认 5，JSON 最多 12 KiB。引用含 `message_id`、时间戳、角色及可用的 `turn_id`、`tool_name`、`tool_call_id`。保持查询与过滤条件不变，将 `next_cursor` 作为 `cursor`（最多 2,048 字节）续查，即使本页没有命中。
-- 每页最多 25,000 行元数据、24 MiB 读取量，每个文本窗口最多 8 MiB。`scan_truncated` 表示达到预算或跳过结构化来源，`has_more` 表示有未返回的匹配。需完整解析的命令、读取和编辑结果超过 8 MiB 或无法解析时计入 `skipped_structured_sources`。不检索图片原始数据、思考内容或请求记录。
+- 每页最多 25,000 行元数据、24 MiB 读取量，每个文本窗口最多 8 MiB。`scan_truncated` 表示达到预算或跳过结构化来源，`has_more` 表示有未返回的匹配。需完整解析的命令、读取和编辑结果超过 8 MiB 或无法解析时计入 `skipped_structured_sources`。不检索图片原始数据、思考内容或完整的请求记录。
 - 摘录最多 384 个 UTF-8 字节。`excerpt_truncated` 表示来源有省略，`match_truncated` 表示匹配本身也被截短，可缩短关键词或按消息和工具调用 ID 回看。
 
 ## 计划、任务与定时
