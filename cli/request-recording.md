@@ -116,9 +116,9 @@ dcl requests "$session_id" --show 12
 
 - `requests.sqlite`：本会话所有请求的完整请求体。每次请求都会重复大部分历史，因此相同的消息和工具定义只存一份，仍能逐字节还原，上下文压缩后也一样。查看方法见[查看请求体](#查看请求体)。HTTP 按原始字节保存；WebSocket 即使只发送增量，也保存**完整逻辑请求**，不是原始帧。只有数据库无法写入时，才改存为单独的 `.request.json`。
 - `.headers.json`：移除认证和可识别敏感信息后的请求头。
-- `.response.json`：完整响应。流式响应正常结束后，各个事件合并成一份 JSON，支持 Responses、Chat Completions、Anthropic 和 Gemini 格式；`.meta.json` 的 `stream_events` 记录合并前的事件数，`other_events` 保留响应以外的事件，例如额度信息。非流式响应和 HTTP 错误响应保存原始正文，错误正文可能是纯文本或 HTML，不保证是有效 JSON。
+- `.response.json`：完整响应。流式响应正常结束后，各个事件合并成一份 JSON，支持 Responses、Chat Completions、Anthropic 和 Gemini 格式；`.meta.json` 的 `stream_events` 记录合并前的事件数，`other_events` 保留响应以外的事件，例如额度信息。服务端在响应中重复的系统提示和工具定义已经在请求体里，不再保存，省略的字段名列在 `omitted_echoes`。非流式响应和 HTTP 错误响应保存原始正文，错误正文可能是纯文本或 HTML，不保证是有效 JSON。
 - `.sse.txt`：流式响应的原始内容，接收过程中写入，合并后删除。中断、出错或含有无法识别内容的流不合并，一直保留此文件。WebSocket 事件按 SSE 格式保存；Bedrock 是二进制事件流，不一定能当文本读。
-- `.meta.json`：请求用途 `purpose`、提供商和模型、会话与请求 ID、尝试次数 `attempt`、HTTP 状态 `http_status`、开始与结束时间、完成状态 `stream_completed` 和错误信息。可由 `started_at` 与 `ended_at` 的差值判断该次尝试的耗时；未结束时结束时间为空。元数据中的 URL 会去掉查询参数、片段和用户名密码。
+- `.meta.json`：请求用途 `purpose`、提供商和模型、会话、回合与请求 ID、尝试次数 `attempt`、HTTP 状态 `http_status`、开始与结束时间、完成状态 `stream_completed` 和错误信息。`turn_id` 与会话库中的回合一致，可据此找出同一轮的全部请求。`duration_ms` 是该次尝试的耗时；未结束时结束时间为空。`event_timing` 按到达顺序列出流式事件的类型、数量和起止毫秒，可看出等待首个事件、思考、生成各用了多久，停顿在哪一段。元数据中的 URL 会去掉查询参数、片段和用户名密码。
 
 请求尚未收到响应时，可能没有响应文件，HTTP 状态也可能为空。取消或断流后会保留已收到的部分内容；判断是否完整时要结合元数据，HTTP 200 本身不代表响应完整。记录写入失败会记入诊断日志，不阻止模型请求继续；响应文件写入失败时，元数据还会尽可能保存 `recording_error`。因此，即使 `stream_completed` 为 `true`，也要检查是否存在记录写入错误，不能仅据此断言本地文件完整。
 

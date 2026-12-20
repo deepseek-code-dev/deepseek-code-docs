@@ -105,7 +105,7 @@ v17 起不再使用按消息整行存储大 JSON 数组的旧 `message_trajector
 
 如果旧路径和新路径同时存在，迁移会停止并提示 `Layout conflict`。这通常来自手工复制或旧版程序写入了同名数据；先确认哪一份是要保留的，手动合并或移走其中一份，再重试。
 
-无法识别的根目录条目会保持原位，启动时打印 `Data layout warning`。`/doctor` 和 `/doctor status` 的 `data layout` 检查会显示布局版本、`data layout leftovers`（仍存在的旧路径）和 `data layout unknown entries`（未知条目）；`/doctor errors` 只列出 error 级别的检查，布局警告不会出现在那里。`layout.json` 的版本高于当前程序时，程序拒绝打开目录，需要升级 dcl 或 Desktop。
+无法识别的根目录条目会保持原位，启动时不提示。`/doctor` 和 `/doctor status` 的 `data layout` 检查会显示布局版本、`data layout leftovers`（仍存在的旧路径）和 `data layout unknown entries`（未知条目）；`/doctor errors` 只列出 error 级别的检查，布局警告不会出现在那里。`layout.json` 的版本高于当前程序时，程序拒绝打开目录，需要升级 dcl 或 Desktop。
 
 只读命令 `dcl --info` 和 `dcl sessions export` 不会初始化不存在或为空的目录；导出已有的旧目录时会先完成迁移再读取。`layout.json` 损坏、缺失或被手动修改时，迁移可能失败；保留现场并查看错误信息，不要直接删除整个数据目录。
 
