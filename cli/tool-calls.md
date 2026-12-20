@@ -41,6 +41,12 @@
   ● Updated src/calc.py (+7 -0) (click to expand)
   ```
 
+- 写入记忆文件时，标题改为 `Update Memory(文件名)`，下面是同样的 diff；删除时为 `Delete Memory(文件名)`。记忆文件不计入一轮结束后的 `Changed N files` 汇总。
+
+  ```text
+  ● Update Memory(api-local.md) (+2 -1) (click to expand)
+  ```
+
 - Bash 有描述时，标题显示为 `Bash(检查分支,git branch)`。没有描述时只显示命令。独立运行的命令保留 `detach` 标记，例如 `Bash(启动服务,detach,npm run dev)`。
 - `Node` 在紧凑布局下显示为 `Node(描述 | console.log(...))`，没有描述时用源码首行，有 `save_name` 时用保存名代替源码预览。默认和紧凑布局都显示分离的 stdout/stderr、失败状态和后台任务句柄；点击标题展开完整多行代码，指定 `save_name` 时显示绝对目标路径。
 - 批量调用的标题按输入顺序列出参数，例如 `Grep(pattern: TODO, path: src; FIXME)`、`Web Search("rust async", "tokio")` 和 `Fetch(https://a.example/, https://b.example/)`。超过三项时显示前两项和剩余数量，展开查看完整列表。
