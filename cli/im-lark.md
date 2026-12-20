@@ -9,10 +9,11 @@
    ![Developer Console 应用列表](../assets/im/lark/bot/01.png)
 
 2. 在 **应用能力** 中启用 **机器人**。
-3. 在 **权限管理** 中开通所需权限：
-   - `im:message` / `im:message:send_as_bot`（收发消息）
+3. 在 **Permissions & Scopes（权限管理）→ Add permission scopes to app → Tenant token scopes** 中按需开通权限：
+   - `im:message:send_as_bot`（以机器人身份发消息）
    - `im:message.p2p_msg:readonly`（接收单聊消息）
-   - `im:message.group_at_msg:readonly`（接收群聊 @ 机器人消息）
+   - `im:message.group_at_msg:readonly`（接收群聊 @ 机器人消息，仅用单聊可省略）
+   - `im:resource:upload`（发送图片或文件时需要，纯文本不用；如果搜不到，见[附件权限排查](#attachment-permissions)）
 
    ![权限管理中开通消息收发权限](../assets/im/lark/bot/02.png)
 
@@ -66,15 +67,44 @@ PowerShell：先设 `$env:DCL_IM_LARK_APP_SECRET = $env:LARK_APP_SECRET`，再�
 
 - **Webhook 回调入口**（仅 Desktop / `dc-server`；不转发给单独运行的 CLI）：
   - Lark：`POST http://<host>:<port>/api/im/webhook/lark`
-- **主动推送**：在可使用 [ImNotify](./im.md#_5-用-imnotify-主动推送) 的会话中，向指定 `chat_id` 推送消息：
-  ```json
-  {
-    "action": "send",
-    "channel": "lark",
-    "chat_id": "oc_xxxxxxxx",
-    "text": "CI 构建完成，全部测试通过。"
-  }
-  ```
+
+### 主动推送到指定会话
+
+在可使用 [ImNotify](./im.md#_5-用-imnotify-主动推送) 的会话里，让模型「只列出 Lark 机器人和已知会话，不要发送」。工具参数是 `{"action":"list_targets","channel":"lark"}`。从 `connected_accounts` 找到发送机器人的 `account_id`，再核对 `recipients` 中同渠道、同账号的 `chat_id`。**机器人显示名不是收件人姓名**。只有一个会话也可能是群聊。无法核实时，先让收件人在目标单聊里给机器人发一条新消息，再查列表。
+
+以下是工具参数，不是终端命令。换成核实过的两个 ID，先发一条不含敏感信息的文本：
+
+```json
+{
+  "action": "send",
+  "channel": "lark",
+  "account_id": "cli_xxxxxxxx",
+  "chat_id": "oc_xxxxxxxx",
+  "text": "CI 构建已完成。"
+}
+```
+
+支持 Lark 附件的版本可在同一请求中加 `"file_path": "./report.pdf"`，只发文件时省略 `text`。每次发一个非空本地文件，最大 30 MB。同时传入 `text` 时，先发附件，再单独发说明；成功回执中的 `message_id` 对应附件。旧版可能只发说明文字，请收件人确认文件能下载并打开。
+
+| 文件 | 单聊中的显示形式 |
+| --- | --- |
+| JPEG、PNG、WebP、GIF、TIFF、BMP、ICO（不超过 10 MB） | 图片 |
+| `.opus` | 语音 |
+| `.mp4` | 视频，自动附带通用封面，不需要另传图片 |
+| 其他文件，包括 MP3、文档、压缩包和超过 10 MB 的图片 | 可下载的文件，不自动转码 |
+
+视频有 `sent` 回执但收件端显示不支持时，不要重复发送。检查发送版本是否支持视频封面。即使上传成功，缺少封面的消息也可能被收件端识别为 `nonsupport`。带封面的视频消息类型是 `media`，同时包含视频和封面资源。
+
+### 附件权限排查 {#attachment-permissions}
+
+文字能发，上传却返回 `99991672`，且错误中列出 `im:resource:upload`、`im:resource` 时，检查**发送机器人的应用**，不用重新登录 CLI。网页上的个人登录和机器人的租户权限是两回事。
+
+1. 在 **Tenant token scopes** 搜索 `im:resource:upload`。如果没有结果，改搜 `im:resource`，核对关联接口是 **Upload file** 和 **Upload image**，不是云盘的 `drive:file:upload`。
+2. 优先选只上传权限。有的应用只列出 **Read and upload images or other files**（`im:resource`）。这项权限还允许读取图片或文件，确认允许授予后再添加。两项不必同时开通。
+3. 添加后刷新权限页。如果该权限标为 **Added**，页面显示 **The current changes have been published**，可直接试发小文件。实测 **Approval required: No** 的 `im:resource` 可以在原版本生效，无需重新发版。若控制台仍提示有未发布的更改，保持原有可用范围，按第 1 节发布新版本，等到 **Released** 后再试。
+4. 只在确认上传失败时重试文件。若提示附件已发送而说明失败，只补发说明；若请求超时，先核实单聊中是否已有文件。
+
+接口限制见 Lark 的[上传文件](https://open.larksuite.com/document/server-docs/im-v1/file/create)和[上传图片](https://open.larksuite.com/document/server-docs/im-v1/image/create)。
 
 ## 4. 能力与特性
 

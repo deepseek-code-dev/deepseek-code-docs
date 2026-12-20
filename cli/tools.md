@@ -229,7 +229,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 - [LSP](./lsp.md)：按 `operation` 传 `filePath`、`line`、`character`、`query`。[外部代理](./external-agents.md) `DeepSeekCode`、`ClaudeCode`、`Codex` 使用 `prompt`、`mode`、`model`、`timeout_secs`，续接用 `session_id`。
 - [OcrImage](./ocr.md)：`path`，可指定 `region`（`x`、`y`、`width`、`height`）、`scale`、`min_confidence`、`rotate`、`auto_rotate`、`use_layout`、`use_seal`、`use_table`、`use_formula`。[ImageGenerate](./image-generation.md)：`prompt`、`file_path`、`referenced_image_paths`、`transparent_background`、`size`、`quality`。
 - [桌面操作](./computer-use.md)：`cua_js` 传 `code` 和可选 `timeout_ms`，`cua_js_reset` 无参数。旧式 `computer_control` 按 `action_type` 选用 `coordinate`（`x`、`y`）、`button`（默认 `Left`，也可 `Right`、`Middle`、`Back`、`Forward`）、`key`、`text`、`scroll_y`、`scroll_x`、`duration_ms`。
-- `ImNotify`：`action:list_targets` 列出目标；`send` 向指定 `channel`、`account_id`、`chat_id` 发送 `text` 或本地 `file_path`。发送前核对收件人和内容。
+- [ImNotify](./im.md#_5-用-imnotify-主动推送)：`action: "list_targets"` 列出机器人账号和已知会话。核对 `channel`、`account_id`、`chat_id` 和收件人后，用 `action: "send"` 发送 `text` 或本地 `file_path`。附件和话题支持取决于渠道。
 
 ### GitHub
 
