@@ -115,6 +115,12 @@ v17 起不再使用按消息整行存储大 JSON 数组的旧 `message_trajector
 
 整机迁移时，退出 dcl、Desktop、服务器和后台 Worker，复制整个数据目录，保留根目录条目、隐藏文件、SQLite 配套文件及各子目录，不要只复制 `global.db` 或只选 `data/`。另行备份项目文件和外部附件。恢复后用 `dcl --info` 核对路径，再用 `dcl sessions list` 检查会话。
 
+### App Server 状态迁移与限定恢复
+
+App Server 的队列、Git 信息和输入身份保存在各会话的 `session.db` 中（`app-server.*` 设置键）。旧版本的共享库 `data/app-server.sqlite3` 由首个新版服务带锁一次性迁移，完成后写入 `data/app-server.migration.json` 标记，旧库离线保留为备份；归属无法验证的记录会被跳过并在 stderr 报告 ID。迁移前先停用所有旧服务并备份完整目录（含 `state/locks`）；新旧版本不得同时写同一个数据目录。回滚需要停止写入后整体恢复升级前快照并用旧版程序运行；快照之后已执行的工作要先对账，只恢复旧队列可能重放它们。
+
+`dcl sessions export ID --output backup.jsonl` 的导出包含这些 App Server 状态。停止写入后，`dcl sessions restore-app-server ID backup.jsonl` 只把缺失的 App Server 状态恢复到同一个已存在的会话实例，且要求原生消息和投递记录匹配；已存在的 App Server 设置和损坏的导出会被拒绝，导入的待发队列暂停等待检查。该命令不能重建已删除的会话，也不恢复其他会话数据，不是 JSONL 导出的通用导入。
+
 ## 导出一个会话
 
 运行 `dcl sessions list`，从返回的 JSON 数组中复制目标会话的 `id`。导出时使用这个 ID，无需查找磁盘目录名。以下是两种输出方式：

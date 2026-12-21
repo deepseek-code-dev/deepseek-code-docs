@@ -4,6 +4,8 @@
 
 这项功能借助第三方开源项目 [ds-harness-remote](https://github.com/liguobao/ds-harness-remote)（下文简称 Remote）实现，它不是 DeepSeek Code 的一部分。
 
+另一种手机远程方式是 HAPI：它把同一个 dcl 会话直接暴露到 Web 和原生 App，见[用手机远程控制 dcl（HAPI）](./hapi.md)。两种方式的选择见[远程控制](./remote-control.md)。
+
 ## 它是怎么工作的
 
 整个链路有三方：
@@ -134,4 +136,5 @@ Remote 的设置界面里不能修改 Codex 的启动程序，需要编辑一个
 
 - [Codex 协议服务（dcl app-server）](./app-server.md)：dcl 这一侧支持的功能和技术细节。
 - [远程控制](./remote-control.md)：dcl 自带的另一种远程方式，用于从另一台设备接管终端里正在进行的会话。
+- [用手机远程控制 dcl（HAPI）](./hapi.md)：用 HAPI 从 Web 和手机远程控制电脑上的 dcl 会话。
 - [ds-harness-remote 项目](https://github.com/liguobao/ds-harness-remote)：Remote 的功能、网络原理和问题反馈。
