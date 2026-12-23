@@ -132,6 +132,16 @@ dcl requests "$session_id" --show 12
 
 若随后看到 `purpose=suggestion`，这是独立的 [HTTP 建议请求](./suggestions.md#建议从哪里来)，不是主请求回退。对照最后一次成功主请求的请求体核对完整前缀，不要只比较 WebSocket 增量帧。前缀相同不代表缓存命中。
 
+### 区分 WebSocket 重连、完整发送和 HTTP 回退 {#websocket-reconnect}
+
+先看 `.meta.json` 中的 `sends`，逐次判断：
+
+1. **连接是否复用**：WebSocket 发送的 `websocket_connection.id` 标识连接，`age_ms` 是已建立的时长，`reused` 表示是否复用。新连接看 `open_reason`：`new_connection` 是新建，`server_close` 表示对端关闭，`idle_timeout` 表示空闲超时。若有 `previous`，可查上一条连接的 `idle_ms`、`age_ms` 和收到的 `close_code`。没有关闭码时不能推断服务端的具体原因。
+2. **输入是否重发**：看 `incremental` 和 `full_reason`。即使复用了连接，也可能发送完整输入。它们和提供商报告的缓存命中是不同的指标。
+3. **是否回退**：最终 `transport=http` 时查看顶层 `websocket_fallback`，例如 `upgrade_timeout` 表示握手超时，`loss_cooldown` 表示连接丢失后的冷却期。顶层 `websocket_connection` 可能仍保留上次 WebSocket 尝试，不能仅凭这个字段判断最终传输方式。旧版没有记录的字段无法补推。
+
+用 `dc-docs` 随附的 `inspect_dcl.py` 统计会话耗时时，区分主请求与建议等附加请求。首段到达后的剩余时间不等于纯生成时间；若只有部分请求报告了生成耗时，先看覆盖了几次请求，不要把未报告的部分当作零。
+
 ### 上下文压缩
 
 开启记录后，文字摘要和 Responses 原生压缩请求都以 `purpose=compaction` 逐次保存。用 `compaction_stage`、`compaction_label` 区分分段、合并、恢复、最终摘要和原生压缩（`native`）。原生请求可与主请求对照 `prompt_cache_key`。
