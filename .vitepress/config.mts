@@ -125,6 +125,7 @@ export default defineConfig({
           { text: '初始化开发环境', link: '/cli/environment-init' },
           { text: '工具调用与改动详情', link: '/cli/tool-calls' },
           { text: '内置工具', link: '/cli/tools' },
+          { text: 'ToolScript：用 JavaScript 组合工具', link: '/cli/toolscript' },
           { text: '凭据保管与引用（Vault）', link: '/cli/vault' },
           { text: '数据库工具', link: '/cli/database-tools' },
           { text: 'SSH 工具', link: '/cli/ssh' },
