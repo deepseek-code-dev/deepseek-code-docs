@@ -52,7 +52,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 重复名称按首次出现顺序去重。新加载项 `loaded_tools` 从下一次请求起按顺序追加到常驻工具之后；已有项列在 `already_available`。一项未知（`unknown`，如 `lsp`）或不可用（`unavailable`）就整批不新增。加载不授予执行权限。
 
-**直接调用和脚本内调用有区别。** 例如，`LSP` 只在按需目录时，模型直接调用它要先加载；但在前台 `Bash` 中执行 `dc-lsp`，或在 [ToolScript](./toolscript.md#permissions) 中调用 `tools.lsp`，都不用先加载 `LSP`。脚本中的 MCP 工具和前台 `Agent` 也有这个例外，`tools.call` 与快捷方法的规则相同。例外不适用于所有工具，也不能使用已彻底停用的工具。
+**直接调用和脚本内调用有区别。** 例如，`LSP` 只在按需目录时，模型直接调用它要先加载；但在前台 `Bash` 中执行 `dc-lsp`，或在 [ToolScript](./toolscript.md#permissions) 中调用 `tools.lsp`，都不用先加载 `LSP`。脚本中有快捷方法的按需工具都适用这个例外，`tools.call` 与快捷方法规则相同。用 [tools.has 和 tools.schema](./toolscript.md#discovery) 确认可嵌套性和参数；不能使用已彻底停用的工具。
 
 加载只对当前会话生效。压缩或 `--resume` 时，从会话数据库恢复成功调用，再按当前开关、MCP 可用性和代理允许列表过滤。只认可助手调用和 ID 匹配的结果，中间可穿插并行结果；摘要、用户文字、失败、孤立结果或重复 ID 不算。Desktop 恢复时也看数据库，不依赖聊天显示文本。常驻改为仅按需后，后续调用可能需重新加载；停用不会中止已开始的调用。
 

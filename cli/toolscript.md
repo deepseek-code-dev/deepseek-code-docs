@@ -49,6 +49,33 @@ return result.stdout;
 
 这里解析的是 `Bash` 工具的结果，`stdout` 仍是命令输出的文本。若命令本身打印 JSON，再对 `result.stdout` 调用 `JSON.parse()`。
 
+### 先查可用工具和参数 {#discovery}
+
+不确定工具名时，用 `await tools.list()` 获取本会话的内置工具和 MCP 目录。`name` 是区分大小写的原名，`shortcut` 是 `tools.` 后的方法名（没有则为 `null`），`loaded` 表示模型可直接调用，`nested` 表示可在脚本内调用。只返回关心的几行，避免把整个目录放进上下文：
+
+```js
+const entries = await tools.list();
+return entries.filter(t => t.nested && ['SQLite', 'Node', 'Read'].includes(t.name));
+```
+
+知道名称就直接查询。`tools.has(name)` 返回布尔值；`tools.schema(name)` 返回原生输入的 JSON Schema，不可用时返回 `null`。它们不会试运行、授权或加载工具。能调用不代表某条 SQL、某个路径或某个服务已获批准。
+
+```js
+if (!await tools.has('SQLite')) return '本会话脚本不能调用 SQLite';
+const schema = await tools.schema('SQLite');
+return { required: schema.required ?? [], fields: Object.keys(schema.properties) };
+```
+
+在有 `data/app.db` 的项目中，可以直接用下面的参数查询已有表名。先确认路径存在，避免 SQLite 打开错误路径时创建空库。
+
+```json
+{
+  "description": "查询已有表名",
+  "args": { "db": "data/app.db" },
+  "source": "if (!fs.existsSync(args.db)) return '找不到数据库'; const rows = await tools.sqlite(`SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name LIMIT 10`, {path:args.db}); return rows.stdout;"
+}
+```
+
 ### 快捷方法一览 {#shortcuts}
 
 除 `tools.mcp` 外，下列方法都可以直接传对应工具的参数对象。例如 `tools.read({ file_path: 'README.md', limit: 5 })`。使用字符串简写时，把其余原生参数放进 `options`；没有其他必填项时才可省略。直接传对象时不要再加第二份 `options`。每个方法只发起一次工具调用。
@@ -66,15 +93,25 @@ return result.stdout;
 | `tools.lsp(operation, options)` | `LSP` | `options` 包含 `filePath`，需要位置时还要传 `line`、`character` |
 | `tools.mcp(server, tool, input)` | MCP 工具 | 也可用 `tools.mcp('mcp__server__tool', input)` |
 | `tools.agent(prompt, options)` | `Agent` | `options` 中写 `description` 等，只支持前台委派 |
-| `tools.web_fetch(url, options)` | `WebFetch` | `options` 中写 `prompt`；多网址用 `{ urls, prompt }` |
+| `tools.web_fetch(url, prompt)` | `WebFetch` | 第二个参数为提示词字符串；多网址用 `{ urls, prompt }` |
 | `tools.web_search(query, options)` | `WebSearch` | 多个搜索词用 `{ queries: [...] }` |
 | `tools.todo_read()` | `TodoRead` | 查看本会话待办 |
 | `tools.todo_write({ todos })` | `TodoWrite` | 传完整数组替换待办清单 |
 | `tools.task_list()` | `TaskList` | 列出任务 |
+| `tools.task_create(subject, options)` | `TaskCreate` | 新建任务，也可传原生对象 |
+| `tools.task_update(id, options)` | `TaskUpdate` | 更新任务；`handledFailures` 只能在所属回合处理 |
 | `tools.task_get(id, options)` | `TaskGet` | 字符串 `id` 对应 `task_id`，可传分页参数 |
 | `tools.task_stop(id)` | `TaskStop` | 请求取消指定任务，并非立即终止的保证 |
 | `tools.node(code, options)` | `Node` | 用宿主 Node.js 运行，不能转入后台 |
-| `tools.python(code, options)` | `Python` | `code` 是 Python 源码，可用 `options` 指定解释器 |
+| `tools.python(code, options)` | `Python` | `code` 是 Python 源码，只能前台运行 |
+| `tools.context_search(query, options)` | `ContextSearch` | 按 `scope` 检索历史会话 |
+| `tools.sqlite(sql, options)` | `SQLite` | `options` 指定 `path` 或已保存的 `name` |
+| `tools.mysql(sql, options)`、`tools.postgres(sql, options)` | `MySQL`、`Postgres` | 用 `name` 选择已保存的连接 |
+| `tools.notebook_edit(input)`、`tools.ocr_image(input)` | `NotebookEdit`、`OcrImage` | 传原生对象，先查对应工具的 schema |
+| `tools.ssh(input)`、`tools.github(input)` | `SSH`、`GitHub` | 传原生对象，SSH 只能前台执行 |
+| `tools.browser(code, options)` | `Browser` | `code` 是在浏览器服务上执行的代码 |
+| `tools.list_agents()`、`tools.send_message(input)` | `ListAgents`、`SendMessage` | 在所属会话列出收件人、按原生参数发送消息 |
+| `tools.brief(input)` | `brief` | 传原生对象提取短片段 |
 
 方法存在不代表工具已启用。原生参数、平台条件和编辑工具选择见[内置工具](./tools.md)。没有快捷方法的工具也可按完整名称调用，前提是当前会话可用且允许在脚本里执行。
 
@@ -151,7 +188,7 @@ return review;
 
 ## 加载、权限和并行执行 {#permissions}
 
-- **何时要加载**：当前会话允许使用的按需 `LSP`、MCP 工具和 `Agent`，在脚本里不必先用 `ToolLoad`。快捷方法和 `tools.call` 都适用，但不会把它们自动加载到下一次模型请求。这三类调用需要发起脚本的会话仍在线。其他按需工具（例如 `Node`）先在脚本外加载，从下一次模型请求开始使用。
+- **何时要加载**：[快捷方法表](#shortcuts)里的按需工具（包括 `Node` 和 MCP）在脚本里不必先用 `ToolLoad`。用 `tools.call` 调同一个工具也一样，不会改变下一次模型请求的工具列表。目录查询、LSP、MCP、前台 Agent 和代理消息需要发起会话在线。其他按需工具要在脚本外加载，且仍须支持嵌套调用。
 - **每次调用单独检查**：脚本内的调用仍经过工具开关、模式、权限和钩子检查，并保留调用记录。允许脚本不等于批准里面所有操作；被拒绝时不要换一种写法重试。见[权限审批](./permissions.md#nested-tools)。
 - **独立读取可并行**：用 `Promise.all` 等待多项独立查询。修改类调用仍逐个执行。先读后写、先写后验证等有依赖的步骤要分开 `await`。脚本返回时未完成的调用会被放弃，不能靠省略 `await` 创建后台任务。
 
@@ -184,7 +221,7 @@ try {
 
 捕获异常并正常返回时，脚本可以是 `completed`，但某次工具调用仍然失败；核对 `calls_started`、`calls_succeeded`、`calls_failed` 等计数。未捕获的错误会让脚本失败。停止后台脚本时，用 `TaskStop` 请求取消，再用 `TaskGet` 确认最终状态。取消不撤销已经写入的文件或已经提交的外部操作。
 
-脚本不能递归调用 `ToolScript`，也不能启动 `Workflow`、`Skill`、后台或脱离运行的 `Bash`、`Node`、`SSH`。要向进程持续输入内容，在脚本外使用[交互式 Bash 和 TaskInput](./tools.md#bash-与后台输入)。
+脚本不能递归调用 `ToolScript`，不能调用 `ToolLoad`、`Workflow`、`Skill`、`Restart`、`AskUserQuestion` 等加载或交互工具，也不能启动后台或脱离运行的 `Bash`、`Node`、`Python`、`SSH`。要向进程持续输入内容，在脚本外使用[交互式 Bash 和 TaskInput](./tools.md#bash-与后台输入)。
 
 | 限制 | 数值 |
 |---|---|
