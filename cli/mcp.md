@@ -88,9 +88,7 @@ dcl mcp add --transport ws live wss://mcp.example.com/ws
 
 运行中、完成后的调用记录、历史记录和非实时文本输出默认显示真实的 `mcp__服务名__工具名` 及本次传入的完整 JSON 参数，无需展开详情。长参数按终端宽度换行，不会因摘要长度或窗口宽度被截短；运行中的完整调用也会写入可滚动的终端记录。
 
-调用后仍附带简洁摘要：CodeGraph explore 显示为 `Exploration: 查询内容`；其他 MCP 工具显示服务名、可读工具名和主要参数，例如 `docs / search pages: Rust`。只有这段辅助摘要会折叠空白和截短过长内容，不影响前面的完整参数。
-
-显示会清理工具名称和摘要中的终端控制序列，完整参数中的控制字符以 JSON 转义形式显示。展开详情用于查看更多结果；显示方式不会改变工具路由、权限规则或保存的原始参数。
+调用完成后，结果显示在原来的标题下，不再另外附加 `Exploration: …` 摘要。参数中的控制字符以 JSON 转义形式显示。如何展开正文、查看结构化内容和附件，见[工具调用与改动详情](./tool-calls.md)。
 
 ## 服务状态
 
@@ -98,7 +96,7 @@ dcl mcp add --transport ws live wss://mcp.example.com/ws
 
 - `off`：服务不启动，工具和提示词都不可用。等同于停用服务。
 - `user`（默认）：每次请求都带上这个服务全部工具的完整定义，和以前的行为相同。
-- `on-demand`：首条用户消息列出起初可加载的 MCP 工具，包含完整名称和简短说明。模型按目录中的完整名称调用 `ToolLoad`，例如 `{"names":["mcp__docs__lookup"]}`，下一次请求即可使用该工具。之后的可用项变化随最新用户消息提示。续接时按当前配置恢复成功的加载记录，见[工具目录与加载](./tools.md#工具目录与加载)。
+- `on-demand`：首条用户消息列出起初可加载的 MCP 工具，包含完整名称和简短说明。模型直接调用前按目录中的完整名称调用 `ToolLoad`，例如 `{"names":["mcp__docs__lookup"]}`，下一次请求即可使用该工具。[在 ToolScript 中调用](#toolscript)不必预先加载。之后的可用项变化随最新用户消息提示。续接时按当前配置恢复成功的加载记录，见[工具目录与加载](./tools.md#工具目录与加载)。
 - `user-only`：服务保持连接，但它的工具不发给模型、不列出、也不能被搜索或调用；你仍然可以用 `/mcp__服务名__提示词名` 使用它的提示词。
 
 `ListMcpResources` 用 `server_id` 列出指定服务的资源，`ReadMcpResource` 需要同一 `server_id` 和列表中的 `uri`。它们与 `McpInstall` 都在 `/tools` 的 **Built-in → MCP** 分组中，默认按需加载。加载资源工具并不会启用目标服务；该服务仍须在当前模式可用。
@@ -147,4 +145,32 @@ CodeGraph 接入后可在 Plan 中查询符号、源码和调用关系；即使�
 
 ## 在 Shell 中串行调用 MCP
 
-当前已启用的 `mcp__<server>__<tool>` 工具会自动去掉 `mcp__` 前缀，以 `<server>__<tool>` 命令提供给模型使用的 Shell（支持 `--key value`、`--json '{...}'`、`--stdin`、`--help`、管道与 `$()` 组合），便于在单次 `Bash` 调用中串行执行多步 MCP 操作；MCP 返回的图片会自动落盘并作为多模态附件随本次 `Bash` 结果直接回传给模型，内置 `brush` 和其他本机 Shell 都可用，WSL 除外，详见[设置：内置 brush](./settings.md#内置-brush-rust-posix-bash-shell)。
+在模型的 `Bash` 工具里，当前可用的 `mcp__<server>__<tool>` 会去掉 `mcp__` 前缀，成为 `<server>__<tool>` 命令。内置 [brush](./settings.md#内置-brush-rust-posix-bash-shell) 和其他本机 Shell 都可用，WSL 除外。这些命令不是系统全局安装的程序。
+
+例如，假设 `/mcp` 中已连接的 `docs` 服务提供 `search`，参数名为 `query`。先用 `--help` 看参数，再按工具声明的类型传值：
+
+```bash
+docs__search --help && docs__search --query '工作区设置'
+```
+
+遇到数组或嵌套对象，可以直接传 JSON 或通过管道从标准输入读取。下面两行是同一个查询的不同写法，任选一种：
+
+```bash
+docs__search --json '{"query":"工作区设置"}'
+printf '%s' '{"query":"工作区设置"}' | docs__search --stdin
+```
+
+也可用 `$()` 把结果交给下一条命令。返回的图片会保存到本地，最近两张随本次 `Bash` 结果附给模型。若提示 `requires explicit confirmation`，应直接调用完整名称的原生工具，让 dcl 显示审批请求。
+
+## 在 ToolScript 中调用 MCP {#toolscript}
+
+若要按返回值选择下一步，或把 MCP 和文件读取放在同一个脚本里，使用 `tools.mcp`。上述查询可以写成：
+
+```js
+const input = { query: '工作区设置' };
+return await tools.mcp('docs', 'search', input);
+```
+
+已有目录中的完整名称时，也可写 `tools.mcp('mcp__docs__search', input)`，不能把 Shell 简写 `docs__search` 当成完整名称。两种写法都尝试解析 JSON；要保留原始字符串，用 `tools.call('mcp__docs__search', input)`。详见 [ToolScript 调用方式](./toolscript.md#calls)。
+
+脚本使用发起会话已连接的服务。`on-demand` 工具无须先发 `ToolLoad`，但 `off` 或 `user-only` 工具仍不可用。每次调用都按实际 MCP 工具名和参数做[权限检查](./permissions.md#nested-tools)。

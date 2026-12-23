@@ -58,7 +58,7 @@ Managed installs: ~/.deepseek-code/resources/lsp
 {"operation":"diagnostics","filePath":"src/main.rs"}
 ```
 
-工具行会显示 `LSP(goToDefinition, src/main.rs:12:9)`，搜索时会显示 `query`。窄屏优先保留文件名和位置。完成后可看到目标位置、引用数和涉及的文件数等摘要；展开[调用记录](./tool-calls.md)可查看参数和结果。
+工具行会显示 `LSP(goToDefinition, src/main.rs:12:9)`，搜索时会显示 `query`。窄屏优先保留文件名和位置。完成后可看到目标位置、引用数和涉及的文件数等摘要；展开[调用记录](./tool-calls.md#lsp-results)可查看参数和结果。
 
 **在前台 `Bash` 中用 `dc-lsp`。** 这是 dcl 会话提供的命令，不是需要另行安装的系统程序。路径相对这次 Shell 的工作目录，标准输出是 JSON，可以接管道。支持表中的简写和完整操作名，`search` 必须提供搜索词。
 
@@ -78,7 +78,7 @@ if (!reply.complete) return { indexing: reply.indexing };
 return (reply.result ?? []).map(symbol => symbol.name);
 ```
 
-当会话允许使用 LSP 时，`dc-lsp`、`tools.lsp(...)` 和 `tools.call('LSP', ...)` 不要求预先加载 `LSP`。这些调用仍受工具开关和[权限规则](./permissions.md)限制，启动服务端可能需要审批。相同工作区和服务端配置下，三种入口可以复用同一会话的语言服务器。
+当会话允许使用 LSP 时，`dc-lsp`、`tools.lsp(...)` 和 `tools.call('LSP', ...)` 不要求预先加载 `LSP`。这些调用仍受工具开关和[权限规则](./permissions.md#nested-tools)限制，启动服务端可能需要审批。相同工作区和服务端配置下，三种入口可以复用同一会话的语言服务器。组合查询示例见 [ToolScript：读取、编辑和查询代码](./toolscript.md#files)。
 
 ## 资源限制与排错 {#resources}
 

@@ -178,6 +178,14 @@ bypass 模式可以直接访问本机和内网地址。需要审批的模式下�
 
 明文 HTTP 还需[单独授权](./web-fetch.md#明文-http-的四档授权)。命令访问允许列表外主机见[沙箱网络](./sandbox.md#网络)。
 
+### ToolScript 内的工具审批 {#nested-tools}
+
+允许执行一个 [ToolScript](./toolscript.md#permissions) 脚本，不等于放行里面的所有工具。比如脚本先读文件、再运行命令、最后写回文件，dcl 会分别检查 `Read`、`Bash` 和编辑工具的实际参数。权限模式、计划限制、工具允许列表、钩子和沙箱仍按各自的规则生效。执行过程中权限发生变化，后面的调用按更新后的规则判断。
+
+- `tools.mcp('docs', 'search', input)` 按 `mcp__docs__search` 检查，不按 `ToolScript` 或 `mcp` 匹配。审批时核对服务、工具名和具体参数。
+- 按需的 `LSP`、MCP 工具和前台 `Agent` 在脚本内可以省去 `ToolLoad`，省去的只是加载工具定义。彻底停用的工具仍不可用，启动语言服务器、访问外部服务或委派任务仍可能要求确认。
+- 某次调用被拒绝时，该操作不会执行。此前已完成的操作不会自动撤销。脚本若捕获异常后正常返回，仍要检查[调用统计和结果](./tool-calls.md#script-results)，不能仅凭脚本完成判断所有步骤都成功。
+
 ## 规则
 
 Shell 内置拦截的完整列表、匹配方式和边界见[危险命令规则](./dangerous-commands.md)。

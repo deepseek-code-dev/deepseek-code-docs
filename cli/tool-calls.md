@@ -57,6 +57,24 @@ MCP 调用只显示一个包含工具名和参数的标题，完成后在原位�
 
 同时返回正文与结构化数据时，终端优先展示正文；模型及 SDK 的结构化工具结果仍保留原始内容块和图片。输出替换钩子会同步更新两种表示。
 
+### LSP 的位置和索引状态 {#lsp-results}
+
+直接调用 [LSP](./lsp.md#operations) 时，标题显示操作和文件。定位类操作再显示行列，工作区搜索显示搜索词。例如：
+
+```text
+LSP(findReferences, src/main.rs:12:9)
+  ⎿  3 references in 2 files · src/main.rs:2:4
+LSP(workspaceSymbol, src/main.rs, query: Config)
+```
+
+第一行的 `12:9` 是查询位置，结果里的 `2:4` 是第一处匹配。窄屏优先保留文件名和位置。看到 `Indexing · results incomplete` 时，等索引完成再查。展开详情可核对 `filePath`、`query`、`pythonEnv`、`raw` 等实际传入的公开参数，不会显示服务端启动配置。即使请求了 `raw: true`，摘要的位置仍从 1 开始，原始协议结果则从 0 开始。
+
+### ToolScript 的调用统计 {#script-results}
+
+[ToolScript](./toolscript.md) 的标题显示用途和源码预览，展开可看脚本、非空 `args` 和后台标记。较长的 `args` 只展示前 2,000 个字符。结果按调用次数、日志、返回值（`Result`）和错误（`Error`）展示。后台运行时先显示 `Running in background` 和任务编号。
+
+例如，`3 tool calls, 2 succeeded, 1 failed` 表示脚本内有一次工具调用失败。即使脚本捕获错误并返回了摘要，也要看这行统计。`cancelled` 表示取消，`abandoned` 表示脚本结束时调用尚未完成，`up to 2 at once` 表示最多有两次调用同时运行。需要回看时按 `Ctrl+O`。
+
 ## 紧凑工具记录
 
 在会话中输入 `/config tool-display compact`，一般工具只显示一行编号标题。调用完成后，单击标题在原处展开结果，再点一次收起。窄窗口会用 `...` 缩短过长的路径或命令，保留最右侧的操作提示。

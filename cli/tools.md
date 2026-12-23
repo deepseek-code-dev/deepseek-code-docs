@@ -10,7 +10,7 @@
 
 | 启用 | 按需加载 | 效果与默认工具 |
 |---|---|---|
-| 开 | 开 | 常驻。`Agent`、`AskUserQuestion`、`Bash`、`CompactContext`、`EnterPlanMode`、`ExitPlanMode`、`FileEdit`、`Glob`、`Grep`、`Read`、`SendMessage`、`Skill`、`TaskGet`、`TaskStop`、`TodoRead`、`TodoWrite`、`ToolLoad`、`WebFetch`、`WebSearch` |
+| 开 | 开 | 常驻。`Agent`、`AskUserQuestion`、`Bash`、`CompactContext`、`EnterPlanMode`、`ExitPlanMode`、`FileEdit`、`Glob`、`Grep`、`Read`、`SendMessage`、`Skill`、`TaskGet`、`TaskStop`、`TodoRead`、`TodoWrite`、`ToolLoad`、`ToolScript`、`WebFetch`、`WebSearch` |
 | 开 | 关 | 仍然常驻，无需加载。默认没有工具用这一组合 |
 | 关 | 开 | 列入按需目录，加载后从下一次请求开始使用。下文其他普通内置工具默认如此，包括 `Python`、`Node`、`Monitor`、`GitHub` 和 `Browser` |
 | 关 | 关 | 不列入目录，加载和直接调用都被拒绝。`ListDir` 默认如此，面板标为 `unavailable: neither resident nor discoverable` |
@@ -51,6 +51,8 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 ```
 
 重复名称按首次出现顺序去重。新加载项 `loaded_tools` 从下一次请求起按顺序追加到常驻工具之后；已有项列在 `already_available`。一项未知（`unknown`，如 `lsp`）或不可用（`unavailable`）就整批不新增。加载不授予执行权限。
+
+**直接调用和脚本内调用有区别。** 例如，`LSP` 只在按需目录时，模型直接调用它要先加载；但在前台 `Bash` 中执行 `dc-lsp`，或在 [ToolScript](./toolscript.md#permissions) 中调用 `tools.lsp`，都不用先加载 `LSP`。脚本中的 MCP 工具和前台 `Agent` 也有这个例外，`tools.call` 与快捷方法的规则相同。例外不适用于所有工具，也不能使用已彻底停用的工具。
 
 加载只对当前会话生效。压缩或 `--resume` 时，从会话数据库恢复成功调用，再按当前开关、MCP 可用性和代理允许列表过滤。只认可助手调用和 ID 匹配的结果，中间可穿插并行结果；摘要、用户文字、失败、孤立结果或重复 ID 不算。Desktop 恢复时也看数据库，不依赖聊天显示文本。常驻改为仅按需后，后续调用可能需重新加载；停用不会中止已开始的调用。
 
@@ -123,6 +125,8 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 使用内置 shell（`brush`）时，命令最后一步是 `grep`、`rg`、`which` 或 `diff`，且只是没找到内容或文件不同，不算失败，显示为 `Exit code 1 (no match)` 或 `(the files differ)`。其他命令失败仍标为错误。
 
 冗余 `cd`、等待轮询、反复嵌套 PowerShell、内联 Python 或 Node、拆散前台命令或串行只读搜索可能触发临时提醒。同类提醒有 4 轮冷却期，不属于命令输出。独立读取可批量提交；命令有依赖时用 `&&` 遇错即停，`;` 则继续。`brush` 中可串联 `dc-read`、`rg`、`dc-glob`。Windows 路径用 `D:/…`，不用 `/d/…`。
+
+前台 `Bash` 中可用 `dc-lsp symbols src/main.rs` 列出符号，或用 `dc-lsp definition src/main.rs 12 9` 查定义。输出为 JSON，完整语法见 [LSP 的三种调用方式](./lsp.md#entry-points)。已连接的 MCP 工具也可以用[去掉前缀的 Shell 命令](./mcp.md#在-shell-中串行调用-mcp)调用。
 
 ### Monitor
 
@@ -233,7 +237,8 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 - [MCP](./mcp.md)：`McpInstall` 传 `id`、`name`、`transport`；本地用 `command`、`args`、`env`、`cwd`，远程用 `url`、`headers`。`ListMcpResources` 需 `server_id`，`ReadMcpResource` 还需 `uri`。服务提供的工具名为 `mcp__服务名__工具名`。
 - [数据库](./database-tools.md)：`MySQL`、`Postgres`、`SQLite` 按操作选用 `action`、`name`、`sql`、`filter`。前两者另有 `host`、`port`、`username`、`password`、`database`、`timeout_ms`。MySQL 和 SQLite 有 `skip_column_names`，MySQL 还有 `ignore_warning`，Postgres 有 `tuples_only`。SQLite 用 `path`、`max_rows` 指定文件和行数上限。
 - [SSH](./ssh.md)：`action`、`name`、`command`、`host`、`port`、`username`、`password`、`identity_file`、`timeout_ms`。
-- [LSP](./lsp.md)：按 `operation` 传 `filePath`、`line`、`character`、`query`。[外部代理](./external-agents.md) `DeepSeekCode`、`ClaudeCode`、`Codex` 使用 `prompt`、`mode`、`model`、`timeout_secs`，续接用 `session_id`。
+- [LSP](./lsp.md#operations)：必填 `operation` 和 `filePath`。除 `documentSymbol`、`workspaceSymbol`（用 `query` 搜索）和 `diagnostics` 外，还须传从 1 开始的 `line` 和 `character`。可用 `pythonEnv` 指定虚拟环境，`raw: true` 保留协议原始结果。
+- [外部代理](./external-agents.md) `DeepSeekCode`、`ClaudeCode`、`Codex` 使用 `prompt`、`mode`、`model`、`timeout_secs`，续接用 `session_id`。
 - [OcrImage](./ocr.md)：`path`，可指定 `region`（`x`、`y`、`width`、`height`）、`scale`、`min_confidence`、`rotate`、`auto_rotate`、`use_layout`、`use_seal`、`use_table`、`use_formula`。[ImageGenerate](./image-generation.md)：`prompt`、`file_path`、`referenced_image_paths`、`transparent_background`、`size`、`quality`。
 - [桌面操作](./computer-use.md)：`cua_js` 传 `code` 和可选 `timeout_ms`，`cua_js_reset` 无参数。旧式 `computer_control` 按 `action_type` 选用 `coordinate`（`x`、`y`）、`button`（默认 `Left`，也可 `Right`、`Middle`、`Back`、`Forward`）、`key`、`text`、`scroll_y`、`scroll_x`、`duration_ms`。
 - [ImNotify](./im.md#_5-用-imnotify-主动推送)：`action: "list_targets"` 列出机器人账号和已知会话。核对 `channel`、`account_id`、`chat_id` 和收件人后，用 `action: "send"` 发送 `text` 或本地 `file_path`。附件和话题支持取决于渠道。
@@ -273,7 +278,7 @@ Browser({
 
 - `Skill` 传 `skill`（不带 `/`，插件技能用 `插件:技能`）和可选 `args`。`context: fork` 在隔离会话执行。见[技能](./skills.md)。`PluginRun` 用 `plugin`、`command`、`input` 以本机用户权限执行已安装并启用的插件命令。
 - [Workflow](./workflows.md) 在后台运行，按 `scriptPath`、`script`、`name` 的顺序选择来源，可传 `args`、`title`、`resumeFromRunId`。脚本上限 512 KiB，同时最多 4 个代理。
-- `ToolScript`：传 JS `source`（64 KiB）和 `args`（256 KiB），可用 `description` 简述用途，`run_in_background` 默认否。终端的工具行显示用途和源码；展开后显示完整源码、`args`，以及调用次数、日志、返回值和错误。脚本自身报错时状态为 `failed`，只有主动停止才是 `cancelled`。不是通用 Node.js 环境，不安装 npm 包，不能递归调用、启动 Agent、Workflow 或后台 Bash/Node；调用其他工具（含前台 `Node`）仍按该工具的加载、权限、计划和沙箱规则处理。内存 64 MiB、栈 1 MiB、总时限 600 秒、结果 2 MiB、日志 64 KiB。最多调用 256 次工具，默认同时运行 10 次，待处理 32 次。每次最多 600 秒，名称 128 字节、参数 32 KiB、结果 2 MiB，嵌套深度 64；更大的补丁或文件内容应分多次调用。
+- [ToolScript](./toolscript.md)：传 JavaScript `source`，可附 `args`、`description` 和 `run_in_background`。可用 `await tools.call('Bash', { command: 'git status' })` 或 [快捷方法](./toolscript.md#shortcuts)组合工具，支持 MCP 和前台 Agent，不支持 fork。见[调用记录](./tool-calls.md#script-results)和[错误、取消及资源限制](./toolscript.md#limits)。
 - `brief`：`operation:brief` 摘取 `content`，可设 `include_keywords` 和 `format`。`short`、`medium`（默认）、`detailed`、`bulletpoints`/`bullets` 分别默认 50、150、300、200 字符，`max_length` 可改为 1–100000。`code_summary` 取 `code` 首尾，`diff_summary` 统计 `diff`。
 - `SyntheticOutput` 返回明确标记的模拟结果，用 `content`、`output_type`（`text`、`json`、`error`）、`metadata`，不代表真实执行。
 - `Config` 只管理旧项目 `.claude.json`、`.clauderc.json`，不是 `dcl config`。按 `operation`（`get`、`set`、`list`、`merge`、`sources`、`create`）传 `source`（`local`、`project`、`default`）、`key`、`value`，文件上限 1,000,000 字节。
