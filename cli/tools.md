@@ -73,6 +73,20 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 {"searches":[{"pattern":"fn main","path":"src"},{"pattern":"test","glob":"*.rs"}]}
 ```
 
+在终端看 `Grep` 的内容预览时，同一文件的命中会像 `rg` 一样按路径分组。默认的 `files_with_matches` 只列文件名，仍然每行一个路径。分组不改原始结果和历史记录。
+
+### Read：只取配置字段 {#read-select}
+
+不想把整个配置文件发给模型时，用 `select` 指定 1–32 个字段。支持不超过 4 MiB 的 UTF-8 `.json`、`.yaml`、`.yml`、`.toml` 和 `.xml`。多文件读取时在每个 `files` 项里分别指定；不要和 `offset`、`limit`、页码或音视频选项混用。
+
+```json
+{"file_path":"package.json","select":["name","scripts.build","/scripts/test.unit"]}
+```
+
+点号表示逐层进入，数组从 0 开始，例如 `services.0.port`。键名本身含点号时改用 JSON Pointer：`/scripts/test.unit` 读取 `scripts` 中名为 `test.unit` 的键。XML 从根元素开始，`@id` 取属性，同名子元素用数组下标，纯文本元素直接返回字符串，带属性或子元素时用 `#text` 取文本。
+
+`content` 是 JSON 字符串。`values` 以原选择路径为键，`missing` 列出没找到的路径；已有字段的 `null` 不算缺失。见 [ToolScript 示例](./toolscript.md#files)。只读几个字段不满足修改前的读取要求，编辑前要再用不带 `select` 的 `Read` 查看原文。
+
 ### Read：按页或按时间读取 {#read-media}
 
 告诉助手具体页码或时间，不必用 `@` 附上整个文件。例如：
@@ -111,7 +125,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ### Bash 与后台输入
 
-`Bash` 必填 `command`，可用 `description` 加说明。`shell` 可选本机列出的解释器，默认值见 [shell.toolDefault](./settings.md)。按所选语法直接写命令，例如 PowerShell 用 `$env:NAME`，cmd 用 `%NAME%`。Windows 选择 Bash 时查找 Git for Windows（含 PATH 中的非系统盘安装），跳过 System32 和 WindowsApps 的 WSL 别名，找不到时报错。原始结果记录实际程序路径，发生回退时才提示模型。`dangerouslyDisableSandbox:true` 仅在[沙箱策略](./sandbox.md)允许时生效。
+`Bash` 用 `command` 执行单条命令或串行步骤，独立命令可改用 [`commands`](#bash-commands)。可用 `description` 加说明。`shell` 可选本机列出的解释器，默认值见 [shell.toolDefault](./settings.md)。按所选语法直接写命令，例如 PowerShell 用 `$env:NAME`，cmd 用 `%NAME%`。Windows 选择 Bash 时查找 Git for Windows（含 PATH 中的非系统盘安装），跳过 System32 和 WindowsApps 的 WSL 别名，找不到时报错。原始结果记录实际程序路径，发生回退时才提示模型。`dangerouslyDisableSandbox:true` 仅在[沙箱策略](./sandbox.md)允许时生效。
 
 - **前台**：`timeout` 以毫秒计，1–600000，默认 120000。受管会话会把超过上限但不超过 86400000 的值折算为 600000。到时仍在运行就转后台并返回现有输出和任务编号。没有受管会话时超时终止。
 - **上传和下载**：`scp`、`rsync`、`rclone copy`、`wget`、`yt-dlp`、`curl -O`、`cf r2 objects put`、`aws s3 cp` 等传输命令在前台最多等 30 秒，之后自动转入后台继续，完成时通知。用 [`/tasks`](./interface.md#background-tasks) 看进度。使用 Vault 引用的命令除外，它们须在前台完成。
@@ -120,13 +134,27 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 - `TaskInput` 向本会话任务的 `task_id`（也可用 `taskId`、`id`）发送 UTF-8 `data`，最多 64 KiB。`eof:true` 在写入后关闭管道输入，Linux PTY 则发送终端 EOF 字符而不永久关闭；Windows ConPTY 不支持，会拒绝整次调用，且只能由原属进程写入。单独传 `resize:{rows,cols}` 调整终端尺寸，范围同上。`timeout` 为 1–60000 毫秒，默认 10000。写入字节数不等于程序已读取的字节数；部分成功或状态未知时不要直接重发。
 - **常驻服务**：普通调用结束会清理子进程。开发服务器用 `detach:true`，返回 `pid` 和日志路径，不列入受管任务；会话空闲或退出 `dcl` 后服务仍会运行，用完须自行停止。返回结果会给出停止命令，服务启动的子进程会一起结束。不能同时指定 `timeout` 或 `run_in_background`。Windows 要看 `isolated`：若为 `false` 并提示 `does not allow breakaway`，服务已启动但可能随宿主退出。先查进程再决定是否换终端重启。
 
-前台命令间保留工作目录，不保留变量。同批前台调用都从批前目录开始，批末才提交目录变化；显式后台任务从工作区开始。目录超出项目时下一次调用会重置并提示 `Shell cwd was reset to …`。长输出摘要耗时达到 10 秒时附 `Elapsed:`。bash、zsh 和 Git Bash 使用 `pipefail`，下游提前关闭管道可能出现 141，检查 `pipeline_sigpipe`、`success` 和已返回的内容。
+普通前台命令间保留工作目录，不保留变量。单次指定 `cwd` 不改变后续调用的目录。多个独立的前台工具调用同时发出时都从批前目录开始，批末才提交目录变化；显式后台任务从工作区开始。目录超出项目时下一次调用会重置并提示 `Shell cwd was reset to …`。长输出摘要耗时达到 10 秒时附 `Elapsed:`。bash、zsh 和 Git Bash 使用 `pipefail`，下游提前关闭管道可能出现 141，检查 `pipeline_sigpipe`、`success` 和已返回的内容。
 
 使用内置 shell（`brush`）时，命令最后一步是 `grep`、`rg`、`which` 或 `diff`，且只是没找到内容或文件不同，不算失败，显示为 `Exit code 1 (no match)` 或 `(the files differ)`。其他命令失败仍标为错误。
 
 冗余 `cd`、等待轮询、反复嵌套 PowerShell、内联 Python 或 Node、拆散前台命令或串行只读搜索可能触发临时提醒。同类提醒有 4 轮冷却期，不属于命令输出。独立读取可批量提交；命令有依赖时用 `&&` 遇错即停，`;` 则继续。`brush` 中可串联 `dc-read`、`rg`、`dc-glob`。Windows 路径用 `D:/…`，不用 `/d/…`。
 
 前台 `Bash` 中可用 `dc-lsp symbols src/main.rs` 列出符号，或用 `dc-lsp definition src/main.rs 12 9` 查定义。输出为 JSON，完整语法见 [LSP 的三种调用方式](./lsp.md#entry-points)。已连接的 MCP 工具也可以用[去掉前缀的 Shell 命令](./mcp.md#在-shell-中串行调用-mcp)调用。
+
+### Bash：一次执行多条独立命令 {#bash-commands}
+
+例如在仓库和子项目里各做一次检查：
+
+```json
+{"commands":[{"command":"git status --short"},{"command":"npm run check","cwd":"ui"}],"timeout":60000}
+```
+
+- `commands` 包含 1–8 项，每项只写 `command` 和可选 `cwd`。省略 `cwd` 就从同一个当前目录开始，指定相对路径则按工作区根目录解析。各项不共享变量，也不会改变后续调用的目录。
+- 顶层只能另传 `description`、`shell`、`timeout` 和 `force`。各项分别检查权限，最多 4 项同时运行；有些情况会串行执行。超时按每条命令计算，不转后台，不支持交互或常驻进程。
+- `results` 按输入顺序返回，逐项看 `ok`、`duration_ms` 和可用的 `exit_code`、`stdout`、`stderr` 或 `error`。`failed` 是失败数。一个失败不会撤销已执行的命令。也可用 [tools.bash 数组写法](./toolscript.md#bash-batch)。
+
+如果第二步依赖第一步，不要用数组。用单个 `command` 写 `npm run build && npm test`，前一步失败就停止；无论前一步是否成功都要继续时用 `;`（需所选 Shell 支持）。
 
 ### Monitor
 
