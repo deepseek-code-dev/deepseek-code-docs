@@ -6,6 +6,8 @@
 ● SSH(test,docker ps | head -3; echo ---; df -h /)
 ```
 
+要在远程主机的项目里长期工作，用[远程开发](./remote-development.md)（`dcl --ssh`）。
+
 直接用自然语言提出要求即可，例如：
 
 ```text
