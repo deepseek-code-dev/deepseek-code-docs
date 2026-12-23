@@ -6,9 +6,9 @@
 
 dcl 首次启动时把随附技能安装到数据目录的 `skills/bundled/<名称>/`。没有保存过状态时：
 
-- `skill-creator`、`computer-use`、`dc-docs`、`dc-im-larksuite-bot-docs`（创建 Lark/飞书机器人并接入 `dcl im`）、[dc-lsp-docs](./lsp.md)、[dc-vault](./vault.md)、`llm-proxy-data-troubleshooting`、`paddle-ocr-docs` 和 `project-docs` 默认启用（`user`）。
+- `skill-creator`、`computer-use`、`dc-docs`、`dc-im-larksuite-docs`、`dc-im-feishu-docs`、`dc-im-dingtalk-docs`、`dc-im-wechat-docs`、[dc-lsp-docs](./lsp.md)、[dc-toolscript-docs](./toolscript.md#discovery)、[dc-vault](./vault.md)、`llm-proxy-data-troubleshooting`、`paddle-ocr-docs` 和 `project-docs` 默认启用（`user`）。
 - `PATH` 中能找到 `codegraph` 时，该技能默认为 `always`。首轮提供完整 CLI 说明，并检查工作区或 Git worktree 主仓库的 `.codegraph/codegraph.db`。Git 目录尚未初始化时提示模型执行 `codegraph init -y`，不会在后台自动建库；非 Git 目录提示跳过。
-- `computer-use`、`dc-lsp-docs`、`dc-vault` 和 `paddle-ocr-docs` 是内置工具的使用说明。工具说明或系统提示词会在需要时让模型加载它们，所以默认不出现在模型的技能列表里，也不受 [mode](./modes.md) 的技能选择限制。自己设置过状态后以该状态为准：设为 `user` 会列出；在 `/skills` 面板关闭或设为 `off` 后不能加载。
+- `computer-use`、`dc-lsp-docs`、`dc-toolscript-docs`、`dc-vault` 和 `paddle-ocr-docs` 是内置工具的使用说明。工具说明或系统提示词会在需要时让模型加载它们，所以默认不出现在模型的技能列表里，也不受 [mode](./modes.md) 的技能选择限制。自己设置过状态后以该状态为准：设为 `user` 会列出；在 `/skills` 面板关闭或设为 `off` 后不能加载。模型需要有 `Skill` 工具才能主动加载；[单工具模式](./modes.md#toolscript)直接提供脚本示例。
 - `PATH` 中能找到 `adb` 时，`android-debug` 默认启用。它说明无线调试的配对与重新连接、安装应用时如何保住数据，以及怎样操作手机屏幕。手机配对一次即可；端口变化或重新打开无线调试后，只需重新连接。
 - 其他随附技能默认 `off`，不占用上下文。未安装 `codegraph` 时对应技能也默认关闭。
 

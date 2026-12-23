@@ -9,8 +9,17 @@ Mode 用于按工作场景组合不同的**内置工具**、**MCP 服务**与 **
 | `code`（默认） | 跟随全局工具设置（`/tools`） | 跟随全局设置 |
 | `bash` | 只有 `Bash` | 不启用 |
 | `pi` | 只有 `Bash`、`Read`、`Edit`、`Write` | 不启用 |
+| `toolscript` | 只有 `ToolScript` | 脚本可用获准的 MCP 工具，不启用技能 |
 
-三个内置模式都不能删除，但可以编辑。mode 没有启用任何 MCP 服务时，`ListMcpResources` 和 `ReadMcpResource` 也不会发送。`bash` 和 `pi` 适合想让模型只用最少工具完成工作的场景：模型读不到其他工具的定义，凭记忆调用也会被拒绝；系统提示词末尾会说明当前只有哪些工具，模型会改用这些工具完成同样的工作（例如在 `bash` 模式下用 Bash 读写和搜索文件）。
+四个内置模式都不能删除，但可以编辑。mode 没有启用任何 MCP 服务时，`ListMcpResources` 和 `ReadMcpResource` 也不会发送。`bash` 和 `pi` 适合想让模型只用最少工具完成工作的场景：模型读不到其他工具的定义，凭记忆调用也会被拒绝；系统提示词末尾会说明当前只有哪些工具，模型会改用这些工具完成同样的工作（例如在 `bash` 模式下用 Bash 读写和搜索文件）。
+
+## 单工具模式：`toolscript` {#toolscript}
+
+输入 `/mode use toolscript`，后续模型请求只带一个工具定义：`ToolScript`。模型在 JavaScript 中使用 `await tools.read(...)`、`await tools.bash(...)`、`await tools.mcp(...)` 等方法，不能在脚本外直接调用相应工具。输入 `/mode use code` 恢复普通模式。
+
+这是**减少直接工具数量**，不是给脚本额外授权。脚本只能使用[支持嵌套的快捷方法](./toolscript.md#shortcuts)对应的工具，并遵守工具开关、编辑方式、MCP 状态和原有权限。`return (await tools.list()).filter(t => t.nested)` 可以查看可选项；`return await tools.schema('Read')` 可以查询参数。脚本内的写入仍可能弹出审批框。
+
+这种行为只适用于内置 `toolscript` 模式且工具列表只有 `ToolScript` 时。自定义模式只勾选 `ToolScript` 不会开放列表外的工具。需要直接调用 `Skill` 或其他交互工具时，先切回 `code`。
 
 ## 默认模式：`code`
 
@@ -35,6 +44,7 @@ Mode 用于按工作场景组合不同的**内置工具**、**MCP 服务**与 **
 > • Code            code      0/0 MCPs · 5/39 skills · 21/60 tools · default · Default coding mode
     Bash            bash      0/0 MCPs · 0/39 skills · 1/60 tools · built-in · Only the Bash tool
     Pi              pi        0/0 MCPs · 0/39 skills · 4/60 tools · built-in · Only Bash, Read, Edit and Write
+    ToolScript      toolscript 0/0 MCPs · 0/39 skills · 1/60 tools · built-in · Only ToolScript; call allowed tools from JavaScript
     Research        research  1/2 MCPs · 2/39 skills · 21/60 tools · Docs & web only
   actions
     + Add new mode
@@ -83,7 +93,7 @@ Mode 用于按工作场景组合不同的**内置工具**、**MCP 服务**与 **
 | `/mode` / `dcl mode` | 交互终端下打开模式面板；非交互环境下输出模式列表 |
 | `/mode list` / `dcl mode list` | 列出全部模式、当前激活标记（`*`）及实际启用的 MCP / Skill / 工具数量 |
 | `/mode use <ID>` / `/mode <ID>` / `dcl mode use <ID>` | 切换当前激活模式（支持按 ID 或名称匹配） |
-| `/mode delete <ID>` / `dcl mode delete <ID>` | 删除指定自定义模式（内置 `code`、`bash`、`pi` 不可删除） |
+| `/mode delete <ID>` / `dcl mode delete <ID>` | 删除指定自定义模式，不能删除内置模式 |
 
 ## 状态栏与 `/status` 显示
 

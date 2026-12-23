@@ -49,7 +49,23 @@ return result.stdout;
 
 这里解析的是 `Bash` 工具的结果，`stdout` 仍是命令输出的文本。若命令本身打印 JSON，再对 `result.stdout` 调用 `JSON.parse()`。
 
+### 批量运行独立命令 {#bash-batch}
+
+`tools.bash` 还能接收[命令数组](./tools.md#bash-commands)。例如分别检查仓库状态和 `src` 目录的内容：
+
+```js
+const batch = await tools.bash([
+  { command: 'git status --short' },
+  { command: 'ls', cwd: 'src' }
+], { timeout: 15000 });
+return batch.results.map(r => r.ok ? r.stdout : (r.error || r.stderr || r.exit_code));
+```
+
+部分失败时仍能拿到每一项，全部失败时调用抛出异常。按顺序执行有依赖的命令用 `tools.bash('npm run build && npm test')`，不要把这两步拆进数组。
+
 ### 先查可用工具和参数 {#discovery}
+
+在提供 `Skill` 的普通会话中，模型可在脚本外调用 `Skill({"skill":"dc-toolscript-docs"})` 查看内置示例。想让模型只通过 JavaScript 调用工具，可输入 [`/mode use toolscript`](./modes.md#toolscript)。此时模型只收到 `ToolScript`，不再调用 `Skill` 或 `ToolLoad`，直接使用下面的查询方法。
 
 不确定工具名时，用 `await tools.list()` 获取本会话的内置工具和 MCP 目录。`name` 是区分大小写的原名，`shortcut` 是 `tools.` 后的方法名（没有则为 `null`），`loaded` 表示模型可直接调用，`nested` 表示可在脚本内调用。只返回关心的几行，避免把整个目录放进上下文：
 
@@ -82,7 +98,7 @@ return { required: schema.required ?? [], fields: Object.keys(schema.properties)
 
 | 方法 | 对应工具 | 简写或参数说明 |
 |---|---|---|
-| `tools.bash(command, options)` | `Bash` | `options` 可含 `cwd`、`timeout` 等，只能前台执行 |
+| `tools.bash(command, options)` | `Bash` | 传字符串或[命令数组](#bash-batch)，只能前台执行；数组的 `cwd` 写在各项里 |
 | `tools.read(path, options)` | `Read` | `path` 对应 `file_path`；多文件用 `{ files: [...] }` |
 | `tools.glob(pattern, options)` | `Glob` | 文件名匹配，`options.path` 限定目录 |
 | `tools.grep(pattern, options)` | `Grep` | 搜索正文，`options` 可含 `path`、`glob`、`output_mode` |
@@ -118,6 +134,14 @@ return { required: schema.required ?? [], fields: Object.keys(schema.properties)
 ## 读取、编辑和查询代码 {#files}
 
 `tools.read()` 返回的文本 `content` 带行号，适合定位，不要直接把它写回文件。只要原文时，可以从工作区只读的 `fs` 读取，例如 `fs.readFileSync('README.md', 'utf8')`。要改已有文件，仍须用 `Read` 或 `tools.read()` [先读再改](./tool-calls.md#修改前必须先读取)。
+
+只查配置用 [`select`](./tools.md#read-select)，不带行号。字段结果还需要解析一次；编辑前仍须另读原文。
+
+```js
+const doc = await tools.read('package.json', { select: ['name', 'scripts.build'] });
+const { values, missing } = JSON.parse(doc.content);
+return { name: values.name, build: values['scripts.build'], missing };
+```
 
 下面的示例会修改文件。假设会话提供 `Edit`，且 `README.md` 恰好有一处旧标题：
 
