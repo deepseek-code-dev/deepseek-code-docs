@@ -284,8 +284,8 @@ dcl config set shell.toolDefault git-bash   # 随时切回 Git Bash
 - **独立子进程场景**：仅 `detach: true`（Windows 下使用 `CREATE_NO_WINDOW` 无黑窗启动，且不再套用 kill-on-close Job Object）与启用 OS 沙箱时通过 `dcl brush` 拉起独立子进程；沙箱下的 `dcl brush` 会通过带随机令牌的临时本地回环桥将 `<server>__<tool>` 调用转发回宿主执行并复用宿主权限与图片附着。
 - **与 Bash 一致的进程行为**：`$$`、`$!`、`wait`、`kill`、`trap`、`coproc`、`<(...)`、`select` 和 `shopt -s globstar` 的 `**` 与 Bash 相同。脚本和子 Shell 使用虚拟进程号，`kill` 只能结束脚本自己、子 Shell 和外部程序，不能结束 dcl。停止任务或超时会结束整个脚本，包括正在等待输入的内置命令。
 - **Windows 上的差别**：`<(...)` 传给外部程序时使用临时文件，内层命令全部输出后程序才启动；`>(...)` 只能用于内置命令。
-- **资源上限**：为避免一个脚本拖垮 dcl，超出以下限制时脚本报错退出：单个变量或命令替换结果 128 MiB，数组或花括号展开 400 万项，同时存在的子 Shell 2000 个，语法嵌套 200 层。递归过深也会报错。内存较小的设备和 32 位系统会自动使用更低的上限。
-- **多调用入口**：`brush` 中的 coreutils/findutils 以独立子进程运行，支持管道和重定向。工具出错时，标准错误以工具名开头：例如读取不存在的文件时，`ls` 输出 `ls:`，`cat` 输出 `cat:`，而不是 `dcl:`。也可以通过 `dcl applet <工具> [参数...]` 直接运行工具，不读取配置、不创建会话，并返回工具自身的退出码：
+- **资源上限**：为避免一个脚本拖垮 dcl，超出以下限制时脚本报错退出：单个变量或命令替换结果 128 MiB，数组或花括号展开 400 万项，同时存在的子 Shell 2000 个（合计最多占用四分之一内存），语法嵌套 200 层。递归过深也会报错。内存较小的设备和 32 位系统会自动使用更低的上限。
+- **多调用入口**：常用的 coreutils/findutils 命令在进程内执行，其余命令和不常用的选项以独立子进程运行，都支持管道和重定向。工具出错时，标准错误以工具名开头：例如读取不存在的文件时，`ls` 输出 `ls:`，`cat` 输出 `cat:`，而不是 `dcl:`。也可以通过 `dcl applet <工具> [参数...]` 直接运行工具，不读取配置、不创建会话，并返回工具自身的退出码：
 
   ```powershell
   dcl applet head -n 2 README.md
@@ -356,12 +356,25 @@ dcl config set no_subprocess true
 | 功能 | 打开后 |
 | --- | --- |
 | 对话，读取、搜索和修改文件，网页工具，远程 MCP | 照常使用 |
-| `Bash`、`Python`、`Node`、`GitHub`、`SSH`、`LSP`、worktree 等工具和自定义命令工具 | 不提供给模型 |
+| `Bash` | 由内置 Shell 在当前进程内执行，只能使用[内置命令](#不启动程序时的-bash) |
+| `Python`、`Node`、`GitHub`、`SSH`、`LSP`、worktree 等工具和自定义命令工具 | 不提供给模型 |
 | `ToolScript` | 在当前进程内运行，等脚本结束才返回，不支持后台运行 |
 | stdio MCP 服务、Hook 命令 | 不启动 |
 | 终端和 Git 功能 | 不可用，Desktop 隐藏终端和 Git 栏 |
 
 Git 功能调用系统的 `git` 程序，所以一并关闭。其他需要启动程序的操作返回 `Starting programs is turned off (no_subprocess)`。dcl 自己的会话进程，以及你在终端里打开的外部编辑器和使用的系统剪贴板不受影响。
+
+### 不启动程序时的 Bash
+
+管道、重定向、循环、函数、`$(...)` 和后台作业 `&` 等语法与平时相同，可用的命令有：
+
+- **文件**：`ls`、`cat`、`cp`、`mv`、`rm`、`mkdir`、`rmdir`、`touch`、`find`、`basename`、`dirname`；
+- **文本**：`grep`、`rg`、`sed`、`sort`、`uniq`、`cut`、`tr`、`head`、`tail`、`tee`、`wc`；
+- **其他**：`curl`、`date`、`seq`、`sleep`，以及 `echo`、`printf`、`read` 等 Shell 自带命令。
+
+这些命令支持常用选项。遇到不支持的选项会报错，不会忽略。`git`、`python3`、`npm` 等程序不可用。
+
+没有打开开关时，这些文件和文本命令同样优先在进程内执行，比逐个启动程序快；遇到不支持的选项自动改用完整版本。`grep`、`sed`、`curl` 此时使用系统的程序，`date`、`seq` 使用随附的完整版本。
 
 ## Python 解释器
 
