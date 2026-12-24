@@ -15,7 +15,7 @@ npm run dev
 
 ## 目录
 
-- `index.md`：首页；`how-deepseek-code-works.md`：开发入口，介绍引擎的一轮对话。
+- `index.md`：首页；`concepts/`、`how-deepseek-code-works.md`：工作原理，介绍设计、一轮对话、上下文和工具。
 - `desktop/`：`guide/` 入门、`configuration/` 配置、`usage/` 使用、`advanced/` 进阶、`development/` 开发、`maintenance/` 维护和 `verification.md` 界面预览。
 - `cli/`：命令行 dcl、工具、自动化与协作。
 - `sdk/java/`、`android/`：Java SDK 和 Android 手册。

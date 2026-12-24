@@ -206,7 +206,7 @@ JSON 写错时启动会报 `Invalid config` 并指出文件位置，不会用默
 
 `openai-responses` 和 `openai-codex-responses` 的流式对话和子代理请求默认先试 WebSocket，不支持时自动改用 HTTP。**保留原来的 HTTP(S) 地址即可**，直连和通过 Responses 网关都一样。需要固定用 HTTP，在 `/config` 里改 [Responses transport](./settings.md#codex-responses-传输方式)。
 
-- **何时回退**：服务不支持升级到 WebSocket，或在首个 Responses 事件前断开、超时或返回 `websocket_not_supported`，dcl 会在同一次尝试中用 HTTP 发送一次完整请求。等待首个事件最多 5.25 秒，含建立连接。同一进程会为该端点和模型记住结果 30 秒，之后可再试，不用新建会话。
+- **何时回退**：服务不支持升级到 WebSocket，或在首个 Responses 事件前断开、超时或返回 `websocket_not_supported`，dcl 会在同一次尝试中用 HTTP 发送一次完整请求。等待首个事件最多 30.5 秒，含建立连接。同一进程会为该端点和模型记住结果 30 秒，之后可再试，不用新建会话。
 - **何时不回退**：认证失败、额度不足或模型错误不表示 WebSocket 不可用。服务已接受请求后断流，按[流式重试规则](#流式请求超时与重试)处理，不重放已交付的内容。
 - **哪些请求仍走 HTTP**：非流式请求、压缩、标题和建议等辅助请求。
 - **使用代理时**：同样先试 WebSocket：HTTP 代理用 `CONNECT` 建立隧道，SOCKS5 代理直接转发。代理地址和绕过列表的设置方法与其他请求相同。代理拒绝建立隧道时改用 HTTP，仍经过这个代理，不会绕过它直连。

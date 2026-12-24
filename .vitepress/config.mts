@@ -5,9 +5,25 @@ if (!base.startsWith('/') || !base.endsWith('/')) {
   throw new Error('DOCS_BASE 必须以 / 开头和结尾，例如 /deepseek-code/');
 }
 
+const concepts = [
+  { text: '工作原理', items: [
+    { text: '设计概览与优点', link: '/concepts/' },
+    { text: 'DeepSeek Code 如何工作', link: '/how-deepseek-code-works' },
+    { text: '上下文与缓存', link: '/concepts/context' },
+    { text: '工具、权限与数据', link: '/concepts/tools-and-data' },
+    { text: '设计思路与取舍', link: '/concepts/design' },
+    { text: '优化清单', link: '/concepts/optimizations' },
+    { text: '与其他 harness 的区别', link: '/concepts/comparison' }
+  ] },
+  { text: '深入阅读', items: [
+    { text: '会话 Worker 与进程模型', link: '/cli/session-worker-and-processes' },
+    { text: 'Desktop 通信架构', link: '/desktop/development/architecture' },
+    { text: 'Responses 的系统指令与提示词缓存', link: '/development/responses-instructions-prompt-cache' }
+  ] }
+];
+
 const development = [
   { text: '开发', items: [
-    { text: 'DeepSeek Code 如何工作', link: '/how-deepseek-code-works' },
     { text: '项目经验索引', link: '/development/experience' },
     { text: 'Responses 的系统指令与提示词缓存', link: '/development/responses-instructions-prompt-cache' },
     { text: 'Desktop 通信架构', link: '/desktop/development/architecture' },
@@ -28,14 +44,16 @@ export default defineConfig({
   themeConfig: {
     logo: '/logo.svg',
     nav: [
+      { text: '工作原理', link: '/concepts/', activeMatch: '^/(concepts/|how-deepseek-code-works)' },
       { text: 'Desktop', link: '/desktop/guide/overview', activeMatch: '^/desktop/' },
       { text: 'CLI', link: '/cli/', activeMatch: '^/cli/' },
       { text: 'Java SDK', link: '/sdk/java/', activeMatch: '^/sdk/' },
       { text: 'Android', link: '/android/', activeMatch: '^/android/' },
-      { text: '开发', link: '/how-deepseek-code-works', activeMatch: '^/(how-deepseek-code-works|development/|deployment)' }
+      { text: '开发', link: '/development/experience', activeMatch: '^/(development/|deployment)' }
     ],
     sidebar: {
-      '/how-deepseek-code-works': development,
+      '/concepts/': concepts,
+      '/how-deepseek-code-works': concepts,
       '/development/': development,
       '/deployment': development,
       '/desktop/': [

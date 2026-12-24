@@ -120,7 +120,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 已有文件须[先读再改](./tool-calls.md#修改前必须先读取)。要把编辑和验证放进同一次调用，见 [Bash 文件命令示例](#bash-files)。
 
 - `Write`：`file_path` 和完整 `content`。`Edit`：`file_path` 和一对 `old_string`、`new_string`，也可传同文件多处替换的 `edits` 数组；每项可设 `replace_all`，默认只接受唯一匹配。
-- `ApplyPatch`：传入一个 `patch`，用 `*** Begin Patch`、`*** End Patch` 包住 `*** Add File:`、`*** Update File:`、`*** Delete File:` 等操作。移动用更新头紧跟 `*** Move to:`。可跨文件，先校验整批；执行中失败时检查返回的已应用、已回滚和未恢复路径，不保证进程崩溃时也能回滚。
+- `ApplyPatch`：传入一个 `patch`，用 `*** Begin Patch`、`*** End Patch` 包住 `*** Add File:`、`*** Update File:`、`*** Delete File:` 等操作。移动用更新头紧跟 `*** Move to:`。可跨文件，先校验整批；执行中失败时检查返回的已应用、已回滚和未恢复路径，不保证进程崩溃时也能回滚。某个片段对不上时不改任何文件，报错会指出最接近的行和第一处不同的列。之后只需重发这一段，其余部分沿用上次的补丁：`*** Begin Patch`、`*** Retry Hunk: 路径`、改正后的片段、`*** End Patch`。
 - `NotebookEdit`：`notebook_path` 指向格式 4 的 `.ipynb`。用 `cell_id` 定位，无 ID 时用 `cell-N`。`edit_mode` 默认 `replace`，用 `new_source` 替换并清除代码单元的旧输出。`insert` 要指定 `cell_type`（`code` 或 `markdown`），插在指定单元后，未指定则插在开头。`delete` 必须指定 `cell_id`。
 
 ### Bash 与后台输入
@@ -158,16 +158,37 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ### Bash：在一次调用中读写并检查文件 {#bash-files}
 
-普通 Shell 命令和 DeepSeek Code 内置命令可以混用。只看文件开头，`head -n 5 README.md` 就够了。准备编辑时，用 `dc-read` 让会话记住读到的文件版本；`cat`、`head` 不会登记这次读取。检查结果仍可用 `cat`、`rg`、`test` 或项目自己的测试命令。
+一次 `Bash` 调用可以改文件、跑测试并查看结果。用标准 Bash 写就行，不必学新命令：
 
-| 要做什么 | 在前台 `Bash` 中写 | 对应工具 |
+```bash
+set -e
+cat > demo.ini <<'EOF'
+port=3000
+EOF
+sed -i 's/port=3000/port=9090/' demo.ini
+grep -q '^port=9090$' demo.ini
+echo OK
+```
+
+`set -e` 让任何一步失败就停止。小改动、批量替换适合这样写；较大的代码修改仍用 `ApplyPatch` 或 `Edit`，它们会先核对原文。
+
+**前台命令结束后，结果会列出期间改动的文件**，已有文件的较小改动附带差异，不必再运行 `git diff`。终端显示为 `Changed files: demo.ini (created, +1)`。
+
+- 只比较命令前后的文件，所以期间由编辑器或其他进程做的修改也会列出。
+- 被忽略的文件不列出；没有读取权限的文件只列名称。最多列 20 个文件，差异合计最多约 6 KB。
+- 文件超过 3 万个或扫描超过 0.4 秒的项目暂不检测。只读命令、后台命令、SSH 远程项目和 ToolScript 也不检测。
+- 这些修改不进入[回退](./rewind.md)。需要能撤销时，用下表的内置命令或文件编辑工具。
+
+| 要做什么 | 标准 Bash | 内置命令（可回退，按文件权限审批） |
 | --- | --- | --- |
-| 从第 10 行起读 5 行 | `dc-read README.md --offset 10 --limit 5` | `Read` |
-| 新建或整份写入 | `dc-write status.txt --content draft`，多行内容用 `dc-write status.txt --stdin` | `Write` |
-| 替换一处原文 | `dc-edit status.txt --old-string draft --new-string ready` | `Edit` |
-| 一份补丁改多个文件 | `apply_patch`，别名 `dc-apply-patch` | `ApplyPatch` |
+| 读第 10–14 行 | `sed -n '10,14p' README.md` | `dc-read README.md --offset 10 --limit 5` |
+| 整份写入 | `cat > status.txt <<'EOF'` | `dc-write status.txt --stdin <<'EOF'` |
+| 替换一处 | `sed -i 's/draft/ready/' status.txt` | `dc-edit status.txt --old-string draft --new-string ready` |
+| 改多个文件 | `python3 - <<'PY'` 脚本 | `apply_patch <<'EOF'` |
 
-下面是模型在本地会话中使用的前台 `Bash` 参数或 `command` 内容，采用 `brush` 或 Bash 语法。写入示例请在工作区的空目录中试，避免覆盖同名文件。在普通终端中，另有[三个只读子命令](./settings.md#shell-read-tools)。
+macOS 自带的 `sed` 要写成 `sed -i ''`。内置命令改已有文件前，要先用 `Read` 或 `dc-read` 读取，`cat`、`head` 不算。
+
+下面是内置命令的例子，也是模型在本地会话中使用的前台 `Bash` 参数或 `command` 内容，采用 `brush` 或 Bash 语法。写入示例请在工作区的空目录中试，避免覆盖同名文件。在普通终端中，另有[三个只读子命令](./settings.md#shell-read-tools)。
 
 #### 新建状态文件，改好后再报告成功
 
@@ -240,7 +261,7 @@ echo OK
 
 这里用的是 `ApplyPatch` 的补丁格式，不是 `git diff` 的输出。已有文件都要先读，新建的 `quickstart.md` 不需要。
 
-内置 `rg` 默认带行号。比较文本时用 `-N` 去掉行号，得到 `port=9090` 而不是 `2:port=9090`。末尾输出 `OK` 表示两项检查都通过；如果检查失败，之前成功写入的内容不会因此自动撤销。
+内置 `rg` 搜索文件时默认带行号，搜索管道输入和在 `$(rg …)` 中不带。需要去掉时用 `-N`。末尾输出 `OK` 表示两项检查都通过；如果检查失败，之前成功写入的内容不会因此自动撤销。
 
 **使用条件**：在前台 `command` 中直接写出命令名，路径相对命令执行时的目录。写入命令不适用于后台任务、`detach`、PTY 或只读代理。批准 `Bash` 不等于批准文件修改，内置命令仍检查对应工具的开关、权限和文件版本。若提示 `File has been modified since read`，先重新读取并核对变化，再决定如何修改。
 

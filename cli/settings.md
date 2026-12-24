@@ -30,6 +30,7 @@ dcl config set shell.toolDefault brush
 | `requestRecording.enabled` | 未指定 | [请求记录的优先级与完全访问](./request-recording.md#优先级与完全访问) |
 | `idleCompaction` | `true` | 会话空闲时，在提示词缓存到期前压缩很长的对话，见[空闲时压缩](./context-and-cost.md#空闲时压缩) |
 | `summarize_long_command_output` | `true` | 为模型标出长命令输出中省略的字节、整行和相关原文，见[发给模型的工具结果](./context-and-cost.md#发给模型的工具结果) |
+| `no_subprocess` | `false` | 不启动其他程序，见[不使用子进程](#不使用子进程)；重启 dcl 和 Desktop 后生效 |
 | `colorScheme` | `default` | 工具记录的配色，可选 `e-ink`，见[终端配色与工具显示](#终端配色与工具显示) |
 | `toolDisplay` | `default` | 工具结果的布局，可选 `compact`，见[紧凑工具记录](./tool-calls.md#紧凑工具记录) |
 | `editorMode` | `normal` | 设为 `vim` 时使用 vim 风格编辑，见[vim 模式](./vim-mode.md) |
@@ -341,6 +342,26 @@ dcl config set shell.terminalDefault wsl
 必须明确指定已经安装的发行版，不会使用系统默认发行版。发行版内需要 Bash、`wslpath` 和 `setsid`；`wsl.bashPath` 是 Linux 绝对路径。Windows 项目路径通过所选发行版的 `wslpath` 转换，包含空格和中文的路径按独立参数传递。工作目录按会话和发行版分别保存。
 
 前台超时、取消、后台任务停止会结束本次调用拥有的 Linux 进程组，不会终止整个发行版。主动脱离进程组的守护进程不在这一保证内。启用的沙箱目前不能隔离 WSL 时会明确拒绝执行，不能通过指定 WSL 绕过沙箱。
+
+## 不使用子进程
+
+有的环境不允许应用启动其他程序，例如 iOS。打开这个开关后，dcl 和 Desktop 不再启动外部程序：
+
+```bash
+dcl config set no_subprocess true
+```
+
+重启后生效。环境变量 `DEEPSEEK_CODE_NO_SUBPROCESS=1` 或 `0` 优先于设置。iOS 上固定打开，不能关闭。
+
+| 功能 | 打开后 |
+| --- | --- |
+| 对话，读取、搜索和修改文件，网页工具，远程 MCP | 照常使用 |
+| `Bash`、`Python`、`Node`、`GitHub`、`SSH`、`LSP`、worktree 等工具和自定义命令工具 | 不提供给模型 |
+| `ToolScript` | 在当前进程内运行，等脚本结束才返回，不支持后台运行 |
+| stdio MCP 服务、Hook 命令 | 不启动 |
+| 终端和 Git 功能 | 不可用，Desktop 隐藏终端和 Git 栏 |
+
+Git 功能调用系统的 `git` 程序，所以一并关闭。其他需要启动程序的操作返回 `Starting programs is turned off (no_subprocess)`。dcl 自己的会话进程，以及你在终端里打开的外部编辑器和使用的系统剪贴板不受影响。
 
 ## Python 解释器
 

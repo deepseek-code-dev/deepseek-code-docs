@@ -37,5 +37,5 @@ features:
 - **我要给代理或队员分派任务**：启用内置的 [task-template](./cli/skills.md#task-template)，写清改动范围、验证方法和交付要求。
 - **我要接入 DeepSeek 模型**：查看 [CLI 接入 DeepSeek](./cli/deepseek.md)或 [Desktop 模型配置](./desktop/configuration/models.md)。CLI 的“提供商”和 Desktop 的“供应商”都指提供模型服务的一方。
 - **我在 Android 手机上使用**：从 [Android 使用指南](./android/index.md)开始，了解[桌面版运行原理与命令](./android/desktop-on-android.md)。
-- **我想了解引擎**：从 [DeepSeek Code 如何工作](./how-deepseek-code-works.md)开始，看一条消息怎样变成模型请求和工具调用。
+- **我想了解引擎**：从[设计概览与优点](./concepts/index.md)开始，再看[一条消息怎样变成模型请求和工具调用](./how-deepseek-code-works.md)。
 - **我在维护文档站**：查看[文档站构建与部署](./deployment.md)。

@@ -46,7 +46,7 @@ Managed installs: ~/.deepseek-code/resources/lsp
 
 - **输入位置**：`line` 和 `character` 都从 1 开始。`character` 按 UTF-16 代码单元计数，不是字节数或屏幕宽度。例如 `a😀b` 中 `b` 的位置是 4。`pythonEnv` 可指定 [Python 虚拟环境](#python-env)。
 - **返回位置**：默认 `position_base: 1`，`position_encoding: "utf-16"`。常见的文件位置会整理成 `path`、`line`、`character`、`end_line`、`end_character`。设 `raw: true` 后，`result` 保留协议原始结构，位置从 0 开始；输入仍从 1 开始。
-- **结果是否完整**：`indexing: true`、`complete: false` 表示仍在索引。尤其是引用或实现列表为空时，先等索引完成再查，不要据此删除代码。`complete: true` 只表示没有观察到正在索引，不保证服务端能解析所有依赖。
+- **结果是否完整**：服务端仍在索引时，查询会等它完成再取一次结果，最多等到超时时间的四分之三。`indexing: true`、`complete: false` 表示仍在索引。尤其是引用或实现列表为空时，先等索引完成再查，不要据此删除代码。`complete: true` 只表示没有观察到正在索引，不保证服务端能解析所有依赖。
 
 ## 三种调用方式 {#entry-points}
 
