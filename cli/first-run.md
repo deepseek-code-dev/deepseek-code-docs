@@ -52,7 +52,7 @@ Number or saved provider ID [1]:
 | OpenRouter（`openrouter`） | anthropic/claude-sonnet-4.5、anthropic/claude-opus-4.6 | `OPENROUTER_API_KEY` |
 
 - **配置来源**：除 DeepSeek 外，预设从与 Desktop 共用的目录读取模型。CLI 保存的单次输出上限取目录值与 32,000 的较小值。目录不是账号可用性保证。
-- **DeepSeek**：直接使用官方的 OpenAI 兼容接口 `https://api.deepseek.com`。
+- **DeepSeek**：使用官方地址 `https://api.deepseek.com`，默认协议是 OpenAI Responses，见[接入 DeepSeek 模型](./deepseek.md)。
 - **OpenCode Go 与 Zen**：两个服务的地址和模型列表不同，模型和地址都来自内置目录，详见[接入 OpenCode Go 与 Zen](./opencode-go.md)。
 - **其他接口**：选择最后一项，进入[`/provider add` 向导](./providers.md)，按编号选择协议，填写地址和凭据，再从接口返回的模型列表中选择要用的模型。
 

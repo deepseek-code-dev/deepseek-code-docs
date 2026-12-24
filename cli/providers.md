@@ -68,7 +68,7 @@ dcl -m openrouter::anthropic/claude-sonnet-4.5
 2. 按 `4` 勾选**音频**，检查还需要的**文本**和**图片**也已勾选。`1`–`5` 依次切换文本、图片、PDF、音频、视频。手动选择会替换整份列表，至少保留一项；刷新列表时同 ID 模型保留手动设置。
 3. 按 `Ctrl+S` 保存，不测试连接。要恢复自动识别，按 `0` 后再保存。`6` 单独切换**PDF 仅发送文本**，不随 `0` 重置。
 
-`?` 表示**未知**，不是明确不支持。默认仍会像发送普通图片一样尝试发送 PDF 页面图片和视频帧，但不假定支持 PDF 原件或音频。已知列表里的空框才表示不包含该项。Desktop 的操作见[设置 → 模型](../desktop/configuration/models.md#输入类型)。
+`?` 表示**未知**，不是明确不支持。默认仍会像发送普通图片一样尝试发送 PDF 页面图片和视频帧，但不假定支持 PDF 原件或音频。已知列表里的空框才表示不包含该项。Desktop 的操作见[设置 → 供应商](../desktop/configuration/models.md#输入类型)。
 
 ### 从 models.dev 添加第三方提供商
 
@@ -174,7 +174,7 @@ dcl config set model 'local::qwen3-32b'
 ```
 
 - 提供商 `id` 唯一，切换时用它（如 `/provider local`）。`enabled: false` 停用整个提供商。`default_provider_id` 指定默认项，未填时查找 `is_default: true`。
-- `provider_type` 表示接口类别（`openai`、`anthropic`、`gemini`）。`models[].api` 指定具体协议。自定义 OpenAI 连接已提供地址和凭据，模型明确指定 `openai-responses` 或 `openai-codex-responses` 时，无需补 `settings.builtinId`。其他协议建议用[向导](#保存一个提供商-provider-add)生成后再编辑。
+- `provider_type` 表示接口类别（`openai`、`anthropic`、`gemini`）。`models[].api` 指定具体协议。没有指定时，`openai` 类连接使用 Chat Completions，地址为 `https://api.deepseek.com` 的连接使用 Responses。自定义 OpenAI 连接已提供地址和凭据，模型明确指定 `openai-responses` 或 `openai-codex-responses` 时，无需补 `settings.builtinId`。其他协议建议用[向导](#保存一个提供商-provider-add)生成后再编辑。
 - `models[].id` 是实际请求的模型 ID，`name` 仅供显示，`enabled: false` 的模型不在 `/model` 列表中。
 - `models[].input` 省略时自动识别，手填时写完整的[输入类型](#输入类型)，例如 `["text", "image", "pdf", "audio"]`。旧的 `supports_text`、`supports_vision` 不再决定输入类型。`pdf_text_only` 默认 `false`，`image_mode` 控制[图片直传或本地 OCR](./ocr.md)。
 - `context_window` 是上下文预算，`max_tokens` 是单次输出上限。显式值优先。CLI 新建的 `gpt-` 模型模板填入 258000；已保存但缺少窗口的模型按运行时能力或目录补值，例如 `gpt-6-astra` 为 256000、`gpt-6.2-astra` 为 258000。缺少输出上限时也可从目录补值，见[默认上限](./output-limit.md#默认上限)。
