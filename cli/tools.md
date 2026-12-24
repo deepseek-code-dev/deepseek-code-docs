@@ -117,7 +117,7 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 ### 修改文件
 
-已有文件须[先读再改](./tool-calls.md#修改前必须先读取)。
+已有文件须[先读再改](./tool-calls.md#修改前必须先读取)。要把编辑和验证放进同一次调用，见 [Bash 文件命令示例](#bash-files)。
 
 - `Write`：`file_path` 和完整 `content`。`Edit`：`file_path` 和一对 `old_string`、`new_string`，也可传同文件多处替换的 `edits` 数组；每项可设 `replace_all`，默认只接受唯一匹配。
 - `ApplyPatch`：传入一个 `patch`，用 `*** Begin Patch`、`*** End Patch` 包住 `*** Add File:`、`*** Update File:`、`*** Delete File:` 等操作。移动用更新头紧跟 `*** Move to:`。可跨文件，先校验整批；执行中失败时检查返回的已应用、已回滚和未恢复路径，不保证进程崩溃时也能回滚。
@@ -155,6 +155,94 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 - `results` 按输入顺序返回，逐项看 `ok`、`duration_ms` 和可用的 `exit_code`、`stdout`、`stderr` 或 `error`。`failed` 是失败数。一个失败不会撤销已执行的命令。也可用 [tools.bash 数组写法](./toolscript.md#bash-batch)。
 
 如果第二步依赖第一步，不要用数组。用单个 `command` 写 `npm run build && npm test`，前一步失败就停止；无论前一步是否成功都要继续时用 `;`（需所选 Shell 支持）。
+
+### Bash：在一次调用中读写并检查文件 {#bash-files}
+
+普通 Shell 命令和 DeepSeek Code 内置命令可以混用。只看文件开头，`head -n 5 README.md` 就够了。准备编辑时，用 `dc-read` 让会话记住读到的文件版本；`cat`、`head` 不会登记这次读取。检查结果仍可用 `cat`、`rg`、`test` 或项目自己的测试命令。
+
+| 要做什么 | 在前台 `Bash` 中写 | 对应工具 |
+| --- | --- | --- |
+| 从第 10 行起读 5 行 | `dc-read README.md --offset 10 --limit 5` | `Read` |
+| 新建或整份写入 | `dc-write status.txt --content draft`，多行内容用 `dc-write status.txt --stdin` | `Write` |
+| 替换一处原文 | `dc-edit status.txt --old-string draft --new-string ready` | `Edit` |
+| 一份补丁改多个文件 | `apply_patch`，别名 `dc-apply-patch` | `ApplyPatch` |
+
+下面是模型在本地会话中使用的前台 `Bash` 参数或 `command` 内容，采用 `brush` 或 Bash 语法。写入示例请在工作区的空目录中试，避免覆盖同名文件。在普通终端中，另有[三个只读子命令](./settings.md#shell-read-tools)。
+
+#### 新建状态文件，改好后再报告成功
+
+请求：“创建 `status.txt`，初值是 `draft`，改成 `ready`，确认磁盘上的内容正确后输出 `OK`。”一次 `Bash` 调用的参数如下：
+
+```json
+{"command":"dc-write status.txt --content draft && dc-read status.txt && dc-edit status.txt --old-string draft --new-string ready && test \"$(cat status.txt)\" = ready && echo OK"}
+```
+
+`dc-write` 创建新文件时不用先读。到 `dc-edit` 这一步，文件已经存在，所以先用 `dc-read` 读取。中间任何一步失败都不会打印 `OK`。
+
+#### 写入多行配置，查找并读取指定行
+
+请求：“新建 `demo.ini`，端口设为 3000，保留字面量 `$HOME`。找出配置文件并只读端口所在的第 2 行。”
+
+```bash
+set -e
+dc-write demo.ini --stdin <<'INI'
+[server]
+port=3000
+root=$HOME/site
+INI
+dc-glob '*.ini'
+rg -n '^port=' demo.ini
+dc-read demo.ini --offset 2 --limit 1
+```
+
+`<<'INI'` 中的单引号让 Shell 不展开正文中的 `$HOME`。`dc-glob` 按文件名查找，`rg` 找到 `2:port=3000`，`dc-read` 从第 2 行开始读 1 行。如果要根据读到的内容决定怎么改，就在这里结束调用，等模型看完结果再继续。
+
+#### 同一个文件改两处
+
+接上例：“把端口改为 8080，站点目录从 `site` 改为 `public`，保留 `$HOME`。”把两处替换放进一个 `edits` 数组：
+
+```bash
+set -e
+dc-read demo.ini
+dc-edit --json '{
+  "file_path": "demo.ini",
+  "edits": [
+    {"old_string": "port=3000", "new_string": "port=8080"},
+    {"old_string": "root=$HOME/site", "new_string": "root=$HOME/public"}
+  ]
+}'
+cat demo.ini
+```
+
+每项默认要求原文只出现一次。匹配多处时，先读上下文，把 `old_string` 写得更具体。确实要全部替换时才用 `--replace-all`，或在对应的 JSON 项里写 `"replace_all":true`。
+
+#### 一份补丁同时更新配置和新增说明
+
+接上例：“把端口从 8080 改成 9090，新建 `quickstart.md` 写明访问地址，核对两个文件使用同一端口。”
+
+```bash
+set -e
+dc-read demo.ini
+apply_patch <<'PATCH'
+*** Begin Patch
+*** Update File: demo.ini
+@@
+-port=8080
++port=9090
+*** Add File: quickstart.md
++访问 http://localhost:9090/
+*** End Patch
+PATCH
+test "$(rg -N '^port=' demo.ini)" = 'port=9090'
+test "$(cat quickstart.md)" = '访问 http://localhost:9090/'
+echo OK
+```
+
+这里用的是 `ApplyPatch` 的补丁格式，不是 `git diff` 的输出。已有文件都要先读，新建的 `quickstart.md` 不需要。
+
+内置 `rg` 默认带行号。比较文本时用 `-N` 去掉行号，得到 `port=9090` 而不是 `2:port=9090`。末尾输出 `OK` 表示两项检查都通过；如果检查失败，之前成功写入的内容不会因此自动撤销。
+
+**使用条件**：在前台 `command` 中直接写出命令名，路径相对命令执行时的目录。写入命令不适用于后台任务、`detach`、PTY 或只读代理。批准 `Bash` 不等于批准文件修改，内置命令仍检查对应工具的开关、权限和文件版本。若提示 `File has been modified since read`，先重新读取并核对变化，再决定如何修改。
 
 ### Monitor
 
