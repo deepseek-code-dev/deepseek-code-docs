@@ -85,7 +85,7 @@ apksigner verify --verbose app-release.apk
 ```bash
 adb devices -l
 adb install -r app-debug.apk
-adb shell am start -n com.deepseek.code/.MainActivity
+adb shell am start -n dev.deepseek_code.code/.MainActivity
 ```
 
 `-r` 用于保留应用数据更新安装；更新包需与原包签名一致。清除数据或卸载应用会移除本机历史及 Ubuntu 环境，请提前备份重要项目。
@@ -95,7 +95,7 @@ adb shell am start -n com.deepseek.code/.MainActivity
 以下数据检查适用于调试包：
 
 ```bash
-adb shell run-as com.deepseek.code ls resources/linux/rootfs/.deepseek-ready
+adb shell run-as dev.deepseek_code.code ls resources/linux/rootfs/.deepseek-ready
 adb logcat -d -s RustStdoutStderr Tauri/Console
 ```
 
