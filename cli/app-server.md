@@ -34,11 +34,12 @@ dcl app-server
 - `account/read`：不需要 OpenAI 登录，返回 `requiresOpenaiAuth: false`。模型凭据来自 dcl 自己的 provider 配置。
 - `model/list`：列出已启用 provider 中已启用且未明确排除文本输入的模型，ID 形如 `provider::model`。`isDefault` 标出 dcl 的默认模型。`inputModalities` 是模型生效的[输入类型](./providers.md#输入类型)，未知时为 `null`，不代表 `turn/start` 接受同名内容块。
 - `project/list`、`project/create`：列出 dcl 项目的目录，以及已有会话所在、不属于任何项目的目录。新建项目会在 dcl 中创建同名项目并信任该目录，同一目录重复创建会返回已有的项目。
-- `thread/start`、`thread/resume`、`thread/fork`：新建、恢复或复制线程。新线程在第一个回合时才写入会话存储，在此之前读取会得到空的回合列表。
+- `thread/start`、`thread/resume`、`thread/fork`：新建、恢复或复制线程。`thread/start` 立即在会话存储中创建一个空会话，之后读取会得到存在的线程和空的回合列表；第一个用户消息才产生回合记录。
 - `thread/list`：按更新时间列出会话，支持 `cwd`、`archived`、`searchTerm`（按标题）、排序和分页。
 - `thread/read`、`thread/turns/list`：读取线程和保存的回合。每条用户消息开始一个回合，回合 ID 是该用户消息的 ID。正在运行的回合使用实时的回合 ID。回放的思考和工具输出每条最多约 8 KiB，超出时保留开头和结尾并注明省略的字数；会话里保存的完整内容不变。
 - `thread/name/set`、`thread/archive`、`thread/unarchive`、`thread/unsubscribe`、`thread/settings/update`。`thread/unsubscribe` 之后会收到 `thread/closed` 通知；有回合在运行时，回合结束后才发。
 - `thread/goal/get`、`thread/goal/set`、`thread/goal/clear`：查看、设定或清除[目标](#目标)。
+- `thread/queue/list`、`thread/queue/add`、`thread/queue/update`、`thread/queue/delete`、`thread/queue/reorder`、`thread/queue/start`：管理线程的待发输入队列，见[输入队列](#queue)。队列变化时发送 `thread/queue/changed` 通知。
 - `turn/start`：同一线程一次只运行一个回合。响应中的 `turn.id` 只表示已开始，最终状态看 `turn/completed`。`input` 数组支持 `text.text`、`image.url`（内嵌 Base64 data URL）、`localImage.path`（服务端本机 PNG、JPEG、GIF、WebP）、`mention.path`（转成 `@路径`）和 `skill.name`（转成 `/名称`）。
 - `turn/steer`：向正在运行的回合追加 `input`。可带 `expectedTurnId`，与活动回合不符时拒绝。返回 `turnId`。
 - `turn/interrupt`：按 `threadId` 中断当前回合，不校验 `turnId`。回合记为已中断，用户消息保留，线程可继续使用。不要重发过期的中断请求。
@@ -48,6 +49,26 @@ dcl app-server
 `thread/read` 默认不带回合，需传 `includeTurns: true`；`thread/resume` 和 `thread/fork` 可用 `excludeTurns: true` 跳过历史。线程和回合列表用 `limit`（默认 25，限制在 1–100）、字符串 `cursor` 和返回的 `nextCursor` 分页，`sortDirection: "asc"` 可从旧到新读取。
 
 线程或回合请求可带 `model`、`effort`（或 `reasoningEffort`）、`approvalPolicy` 和沙箱设置。思考强度 `none` 对应 `off`，`minimal` 对应 `low`；另有 `low`、`medium`、`high`、`xhigh`、`max`。
+
+## 监听地址 {#listen}
+
+默认在标准输入输出上服务。`--listen` 可改为本地监听，供其他本机进程连接：
+
+- `unix:///绝对路径`：私有目录中的 Unix socket（推荐）。
+- `ws://127.0.0.1:端口`：回环 WebSocket。TCP/WebSocket 监听必须同时提供 `--ws-auth capability-token --ws-token-sha256 <十六进制 SHA-256>`，值为 Bearer 令牌的 SHA-256，不接受令牌原文，也不接受 `?token=` 查询参数。非回环地址、零端口和相对 socket 路径都会拒绝。
+
+HAPI 用这个能力在每次 `hapi dcl` 启动时创建私有的 `dcl app-server` 引擎，见[用手机远程控制 dcl（HAPI）](./hapi.md)。
+
+## 输入队列 {#queue}
+
+队列按线程保存待发输入，支持 `thread/queue/list`、`add`、`update`、`delete`、`reorder` 和 `start`：
+
+- 最多 100 条提交；并发修改用版本号和进程锁保护，开始执行前还有领取校验，旧版本的写回会被拒绝。
+- 普通提交在回合领取前可以编辑；`turn/steer` 把消息直接送进正在运行的回合。
+- 回合失败或被中断时，队列保序暂停，等处理后再继续；正常派发后该条提交出队。队列属于线程本身，`thread/fork` 不继承队列。
+- 命令、fork 和可执行技能等提交开始执行后不再保证只执行一次，外部副作用需要自己设计幂等。
+
+队列、会话 Git 信息和输入身份以 `app-server.*` 设置保存在该会话的 `session.db` 中；`dcl sessions restore-app-server` 可以按导出的档案恢复这些设置，见[数据目录](./data-directory.md)。
 
 ## 目标
 
