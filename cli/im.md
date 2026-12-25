@@ -96,7 +96,8 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 - [国内飞书](./im-feishu.md)和[国际 Lark](./im-lark.md)：各用自己的应用凭证，CLI 使用长连接，需发布事件订阅。
 - [钉钉](./im-dingtalk.md)：企业内部机器人可向指定员工或群推送文字和附件；自定义 Webhook 只能向固定群发文字。`dcl im run` 不建立钉钉入站长连接。
 - [Telegram](./im-telegram.md)：Bot API 长轮询，可向已核实的私聊或话题发送文字和附件。
-- [Slack](./im-slack.md)：Socket Mode；[QQ](./im-qq.md)：扫码或应用凭证连接消息网关。都不要求公网回调地址。
+- [Slack](./im-slack.md)：Socket Mode，无需公网回调地址。分享文件需要机器人权限 `files:write`。
+- [QQ](./im-qq.md)：扫码或应用凭证连接消息网关，无需公网回调地址。
 
 凭据不必写在命令行参数里：登录命令会读取本渠道自己的环境变量。写成参数时，其他本机进程可能看到它。
 
@@ -130,7 +131,10 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 
 如果目标标有 `reply_only: true`，说明只记录过机器人回复，例如响应了 `/help`。这不代表已建立模型会话，也不代表有可用的回复额度。向这样的飞书或 Lark 会话发送时必须指定 `chat_id`。
 
-`file_path` 指向一个本地文件，相对路径从工作目录解析。先检查渠道是否支持发送附件，并核对文件和收件人。文字能发但文件上传被拒时，按平台检查[国内飞书附件权限](./im-feishu.md#attachment-permissions)、[国际 Lark 附件权限](./im-lark.md#attachment-permissions)、[钉钉机器人的附件限制](./im-dingtalk.md#attachments)或 [Telegram 附件格式和说明长度](./im-telegram.md#attachments)。
+`file_path` 指向一个本地文件，相对路径从工作目录解析。先检查渠道是否支持发送附件，并核对文件和收件人。文字能发但文件上传被拒时，按平台检查：
+
+- [国内飞书附件权限](./im-feishu.md#attachment-permissions)、[国际 Lark 附件权限](./im-lark.md#attachment-permissions)、[钉钉机器人的附件限制](./im-dingtalk.md#attachments)。
+- [Telegram 附件格式和说明长度](./im-telegram.md#attachments)、[Slack 文件权限和重新授权](./im-slack.md#attachments)。
 
 | 返回状态 | 下一步 |
 |---|---|

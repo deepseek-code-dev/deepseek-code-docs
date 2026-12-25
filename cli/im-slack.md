@@ -2,7 +2,7 @@
 
 DeepSeek Code 内置 Slack 渠道，使用 Slack 的 **Socket Mode**：`dcl im run` 主动连接 Slack，事件和按钮点击都经这条连接送达，**不需要公网 IP、域名或回调地址**。回复按 Markdown 渲染，生成期间原地更新同一条消息，工具审批带原生按钮。
 
-在 `dcl` 交互界面输入 `/im slack` 可随时查看下面的步骤摘要。
+在 `dcl` 交互界面输入 `/im slack` 查看接入步骤，或用 `/dc-im-slack-docs` 引导操作。已有应用可直接[核对文件权限和推送目标](#attachments)。
 
 ## 1. 用清单创建 Slack 应用
 
@@ -20,9 +20,9 @@ DeepSeek Code 内置 Slack 渠道，使用 Slack 的 **Socket Mode**：`dcl im r
 
 3. 点 **Next** 进入 **Review your app**，确认权限和事件数量不为 0，再点 **Create**。创建后进入应用设置页。
 
-   ![清单复核页显示 4 项权限和 2 个事件](../assets/im/slack/manifest-review.png)
+   ![旧版清单复核页示意，尚未包含文件写入权限](../assets/im/slack/manifest-review.png)
 
-4. 清单申请的机器人权限共四项：`app_mentions:read`（频道里被 @）、`chat:write`（发送和更新回复）、`im:history` 与 `im:read`（接收私信），并订阅 `app_mention` 和 `message.im` 两个事件，同时打开 Interactivity 以接收按钮点击。应用不会读取未 @ 它的频道消息。
+4. 支持附件的清单申请五项机器人权限：`app_mentions:read`（频道里被 @）、`chat:write`（发送和更新回复）、`im:history` 与 `im:read`（接收私信）、`files:write`（上传和分享文件）。上图是旧版四项权限的示意。清单还订阅 `app_mention` 和 `message.im` 两个事件，并打开 Interactivity 以接收按钮点击。应用不会读取未 @ 它的频道消息。
 
 ## 2. 安装应用并取得两个令牌
 
@@ -38,12 +38,15 @@ DeepSeek Code 内置 Slack 渠道，使用 Slack 的 **Socket Mode**：`dcl im r
 
 ## 3. 登录并启动监听
 
+只测试本人私信时，先[限制发送者](./im.md#限制谁能使用机器人)，将 `settings.allowed_senders.slack` 设为包含本人 Slack 用户 ID 的字符串数组。已有监听会热加载新账号。测试可在每条命令的 `dcl` 后加 `--data-dir "独立数据目录"`，使用工具的会话也要指向同一目录。
+
+通过安全方式为当前终端设置 `DCL_IM_SLACK_TOKEN`（机器人令牌）和 `DCL_IM_SLACK_APP_TOKEN`（应用级令牌）。Bash 和 PowerShell 都可直接运行：
+
 ```bash
-dcl im login slack --token "$SLACK_BOT_TOKEN" --app-token "$SLACK_APP_TOKEN"
+dcl im login slack
+dcl im --json
 dcl im run
 ```
-
-PowerShell 登录命令：`dcl im login slack --token "$env:SLACK_BOT_TOKEN" --app-token "$env:SLACK_APP_TOKEN"`。
 
 `login` 会先用 Bot Token 调 `auth.test`、用 App Token 调 `apps.connections.open` 获取连接地址，两者都通过才保存账号；账号名默认是「机器人名 @ 工作区名」，可用 `--name` 改。令牌前缀不对或已失效时会直接报错，不会覆盖已有账号。
 
@@ -68,16 +71,46 @@ PowerShell 登录命令：`dcl im login slack --token "$env:SLACK_BOT_TOKEN" --a
 ## 能力与限制
 
 - 普通长回答默认按 4,000 字分段，取 `settings.max_reply_chars` 和渠道上限（12,000 字）的较小值。
-- 目前只收发文字，不收发文件和图片。
+- 支持主动发送本地文件，监听只处理消息文字，不下载入站附件。
 - 机器人只响应私信和 @ 它的消息，其他频道消息和机器人自己的消息都会忽略。
 
 ## 主动推送与断开
 
-`ImNotify` 可以向 Slack 会话主动推送文本，`chat_id` 填频道或私信的 ID（`C…` 或 `D…`，在 Slack 中打开频道详情可以看到）：
+### 核对目标并发送文字 {#send}
+
+以下是 [ImNotify 工具参数](./im.md#_5-用-imnotify-主动推送)，不是终端命令。主动发送无需启动监听。先用 `{"action":"list_targets","channel":"slack"}` 核对工作区、机器人 `account_id` 和对应的 `recipients`。`chat_id` 填私信（`D…`）或频道（`C…`、`G…`）的会话 ID，不能把用户 ID、邮箱或频道名当作私信 ID。找不到本人私信时先按上文验证 `/help`。确认收件人后先发文字：
 
 ```json
-{ "action": "send", "channel": "slack", "chat_id": "频道ID", "text": "构建完成。" }
+{
+  "action": "send",
+  "channel": "slack",
+  "account_id": "机器人账号ID",
+  "chat_id": "已核实的私信ID",
+  "text": "构建完成。"
+}
 ```
+
+### 发送文件和排错 {#attachments}
+
+在 `dcl im --json` 确认 Slack 的 `supports_media_send` 为 `true`。已有应用还要检查 **OAuth & Permissions → Bot Token Scopes**。如果缺 `files:write`，添加后重新安装到正确的工作区并授权。仅登录成功或能发文字不代表可以上传。用同一私信 ID 发送一个附件：
+
+```json
+{
+  "action": "send",
+  "channel": "slack",
+  "account_id": "机器人账号ID",
+  "chat_id": "已核实的私信ID",
+  "file_path": "./report.zip",
+  "text": "测试报告"
+}
+```
+
+- 每次一个非空本地普通文件，最多 [1 GB](https://slack.com/help/articles/201330736-Add-files-to-Slack)（本地按 1,000,000,000 字节检查）。图片、音视频和文档均按文件分享，预览由 Slack 决定。`text` 可省略，有值时作为分享说明，不另外发消息。
+- 投递到话题时加 `thread_id`，用同一会话中已知的父消息时间戳原字符串，不是回复时间戳或附件 ID。不要把话题失败的消息改发主频道。
+- 机器人先[申请上传地址](https://docs.slack.dev/reference/methods/files.getUploadURLExternal/)，上传文件后再[完成分享](https://docs.slack.dev/reference/methods/files.completeUploadExternal/)。不要粘贴带签名的上传地址。`sent` 的附件 `message_id` 是 `F…` 文件 ID，不是已读回执。超时或完成结果不明，先检查私信或话题，避免重复上传。
+- `missing_scope` 检查权限和重新授权，`not_in_channel` 或 `channel_not_found` 核对工作区、会话 ID 和成员身份。工作区策略也可能限制文件类型或外部共享。
+
+### 断开一个账号 {#disconnect}
 
 不再使用时断开一个账号（省略 `--account` 会移除全部 Slack 账号）：
 
