@@ -42,6 +42,31 @@ dcl -m openrouter::anthropic/claude-sonnet-4.5
 
 该变量有非空值时会覆盖已保存的 Key。前两种是显式指定，变量为空或不存在会报 `API key environment variable ... is empty or unset`。后两种未取到值时可用已保存的 Key。换网关时请同时核对地址和变量，避免把正式凭据发到其他服务。
 
+## 用环境变量临时指定接口 {#dc-environment}
+
+dcl、Desktop、dc-server 和 [DCLite](../dclite/providers.md) 都读取以下变量。它们只影响本次启动，不写入配置：
+
+| 变量 | 作用 |
+|---|---|
+| `DC_BASE_URL`（或 `DC_URL`） | 接口地址 |
+| `DC_MODEL` | 模型 ID，可写 `提供商ID::模型ID` |
+| `DC_API_KEY` | 密钥 |
+| `DC_PROTOCOL` | `DC_BASE_URL` 使用的协议：`openai-completions`、`openai-responses`、`openai-codex-responses`、`anthropic-messages` 或 `google-generative-ai` |
+| `DC_PROVIDER` | 选择已保存的提供商 |
+
+```bash
+export DC_BASE_URL=https://api.moark.com/v1
+export DC_PROTOCOL=openai-codex-responses
+export DC_MODEL=DeepSeek-V4.1-Flash-1214
+read -rs -p 'API Key: ' DC_API_KEY; echo; export DC_API_KEY
+dcl
+```
+
+- 没有设置 `DC_PROTOCOL` 时使用 Chat Completions。没有设置 `DC_BASE_URL` 时它不起作用，已保存的提供商保持自己的协议。
+- 启动参数优先：使用 `--base-url` 或 `--api-format` 时忽略 `DC_PROTOCOL`。
+- 换地址时不使用已保存的密钥，需要同时设置 `DC_API_KEY`。
+- Desktop 要从设置了这些变量的终端启动。服务器上的受限账号不受影响。
+
 ## 切换与管理提供商：`/provider` 面板
 
 在交互终端输入 `/provider`，按 `Tab` 切页，`Esc` 返回或关闭。

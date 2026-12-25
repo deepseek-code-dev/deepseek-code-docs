@@ -1,23 +1,25 @@
 # 协议与供应商配置
 
-DCLite 支持四种协议。临时使用设置环境变量即可；要用 OpenAI Chat Completions 以外的协议，或长期保存，写一份配置文件。
+DCLite 支持五种协议。临时使用设置环境变量即可，长期保存写一份配置文件。
 
 ## 支持的协议 {#protocols}
 
-| 协议 | 配置中的 `api` | 环境变量方式 | 请求路径 |
-|---|---|---|---|
-| OpenAI Chat Completions | `openai-completions` | 支持 | `/chat/completions` |
-| OpenAI Responses | `openai-responses` | 需要配置文件 | `/responses` |
-| Anthropic Messages | `anthropic-messages` | 需要配置文件 | `/v1/messages` |
-| Codex Responses | `openai-codex-responses` | 需要配置文件 | `/codex/responses` |
+| 协议 | `DC_PROTOCOL` 或配置中的 `api` | 请求路径 |
+|---|---|---|
+| OpenAI Chat Completions | `openai-completions`（默认） | `/chat/completions` |
+| OpenAI Responses | `openai-responses` | `/responses` |
+| Codex Responses | `openai-codex-responses` | 地址以 `/v1` 结尾时为 `/responses`，否则为 `/codex/responses` |
+| Anthropic Messages | `anthropic-messages` | `/v1/messages` |
+| Google Gemini | `google-generative-ai` | `/models/<模型>:generateContent` |
 
-不支持 Google Gemini 原生接口、Vertex AI、Amazon Bedrock、Mistral Conversations 和 Azure 专用协议；其中 Gemini 和 Mistral 另有 OpenAI 兼容接口，可以使用。DCLite 不执行 OAuth 登录，也不刷新令牌。
+不支持 Vertex AI、Amazon Bedrock、Mistral Conversations 和 Azure 专用协议；Mistral 可以用它的 OpenAI 兼容接口。DCLite 不执行 OAuth 登录，也不刷新令牌。
 
 ## 用环境变量 {#environment}
 
 ```bash
 export DC_BASE_URL='<下表中的地址>'
 export DC_MODEL='<模型 ID>'
+export DC_PROTOCOL=openai-completions   # 默认值，可省略
 read -rs -p 'API Key: ' DC_API_KEY; echo; export DC_API_KEY
 dclite
 ```
@@ -27,13 +29,24 @@ dclite
 | `DC_BASE_URL`（或 `DC_URL`） | 接口地址 |
 | `DC_MODEL` | 模型 ID |
 | `DC_API_KEY` | 密钥 |
+| `DC_PROTOCOL` | `DC_BASE_URL` 使用的协议，见[上表](#protocols)；没有设置 `DC_BASE_URL` 时不起作用 |
 | `DC_PROVIDER` | 选择配置文件中的提供商 |
 
-设置只在当前终端有效，不会写入配置。配置文件里已有同名模型时，沿用那个模型的协议。
+设置只在当前终端有效，不会写入配置。没有设置 `DC_PROTOCOL` 而配置文件里已有同名模型时，沿用那个模型的协议。dcl 和 Desktop 也读取这些变量，见 [dcl 的环境变量](../cli/providers.md#dc-environment)。
+
+### 示例：模力方舟的 Codex Responses {#moark}
+
+```bash
+export DC_BASE_URL=https://api.moark.com/v1
+export DC_PROTOCOL=openai-codex-responses
+export DC_MODEL=DeepSeek-V4.1-Flash-1214
+read -rs -p 'API Key: ' DC_API_KEY; echo; export DC_API_KEY
+dclite
+```
 
 ### 常见供应商
 
-以下地址都使用 **Chat Completions**。模型 ID 以供应商控制台为准，需要支持工具调用。
+以下地址都使用 **Chat Completions**，不用设置 `DC_PROTOCOL`；其他协议的地址见[后面的表](#other-protocols)。模型 ID 以供应商控制台为准，需要支持工具调用。
 
 | 供应商 | `DC_BASE_URL` |
 |---|---|
@@ -53,7 +66,7 @@ dclite
 | MiniMax（中国） | `https://api.minimaxi.com/v1` |
 | 小米 MiMo | `https://api.xiaomimimo.com/v1` |
 | 模力方舟 | `https://moark.com/v1` |
-| OpenAI | `https://api.openai.com/v1`；新模型建议用 [Responses](#config-file) |
+| OpenAI | `https://api.openai.com/v1`；新模型建议用 [Responses](#other-protocols) |
 | OpenRouter | `https://openrouter.ai/api/v1` |
 | Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` |
 | xAI | `https://api.x.ai/v1` |
@@ -177,9 +190,9 @@ vi ~/.deepseek-code/config/config.json
 dclite -m anthropic::claude-haiku-5-5
 ```
 
-### Responses 和 Anthropic 兼容供应商
+### 其他协议的地址 {#other-protocols}
 
-复制上例中协议相同的一项，替换 `id`、`name`、`base_url`、`apiKeyEnv` 和模型：
+用环境变量时，把 `api` 一列填入 `DC_PROTOCOL`。用配置文件时，复制上例中的一项，替换 `id`、`name`、`base_url`、`apiKeyEnv`、`api` 和模型：
 
 | 供应商 | `api` | `base_url` |
 |---|---|---|
@@ -188,6 +201,8 @@ dclite -m anthropic::claude-haiku-5-5
 | xAI | `openai-responses` | `https://api.x.ai/v1` |
 | OpenCode Go | `openai-responses` | `https://opencode.ai/inference/go/openai/v1` |
 | OpenCode Zen | `openai-responses` | `https://opencode.ai/inference/openai/v1` |
+| 模力方舟 | `openai-codex-responses` | `https://api.moark.com/v1` |
+| Google Gemini | `google-generative-ai` | `https://generativelanguage.googleapis.com/v1beta` |
 | Anthropic | `anthropic-messages` | `https://api.anthropic.com` |
 | DeepSeek | `anthropic-messages` | `https://api.deepseek.com/anthropic` |
 | Kimi For Coding | `anthropic-messages` | `https://api.kimi.com/coding` |
@@ -196,9 +211,7 @@ dclite -m anthropic::claude-haiku-5-5
 | OpenCode Go | `anthropic-messages` | `https://opencode.ai/inference/go/anthropic/v1` |
 | OpenCode Zen | `anthropic-messages` | `https://opencode.ai/inference/anthropic/v1` |
 
-OpenCode 的每个模型属于固定的协议，见[接入 OpenCode Go 与 Zen](../cli/opencode-go.md)。Anthropic 协议的 `max_tokens` 默认是 4096，用于会思考的模型时建议调大。
-
-使用 Codex Responses 的网关，把 `api` 写成 `openai-codex-responses`。
+OpenCode Go 还有 Gemini 模型，地址是 `https://opencode.ai/inference/go/google/v1beta`。OpenCode 的每个模型属于固定的协议，见[接入 OpenCode Go 与 Zen](../cli/opencode-go.md)。Anthropic 协议的 `max_tokens` 默认是 4096，用于会思考的模型时建议调大。
 
 ### 默认模型与推理强度
 

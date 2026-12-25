@@ -77,6 +77,6 @@ DCLite **没有沙箱，也不读取 dcl 的权限规则**。命令能做当前�
 | `No matching enabled provider/model …` | 没有模型配置，见[协议与供应商配置](./providers.md) |
 | `Ambiguous model …` | 多个提供商有同名模型，写成 `提供商ID::模型ID` |
 | `Use HTTPS or a keyless loopback endpoint …` | 地址不符合[地址要求](./providers.md#address) |
-| `Unsupported model protocol: …` | 换用[支持的协议](./providers.md#protocols) |
+| `Unknown DC_PROTOCOL …`、`Unsupported model protocol: …` | 换用[支持的协议](./providers.md#protocols) |
 | `Configured key environment variable is empty or unset` | 设置配置中 `apiKeyEnv` 指定的变量 |
 | `Incomplete Anthropic reply` | 输出达到上限，调大模型的 `max_tokens` |

@@ -20,7 +20,7 @@ dcl -p "只读 README，概括安装步骤"  # 配好模型后执行一次
 
 | 主题 | 文档 |
 |---|---|
-| 从源码构建 `dcl` | [安装与构建](./install.md) |
+| 安装现成的 `dcl`，或从源码构建 | [安装与构建](./install.md) |
 | 第一次启动、内置的提供商 | [首次启动与内置提供商](./first-run.md) |
 | 使用 DeepSeek 官方接口 | [接入 DeepSeek](./deepseek.md) |
 | 用一个 Key 调用多家模型 | [接入 OpenCode Go 与 Zen](./opencode-go.md) |

@@ -1,8 +1,41 @@
 # 安装与构建
 
+## 安装现成版本
+
+v1.0.0 起提供现成的 `dcl`，不需要 Rust，也不需要安装 Desktop。
+
+macOS（Apple 芯片）和 Linux（x64）：
+
+```bash
+curl -fsSL https://deepseek-code.dev/install.sh | sh
+```
+
+Windows（x64），在 PowerShell 中：
+
+```powershell
+irm https://deepseek-code.dev/install.ps1 | iex
+```
+
+脚本从 [GitHub Releases](https://github.com/deepseek-code-dev/deepseek-code/releases/latest) 下载，核对 SHA-256 后才安装。再运行一次就会更新到最新版本。
+
+| 系统 | 默认位置 | 要求 |
+|---|---|---|
+| macOS、Linux | `~/.local/bin/dcl` | Linux 需要 glibc 2.35 或更高版本（如 Ubuntu 22.04、Debian 12），以及 `libasound2` 和 `libxdo3` |
+| Windows | `%LOCALAPPDATA%\Programs\dcl\dcl.exe` | 脚本会把目录加入用户的 `PATH`，新开的终端生效 |
+
+在 macOS 和 Linux 上可以指定版本和目录：
+
+```bash
+curl -fsSL https://deepseek-code.dev/install.sh | DCL_VERSION=v1.0.0 DCL_INSTALL_DIR=/opt/dcl sh
+```
+
+脚本提示目录不在 `PATH` 时，按提示添加。之后见[首次启动](./first-run.md)。其他系统和架构需要从源码构建。
+
+## 从源码构建
+
 以下从[应用源码](https://github.com/deepseek-code-dev/deepseek-code)构建独立的 `dcl`，不需要启动 Desktop。请在含 `Cargo.toml` 的应用仓库根目录执行，不是在文档仓库里执行。
 
-## 环境要求
+### 环境要求
 
 - Rust 稳定版工具链（`cargo`、`rustc`）。
 - Linux 需要 C/C++ 编译和链接工具以及系统开发库（Debian/Ubuntu 包名）：
@@ -18,7 +51,7 @@
 sudo apt install build-essential pkg-config libasound2-dev libxdo-dev
 ```
 
-## 构建
+### 构建
 
 ```bash
 cargo build --locked -p deepseek-code-cli          # 调试版：target/debug/dcl
