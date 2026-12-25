@@ -24,7 +24,7 @@
 当前的提示覆盖这些主题：
 
 - **运行中的操作**：`/btw` 提问、输入普通消息后按 `Enter` 引导当前回合或按 `Tab` 排到下一轮、`Esc` 中断、`/background`；
-- **界面操作**：`Ctrl+O` 展开详情、`Shift+Tab` 切换模式、`Ctrl+R` 搜索历史、`Ctrl+J` 换行；
+- **界面操作**：`Ctrl+O` 展开详情、`Shift+Tab` 切换模式、`Ctrl+R` 搜索所有会话的提示词、`Ctrl+J` 换行；
 - **会话与模型**：用 `/plan` 在实施前审阅计划、`/compact`、`dcl --continue`、`/rename`、`/provider` 与 `/model`、`/test`、`/status`；
 - **代码智能**：`/lsp`；
 - **自动化与协作**：用 `--max-tokens` 在模型允许的范围内设置单次回复上限、`--json-schema`、`/remote-control`、`dcl team-sync`；
