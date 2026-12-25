@@ -372,7 +372,7 @@ Git 功能调用系统的 `git` 程序，所以一并关闭。其他需要启动
 - **文本**：`grep`、`rg`、`sed`、`sort`、`uniq`、`cut`、`tr`、`head`、`tail`、`tee`、`wc`；
 - **其他**：`curl`、`date`、`seq`、`sleep`，以及 `echo`、`printf`、`read` 等 Shell 自带命令。
 
-这些命令支持常用选项。遇到不支持的选项会报错，不会忽略。`git`、`python3`、`npm` 等程序不可用。
+这些命令支持常用选项。遇到不支持的选项会报错，不会忽略。`git`、`npm` 等程序不可用，`python3` 只在 iOS 应用中可用：应用自带 Python 3 和标准库，可以用 `python3 -m pip install` 安装纯 Python 包，但脚本不能启动其他程序。
 
 没有打开开关时，这些文件和文本命令同样优先在进程内执行，比逐个启动程序快；遇到不支持的选项自动改用完整版本。`grep`、`sed`、`curl` 此时使用系统的程序，`date`、`seq` 使用随附的完整版本。
 
