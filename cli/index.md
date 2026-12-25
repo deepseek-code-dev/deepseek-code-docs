@@ -2,6 +2,8 @@
 
 `dcl` 是 DeepSeek Code 的命令行版本。它和 Desktop（`dcd`）共用引擎、权限规则和工具实现，但**不依赖** Desktop 进程。两端指向同一[数据目录](./data-directory.md)时才共享本机会话和配置。
 
+路由器等小设备可以改用独立的轻量客户端 [DCLite](../dclite/index.md)。
+
 ## 五分钟上手
 
 ```bash

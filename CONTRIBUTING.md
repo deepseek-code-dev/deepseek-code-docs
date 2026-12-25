@@ -13,7 +13,7 @@ npm run dev
 
 ## 选择页面
 
-1. 先找读者会使用的入口。Desktop 安装放 `desktop/guide/`，设置放 `desktop/configuration/`，日常操作放 `desktop/usage/`，进阶功能放 `desktop/advanced/`，开发和维护分别放 `desktop/development/`、`desktop/maintenance/`。其他手册用 `cli/`、`sdk/java/` 或 `android/`。跨端实现资料在 `development/`。
+1. 先找读者会使用的入口。Desktop 安装放 `desktop/guide/`，设置放 `desktop/configuration/`，日常操作放 `desktop/usage/`，进阶功能放 `desktop/advanced/`，开发和维护分别放 `desktop/development/`、`desktop/maintenance/`。其他手册用 `cli/`、`dclite/`、`sdk/java/` 或 `android/`。跨端实现资料在 `development/`。
 2. 优先更新负责该功能的原页。共同规则只写一次，其他端链接过去，另写本端不同的步骤。新增页面时同步更新 `.vitepress/config.mts` 中相应的 `sidebar` 或 `nav`。
 3. 站内链接用相对路径，如 `[部署](./deployment.md)`。保留已有 URL 和被引用的标题锚点，改标题可用 `{#原锚点}`。合并或移动页面要更新所有入链，并在 `assets/_redirects` 为旧地址（含 `.html` 和无后缀两种）配置重定向。
 

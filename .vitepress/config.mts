@@ -36,7 +36,7 @@ const development = [
 export default defineConfig({
   lang: 'zh-CN',
   title: 'DeepSeek Code 文档',
-  description: 'DeepSeek Code 文档：Desktop 桌面客户端（dcd）与 CLI 命令行（dcl）的安装、配置、使用、开发与维护。',
+  description: 'DeepSeek Code 文档：Desktop 桌面客户端（dcd）、CLI 命令行（dcl）与轻量客户端 DCLite（dclite）的安装、配置、使用、开发与维护。',
   base,
   vite: { publicDir: 'assets' },
   srcExclude: ['README.md', 'CONTRIBUTING.md', '.agents/**'],
@@ -47,6 +47,7 @@ export default defineConfig({
       { text: '工作原理', link: '/concepts/', activeMatch: '^/(concepts/|how-deepseek-code-works)' },
       { text: 'Desktop', link: '/desktop/guide/overview', activeMatch: '^/desktop/' },
       { text: 'CLI', link: '/cli/', activeMatch: '^/cli/' },
+      { text: 'DCLite', link: '/dclite/', activeMatch: '^/dclite/' },
       { text: 'Java SDK', link: '/sdk/java/', activeMatch: '^/sdk/' },
       { text: 'Android', link: '/android/', activeMatch: '^/android/' },
       { text: '开发', link: '/development/experience', activeMatch: '^/(development/|deployment)' }
@@ -121,6 +122,13 @@ export default defineConfig({
           { text: '进程内工具与子 Agent', link: '/sdk/java/tools-agents' },
           { text: '会话控制与选项', link: '/sdk/java/control' },
           { text: '测试与示例应用', link: '/sdk/java/testing' }
+        ] }
+      ],
+      '/dclite/': [
+        { text: 'DCLite', items: [
+          { text: '概览与安装', link: '/dclite/' },
+          { text: '协议与供应商配置', link: '/dclite/providers' },
+          { text: '使用、确认与排错', link: '/dclite/usage' }
         ] }
       ],
       '/cli/': [
@@ -242,6 +250,6 @@ export default defineConfig({
     docFooter: { prev: '上一篇', next: '下一篇' },
     sidebarMenuLabel: '目录', returnToTopLabel: '回到顶部',
     darkModeSwitchLabel: '外观',
-    footer: { message: '独立文档站 · Desktop（Tauri 2）与 CLI（Rust）', copyright: 'DeepSeek Code 使用指南。' }
+    footer: { message: '独立文档站 · Desktop（Tauri 2）、CLI 与 DCLite（Rust）', copyright: 'DeepSeek Code 使用指南。' }
   }
 });

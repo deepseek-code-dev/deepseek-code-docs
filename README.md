@@ -1,6 +1,6 @@
 # DeepSeek Code 中文文档
 
-这是 [DeepSeek Code 中文手册](https://deepseek-code.io.nexus/) 的 VitePress 源码仓库，介绍 Desktop、CLI、Java SDK 和 Android 的安装、配置与使用。构建文档不需要应用源码、Rust 或模型密钥。
+这是 [DeepSeek Code 中文手册](https://deepseek-code.io.nexus/) 的 VitePress 源码仓库，介绍 Desktop、CLI、DCLite、Java SDK 和 Android 的安装、配置与使用。构建文档不需要应用源码、Rust 或模型密钥。
 
 ## 本地阅读和编辑
 
@@ -18,6 +18,7 @@ npm run dev
 - `index.md`：首页；`concepts/`、`how-deepseek-code-works.md`：工作原理，介绍设计、一轮对话、上下文和工具。
 - `desktop/`：`guide/` 入门、`configuration/` 配置、`usage/` 使用、`advanced/` 进阶、`development/` 开发、`maintenance/` 维护和 `verification.md` 界面预览。
 - `cli/`：命令行 dcl、工具、自动化与协作。
+- `dclite/`：轻量客户端 dclite 的安装、供应商配置和使用。
 - `sdk/java/`、`android/`：Java SDK 和 Android 手册。
 - `development/`：跨端实现与设计资料。
 - `.vitepress/`：导航、侧栏和主题；`assets/`：图片和站点重定向。
