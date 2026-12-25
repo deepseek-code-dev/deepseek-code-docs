@@ -10,7 +10,7 @@
 
 | 启用 | 按需加载 | 效果与默认工具 |
 |---|---|---|
-| 开 | 开 | 常驻。`Agent`、`AskUserQuestion`、`Bash`、`CompactContext`、`EnterPlanMode`、`ExitPlanMode`、`FileEdit`、`Glob`、`Grep`、`Read`、`SendMessage`、`Skill`、`TaskGet`、`TaskStop`、`TodoRead`、`TodoWrite`、`ToolLoad`、`ToolScript`、`WebFetch`、`WebSearch` |
+| 开 | 开 | 常驻。`AskUserQuestion`、`Bash`、`CompactContext`、`FileEdit`、`Glob`、`Grep`、`Read`、`Skill`、`TaskGet`、`TaskStop`、`TodoRead`、`TodoWrite`、`ToolLoad`、`ToolScript`、`WebFetch`、`WebSearch` |
 | 开 | 关 | 仍然常驻，无需加载。默认没有工具用这一组合 |
 | 关 | 开 | 列入按需目录，加载后从下一次请求开始使用。下文其他普通内置工具默认如此，包括 `Python`、`Node`、`Monitor`、`GitHub` 和 `Browser` |
 | 关 | 关 | 不列入目录，加载和直接调用都被拒绝。`ListDir` 默认如此，面板标为 `unavailable: neither resident nor discoverable` |
@@ -44,13 +44,15 @@ dcl 与 Desktop 的[提示词](/desktop/usage/skills#提示词)和[工具](/desk
 
 首条用户消息列出可按需加载的内置工具及 [MCP 工具](./mcp.md#服务状态)，每行是完整名称和最多 300 字符的单行说明。按 `tool_summaries`、`tool_descriptions`、内置 `summary`、完整 `description` 的顺序取首个非空值。例如在上述文件中加入 `"tool_summaries":{"Python":"用工作区解释器运行 Python 代码"}`。新会话才使用新说明；启停工具、重连 MCP 引起的可用项变化随最新用户消息发送。
 
-模型调用 `ToolLoad` 只传 `names`，含 1–64 个非空、区分大小写的完整名称。例如：
+模型调用 `ToolLoad` 只传 `names`，含 1–64 个非空的完整名称。例如：
 
 ```json
 {"names":["Python","LSP"]}
 ```
 
-重复名称按首次出现顺序去重。新加载项 `loaded_tools` 从下一次请求起按顺序追加到常驻工具之后；已有项列在 `already_available`。一项未知（`unknown`，如 `lsp`）或不可用（`unavailable`）就整批不新增。加载不授予执行权限。
+重复名称按首次出现顺序去重。新加载项 `loaded_tools` 从下一次请求起按顺序追加到常驻工具之后；已有项列在 `already_available`。名称只有大小写不同且只对应一个工具时按该工具处理，例如 `agent` 即 `Agent`。一项未知（`unknown`）或不可用（`unavailable`）就整批不新增。加载不授予执行权限。
+
+**一起加载的工具**：加载 `Agent` 会带上 `SendMessage`，加载 `EnterPlanMode` 会带上 `ExitPlanMode`，加载 `cua_js` 会带上 `cua_js_reset`。**自动加载**：会话进入[计划模式](./plan-mode.md)时自动带上两个计划工具；团队成员自动带上 `SendMessage`。彻底停用的工具不会这样加载。
 
 **直接调用和脚本内调用有区别。** 例如，`LSP` 只在按需目录时，模型直接调用它要先加载；但在前台 `Bash` 中执行 `dc-lsp`，或在 [ToolScript](./toolscript.md#permissions) 中调用 `tools.lsp`，都不用先加载 `LSP`。脚本中有快捷方法的按需工具都适用这个例外，`tools.call` 与快捷方法规则相同。用 [tools.has 和 tools.schema](./toolscript.md#discovery) 确认可嵌套性和参数；不能使用已彻底停用的工具。
 

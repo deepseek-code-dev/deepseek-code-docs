@@ -12,9 +12,11 @@
 
 通过 `/plan` 启用时会显示计划文件位置，并提示 `DeepSeek Code will submit it for approval before implementation.`；用 `/plan open` 编辑已有计划后，会提示 DeepSeek Code 需要为更新后的文档请求审批。
 
+`EnterPlanMode` 和 `ExitPlanMode` 默认按需加载。用上面任一方式进入计划模式时会**自动加载**，模型不必先调用 `ToolLoad`；平时模型想自己进入计划模式，才需要先加载。在 `/tools` 里把它们彻底关闭后不会自动加载。
+
 进入计划模式时，工具结果会显示已有计划；尚未生成计划时会明确提示正在调查、随后编写计划。进入模式本身不代表计划已经写好。
 
-模型写完计划后会请求审批。批准后，计划正文会作为独立内容显示并保留在对话历史中，方便滚动查看；工具详情也保留完整计划。和 Claude Code 一样，输入框的位置显示计划和三个选项：
+模型写完计划后会请求审批。批准后，计划正文会作为独立内容显示并保留在对话历史中，方便滚动查看；工具详情也保留完整计划。和 Claude Code 一样，输入框的位置显示计划和选项：
 
 ```text
 Ready to code?
@@ -26,7 +28,8 @@ Here is DeepSeek Code's plan:
  DeepSeek Code has written up a plan and is ready to execute. Would you like to proceed?
  ❯ 1. Yes, auto-accept edits
    2. Yes, manually approve edits
-   3. Tell DeepSeek Code what to change
+   3. Stay here
+   4. Tell DeepSeek Code what to change
       shift+tab to approve with this feedback
  ctrl+g to edit in vi · ~/.../tasks/plans/....md
 ```
@@ -34,13 +37,14 @@ Here is DeepSeek Code's plan:
 - **1. Yes, auto-accept edits**：批准计划，进入 `accept-edits`，自动接受普通编辑，受保护路径仍要检查。[分类器](./auto-mode.md)已配置且可用时，这一项显示 `Yes, and use auto mode`，批准后进入 `auto`。仅仅默认使用 Auto 不会启用分类器。
 - **从 bypass 进入计划模式**：第 1 项显示 `Yes, return to bypass mode`，批准后返回 bypass。第 2 项仍可选择手动审批。返回选项优先于 Auto；前台和后台任务接管使用同一份会话记录。直接以 Plan 启动或从其他模式进入时，保留普通审批选项。
 - **2. Yes, manually approve edits**：批准计划，进入 `ask`，未授权的修改仍需确认。
-- **3. Tell DeepSeek Code what to change**：选中后直接输入修改意见，按 `Enter` 发给模型，它会修改计划后再次请求审批；按 `Shift+Tab` 则在批准计划的同时把这段话交给模型（按第 2 项的方式批准）。
+- **3. Stay here**：停在这里，不批准也不拒绝。本轮立即结束，不再请求模型，计划和计划模式都保留，等你发下一条消息。
+- **4. Tell DeepSeek Code what to change**：选中后直接输入修改意见，按 `Enter` 发给模型，它会修改计划后再次请求审批；按 `Shift+Tab` 则在批准计划的同时把这段话交给模型（按第 2 项的方式批准）。
 - **`Ctrl+G`**：用 `$VISUAL`、`$EDITOR` 或 `vi` 打开计划文件修改，保存后模型会重新读取并再次请求审批。
 - **`Esc`**：拒绝计划，对话记录里显示 `⎿ User rejected DeepSeek Code's plan:` 和框起来的计划，这一轮停止，仍然停留在计划模式。
 
-计划较长时只显示开头部分，末尾标明还有多少行；完整内容在计划文件里。没有交互终端时（例如输入来自管道），审批以文字提问，输入 `1`–`4` 或 `feedback: 修改意见`，其中 `1` 会清空上下文后实施（之前的消息存档保留）。
+计划较长时只显示开头部分，末尾标明还有多少行；完整内容在计划文件里。没有交互终端时（例如输入来自管道），审批以文字提问，输入 `1`–`5` 或 `feedback: 修改意见`，其中 `1` 会清空上下文后实施（之前的消息存档保留），`5` 或 `stay` 停在这里。
 
-从 bypass 进入时，文字审批的 `1` 是清空上下文并返回 bypass，`2` 是保留上下文并返回 bypass，`3` 是手动审批，`4` 是继续规划。拒绝、取消或审批期间计划发生变化时，继续保留计划模式。`--yolo` 是启用 Full Access 的启动参数，正式权限模式仍是 `bypass`。从普通 bypass 返回后继续遵守原有显式规则；以 `--yolo` 启动则恢复 Full Access。普通新进程已允许切换 bypass，恢复计划时仍须有该会话从 bypass 进入 Plan 的记录，不能仅凭旧数字答案切换模式。
+从 bypass 进入时，文字审批的 `1` 是清空上下文并返回 bypass，`2` 是保留上下文并返回 bypass，`3` 是手动审批，`4` 是继续规划，`5` 是停在这里。拒绝、取消或审批期间计划发生变化时，继续保留计划模式。`--yolo` 是启用 Full Access 的启动参数，正式权限模式仍是 `bypass`。从普通 bypass 返回后继续遵守原有显式规则；以 `--yolo` 启动则恢复 Full Access。普通新进程已允许切换 bypass，恢复计划时仍须有该会话从 bypass 进入 Plan 的记录，不能仅凭旧数字答案切换模式。
 
 ## 计划期间能做什么
 

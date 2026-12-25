@@ -17,4 +17,4 @@ description: 核对 /tools 时，区分默认配置、会话筛选和按需目�
 
 ## Verification
 
-在全新隔离数据目录中只取 dcl config show 的 tools 字段，与源代码逐项比较。64 个常规设置项中，19 个两项都开，44 个只开按需，ListDir 两项都关。Agent 和 WebFetch 属于第一组。开启 --agent-teams 后另有 TeamCreate、TeamSpawn 和 TeamDelete 三个按需项。
+在全新隔离数据目录中只取 dcl config show 的 tools 字段，与源代码逐项比较。2026-12 起 Agent、SendMessage、EnterPlanMode、ExitPlanMode 改为只开按需，WebFetch 仍两项都开，ListDir 两项都关。数量以源代码的 CORE_TOOLS 为准。开启 --agent-teams 后另有 TeamCreate、TeamSpawn 和 TeamDelete 三个按需项。

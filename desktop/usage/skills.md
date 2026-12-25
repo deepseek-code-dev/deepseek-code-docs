@@ -104,7 +104,8 @@ Skill 使用同一套会话执行与持久化流程。切换页面或断开流�
 
 两个都关时工具不可用；只关“启用”时模型仍可按名加载。模式或权限还可能进一步限制可用工具。
 
-- 默认两个开关都开的核心工具包括 `Bash`、`Read`、`FileEdit`、`Grep`、`Glob`、`Agent`、`SendMessage`、`Skill`、`ToolLoad`、`CompactContext`、`AskUserQuestion`、`EnterPlanMode`、`ExitPlanMode`、`TaskGet`、`TaskStop`、`TodoRead`、`TodoWrite`、`WebSearch` 和 `WebFetch`。
+- 默认两个开关都开的核心工具包括 `Bash`、`Read`、`FileEdit`、`Grep`、`Glob`、`Skill`、`ToolLoad`、`CompactContext`、`AskUserQuestion`、`TaskGet`、`TaskStop`、`TodoRead`、`TodoWrite`、`WebSearch` 和 `WebFetch`。
+- `Agent`、`SendMessage`、`EnterPlanMode`、`ExitPlanMode` 默认只开“按需加载”。加载 `Agent` 会带上 `SendMessage`；会话处于计划模式时，两个计划工具自动加载。
 - `ListDir` 默认两个都关，其余非核心内置工具默认只开“按需加载”。标记为“默认核心”的工具也可以修改。单个工具的说明可调整或恢复默认，不会改变实际参数和能力。
 - **`FileEdit`** 统一控制文件编辑能力（标有“按模型自动选择”）。新会话按首个模型选择：OpenAI/GPT 系列使用 `ApplyPatch`，其他模型使用 `Edit` + `Write`。调整 `FileEdit` 会清理旧的单工具覆写，恢复默认后交回按模型自动选择。
 
