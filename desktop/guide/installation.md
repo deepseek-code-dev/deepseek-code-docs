@@ -1,18 +1,26 @@
 # 安装客户端
 
-本章面向使用应用的读者。已有可信的 Windows 安装包时，无需先安装 Node.js、Rust 或文档站。
+## 下载
 
-## 安装前准备
+从[官网](https://deepseek-code.dev/)或 [GitHub Releases](https://github.com/deepseek-code-dev/deepseek-code/releases/latest) 下载：
 
-准备与系统架构匹配的客户端安装包。Windows 桌面窗口需要 WebView2 Runtime。使用 Git 时安装 Git for Windows；默认的[模型命令 Shell](../configuration/preferences.md#shell-与-bash-路径)是内置 `brush`，不要求先装 Git Bash。
+| 系统 | 文件 |
+|---|---|
+| Windows x64 | `dcd-windows-x64-setup.exe` 或 `dcd-windows-x64.msi` |
+| macOS，Apple 芯片 | `dcd-macos-arm64.dmg` |
+| Linux x64 | `dcd-linux-x64.deb`、`dcd-linux-x64.rpm` 或 `dcd-linux-x64.AppImage` |
 
-只有源码时看[从源码运行](./quick-start.md)，包括 [Linux 构建](./quick-start.md#linux-构建)和[制作安装包](./quick-start.md#构建-release-版本)。构建流程包含 Windows x64、Linux x64 和 macOS arm64，不代表每个平台都有可下载的安装包。
+同一页的 `SHA256SUMS` 可以核对下载的文件。使用安装包不需要 Node.js 或 Rust。其他系统和架构看[从源码运行](./quick-start.md)。
 
-## 使用安装包
+## 安装
 
-1. 从项目维护者提供的可信位置取得发布包，确认版本和系统架构。
-2. 如果拿到 Windows 安装程序，按照该安装程序的实际提示安装。
-3. 启动客户端。默认直接进入工作台，无需先选主题、运行模式或工作目录。
+- **Windows**：运行安装程序。安装包还没有代码签名，SmartScreen 可能会提醒。桌面窗口需要 WebView2 Runtime。
+- **macOS**：把 `dcd` 拖进“应用程序”。应用还没有经过 Apple 公证，第一次打开前在终端运行 `xattr -cr /Applications/dcd.app`。
+- **Linux**：用系统的包管理器安装，例如 `sudo apt install ./dcd-linux-x64.deb`。AppImage 需要先加上执行权限。
+
+使用 Git 时另外安装 Git。默认的[模型命令 Shell](../configuration/preferences.md#shell-与-bash-路径)是内置 `brush`，Windows 上不要求先装 Git Bash。
+
+启动客户端后直接进入工作台，无需先选主题、运行模式或工作目录。
 
 ## 验收安装
 
@@ -24,7 +32,7 @@ Windows 客户端默认以最大化窗口启动，保留任务栏和窗口控制
 
 ## 更新与卸载
 
-更新前备份本地数据，再使用维护者提供的新版本。Desktop 默认不连接任何更新地址；检查更新会提示没有配置更新服务器。
+更新前备份本地数据，再下载并安装新版本。Desktop 默认不连接任何更新地址；检查更新会提示没有配置更新服务器。
 
 自行部署更新服务时，启动 `dcd` 前设置环境变量 `DEEPSEEK_CODE_UPDATE_URL`，填**基础地址**，应用会追加 `/manifest.json`。下载只接受清单中给出的 `download_url`，清单还必须给出这个安装包的签名（`signature`），下载后用程序内置的公钥校验，不通过则删除。只想检查某份清单时，用[服务与团队](../configuration/services.md#插件、mcp-与诊断)中的**检查此更新源**，那里填完整地址。
 

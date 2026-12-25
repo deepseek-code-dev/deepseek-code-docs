@@ -1,6 +1,6 @@
 # 从源码运行
 
-本章面向开发者和自行构建的使用者。已有安装包时先看[安装客户端](./installation.md)，日常配置见[模型供应商](../configuration/models.md)。
+本章面向开发者和自行构建的使用者。只想使用现成的安装包时看[安装客户端](./installation.md)，日常配置见[模型供应商](../configuration/models.md)。
 
 以下命令在应用源码仓库 `deepseek-code` 根目录运行。只想预览手册，见[文档站本地开发与预览](../../deployment.md#本地开发与预览)，它不启动应用或模型服务。
 

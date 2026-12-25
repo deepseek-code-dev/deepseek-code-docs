@@ -44,6 +44,7 @@ export default defineConfig({
   themeConfig: {
     logo: '/logo.svg',
     nav: [
+      { text: '官网', link: 'https://deepseek-code.dev/' },
       { text: '工作原理', link: '/concepts/', activeMatch: '^/(concepts/|how-deepseek-code-works)' },
       { text: 'Desktop', link: '/desktop/guide/overview', activeMatch: '^/desktop/' },
       { text: 'CLI', link: '/cli/', activeMatch: '^/cli/' },
