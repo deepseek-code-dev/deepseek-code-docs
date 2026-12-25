@@ -45,7 +45,7 @@ Warning: no stdin data received in 3s, proceeding without it; redirect stdin fro
 当本轮通过 `Bash(run_in_background: true)`、`Monitor` 或后台 `Agent` 启动了受管后台任务时，`-p` 模式不会立即退出：
 
 - 首个回合结束后，只要会话仍持有运行中的受管后台工作，dcl 会以约 150 ms 间隔在本地异步等待（**不发模型请求、不消耗 token**），任务完成后自动以轻量 `<task-notification>` 唤醒下一轮并继续产出结果。
-- 唤醒通知只包含任务 ID、状态、摘要与 `<output-file>` 路径，不会把完整日志文件塞进上下文；模型被唤醒后按需用 `Read`、`Grep` 或管道自行读取过滤。
+- 唤醒通知只包含任务 ID、状态、摘要与 `<output-file>` 路径（标准输出和错误输出都有内容时，另有 `<stderr-file>` 路径），不会把完整日志文件塞进上下文；模型被唤醒后按需用 `Read`、`Grep` 或管道自行读取过滤。
 - 若之前已用 `TaskGet` 读到某个托管 Shell 的终态快照，该完成通知会被标记为已认领，不再重复触发唤醒。
 - 使用 `Bash(detach: true)` 启动的常驻服务属于非受管后台进程，不会阻止 `-p` 模式退出。
 - 在 `--output-format json` 模式下，dcl 会暂存中间回合的结果并在最后一个唤醒轮结束后统一写出，确保 `stdout` 始终只包含**一个**可解析的 JSON 文档。
