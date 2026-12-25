@@ -131,6 +131,8 @@ vi ~/.deepseek-code/config/config.json
           "id": "deepseek-v4-pro",
           "name": "DeepSeek V4 Pro",
           "api": "openai-completions",
+          "context_window": 128000,
+          "max_tokens": 32000,
           "enabled": true,
           "supports_tools": true,
           "supports_streaming": true
@@ -212,6 +214,12 @@ dclite -m anthropic::claude-haiku-5-5
 | OpenCode Zen | `anthropic-messages` | `https://opencode.ai/inference/anthropic/v1` |
 
 OpenCode Go 还有 Gemini 模型，地址是 `https://opencode.ai/inference/go/google/v1beta`。OpenCode 的每个模型属于固定的协议，见[接入 OpenCode Go 与 Zen](../cli/opencode-go.md)。Anthropic 协议的 `max_tokens` 默认是 4096，用于会思考的模型时建议调大。
+
+### 上下文窗口 {#context-window}
+
+模型的 `context_window` 是上下文上限，单位是 token，例如 258K 写成 `258000`。DCLite 用它决定何时[压缩上下文](./usage.md#compact)，dcl 和 Desktop 也使用同一个值。没有写时，DCLite 按 `128000` 计算，用环境变量指定的模型也是这样。
+
+请填模型的实际上限。填得过大时压缩太晚，请求会被服务拒绝。本地模型的上限通常较小，需要写进配置文件。
 
 ### 默认模型与推理强度
 
