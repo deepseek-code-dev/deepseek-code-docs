@@ -28,7 +28,7 @@
 | `←` / `→`、`Backspace` / `Delete` | 左右移动、删除光标前后字符 |
 | `Home` / `End`、`Ctrl+A` / `Ctrl+E` | 移到输入开头 / 末尾 |
 | `↑` / `↓` | 多行中上下移动；浏览提示词历史时上边框显示 `History 84/100` 一类的位置提示 |
-| `Ctrl+R` | 空闲时搜索历史提示词：输入关键词，`Backspace` 修改，`Enter` 或 `Esc` 结束。运行中则先输入关键词，再按 `Ctrl+R` 用当前草稿向前查找，连续按查更早的匹配 |
+| `Ctrl+R` | 打开[提示词搜索](#prompt-search)，空闲和运行中都可用 |
 | `Tab` / `→` | 空输入框接受灰色[建议补全](./suggestions.md)；运行中有普通草稿时 `Tab` 排队 |
 | `Ctrl+U` / `Ctrl+K`、`Ctrl+Y` | 删到输入开头 / 末尾；粘贴最近一次删掉的文字 |
 | `Ctrl+_` | 撤销一次输入修改；也识别 `Ctrl+7`、`Ctrl+/`、`Ctrl+-`，取决于终端编码 |
@@ -72,6 +72,20 @@
 - 应用：`app:interrupt`、`app:exit`、`app:toggleTranscript`、`app:redraw`。
 - 历史：`history:previous`、`history:next`、`history:search`。
 - 编辑：`input:lineStart`、`input:lineEnd`、`input:backwardChar`、`input:forwardChar`、`input:deleteBackward`、`input:deleteForward`、`input:killToStart`、`input:killToEnd`。
+
+### 搜索以前的提示词 {#prompt-search}
+
+按 `Ctrl+R` 在屏幕底部打开面板，最新的提示词在最下面，左侧是发送时间，右侧显示选中项的全文（终端不足 100 列时不显示）。
+
+| 按键 | 作用 |
+|---|---|
+| 直接输入 | 筛选；多个词用空格分开，须全部包含，不区分大小写 |
+| `↑` / `↓`、`PageUp` / `PageDown`、滚轮 | 选择更早或更新的提示词；再按 `Ctrl+R` 也会选择更早的一条 |
+| `Ctrl+S` | 切换范围：全部会话（默认）、当前会话、当前项目 |
+| `Enter`、`Tab` | 把选中的提示词放进输入框，不会直接发送 |
+| `Esc`、`Ctrl+C` | 关闭，输入框里的草稿不变 |
+
+会话很多时面板会先显示最近的会话，标题在读完前显示 `loading…`。`/help` 这类斜杠命令不写入会话，只能搜到本次启动后输入的。
 
 ## 浏览记录
 
