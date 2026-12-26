@@ -22,7 +22,7 @@ DeepSeek Code 内置 Slack 渠道，使用 Slack 的 **Socket Mode**：`dcl im r
 
    ![旧版清单复核页示意，尚未包含文件写入权限](../assets/im/slack/manifest-review.png)
 
-4. 支持附件的清单申请五项机器人权限：`app_mentions:read`（频道里被 @）、`chat:write`（发送和更新回复）、`im:history` 与 `im:read`（接收私信）、`files:write`（上传和分享文件）。上图是旧版四项权限的示意。清单还订阅 `app_mention` 和 `message.im` 两个事件，并打开 Interactivity 以接收按钮点击。应用不会读取未 @ 它的频道消息。
+4. 清单申请六项机器人权限：`app_mentions:read`（频道里被 @）、`chat:write`（发送和更新回复）、`im:history` 与 `im:read`（接收私信）、`files:read`（下载附件）、`files:write`（上传和分享文件）。上图是旧版四项权限的示意。清单还订阅 `app_mention` 和 `message.im` 两个事件，并打开 Interactivity 以接收按钮点击。应用不会读取未 @ 它的频道消息。
 
 ## 2. 安装应用并取得两个令牌
 
@@ -71,7 +71,7 @@ dcl im run
 ## 能力与限制
 
 - 普通长回答默认按 4,000 字分段，取 `settings.max_reply_chars` 和渠道上限（12,000 字）的较小值。
-- 支持主动发送本地文件，监听只处理消息文字，不下载入站附件。
+- 私信（含 `file_share`）可一次发多个附件，说明可省略。频道和话题里发附件要 @ 机器人（`app_mention`），在话题里继续 @ 会沿用原会话。见[接收限制与文件位置](./im.md#inbound)。
 - 机器人只响应私信和 @ 它的消息，其他频道消息和机器人自己的消息都会忽略。
 
 ## 主动推送与断开
@@ -92,7 +92,7 @@ dcl im run
 
 ### 发送文件和排错 {#attachments}
 
-在 `dcl im --json` 确认 Slack 的 `supports_media_send` 为 `true`。已有应用还要检查 **OAuth & Permissions → Bot Token Scopes**。如果缺 `files:write`，添加后重新安装到正确的工作区并授权。仅登录成功或能发文字不代表可以上传。用同一私信 ID 发送一个附件：
+已有应用请检查 **OAuth & Permissions → Bot Token Scopes**：接收附件需要 `files:read`，发送需要 `files:write`。补齐权限后**重新安装到正确的工作区并授权**，仅重新登录不会增加权限。发送前在 `dcl im --json` 确认 Slack 的 `supports_media_send` 为 `true`。用同一私信 ID 发送一个附件：
 
 ```json
 {

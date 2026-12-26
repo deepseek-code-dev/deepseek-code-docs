@@ -95,8 +95,8 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 
 - [国内飞书](./im-feishu.md)和[国际 Lark](./im-lark.md)：各用自己的应用凭证，CLI 使用长连接，需发布事件订阅。
 - [钉钉](./im-dingtalk.md)：企业内部机器人可向指定员工或群推送文字和附件；自定义 Webhook 只能向固定群发文字。`dcl im run` 不建立钉钉入站长连接。
-- [Telegram](./im-telegram.md)：Bot API 长轮询，可向已核实的私聊或话题发送文字和附件。
-- [Slack](./im-slack.md)：Socket Mode，无需公网回调地址。分享文件需要机器人权限 `files:write`。
+- [Telegram](./im-telegram.md)：Bot API 长轮询，支持收发附件和接收相册。
+- [Slack](./im-slack.md)：Socket Mode，无需公网回调地址。接收文件需要 `files:read`，发送需要 `files:write`。
 - [QQ](./im-qq.md)：扫码或应用凭证连接消息网关，支持私聊和群聊附件，无需公网回调地址。
 
 凭据不必写在命令行参数里：登录命令会读取本渠道自己的环境变量。写成参数时，其他本机进程可能看到它。
@@ -111,6 +111,16 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 | Slack | `DCL_IM_SLACK_TOKEN`、`DCL_IM_SLACK_APP_TOKEN` | `--token`、`--app-token` |
 
 `dcl im rename 渠道 账号ID "备注"` 修改显示名；`dcl im disconnect 渠道 --account 账号ID` 移除一个登录，**省略 `--account` 会移除该渠道全部账号**。
+
+### 用 Telegram、Slack、QQ 接收附件 {#inbound}
+
+运行 `dcl im run` 后，可以一次发一个或多个附件，说明文字可省略。监听先检查 `allowed_senders` 和群聊提及要求，再下载附件，不跟随重定向。每批只处理前 10 个，单件最多 20 MiB，合计最多 50 MiB。超限或下载失败会提示。随附文字会保留，即使以 `/` 开头也不作为指令执行。
+
+附件保存到 `<数据目录>/cache/tool-outputs/im-inbound`。下载成功不代表模型能识别内容：
+
+- 图片按模型视觉能力、可用的 OCR 和输入预算处理。
+- 音频由支持原生音频的模型处理，或用 `dcl voice-config` 已配置的服务转写，否则只提供本地路径。
+- 视频和其他文件提供本地路径。
 
 ## 5. 用 ImNotify 主动推送
 

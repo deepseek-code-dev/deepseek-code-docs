@@ -29,7 +29,8 @@ dcl im run
 - **原地流式编辑**：生成回复期间用 `editMessageText` 更新消息，流式预览的更新间隔至少 600 毫秒。
 - **原生审批按钮**：需要审批时可允许一次、本会话全部允许或拒绝。
 - **输入态提示**：执行期间自动发送 `sendChatAction(typing)`。
-- **群聊安全**：默认仅响应私聊、`/` 指令或 `@<bot_username>` 提及。
+- **接收附件**：私聊可只发附件，也可附说明。同一发送者在同一聊天和话题中的同一相册合并处理，默认从第一项起等 10 秒。见[接收限制与文件位置](./im.md#inbound)。
+- **群聊安全**：默认接收 `/` 文字指令或提及本机器人的消息。群内发附件要在说明中提及正确的 `@<bot_username>`（与 `--robot-code` 对应）；只回复机器人或只写 `/help` 不会触发下载。
 - **回复上限**：渠道单条上限 4,096 字，普通回答默认按 `settings.max_reply_chars` 的 4,000 字分段。
 
 ## 4. 主动推送与断开
@@ -79,7 +80,7 @@ dcl im run
 | `.ogg`、`.opus` | 可读出时长的 Ogg Opus 发语音，否则按文档发送。 |
 | 其他 | 文档，例如 PDF、ZIP。 |
 
-不会自动转码。这里指[发送文件](https://core.telegram.org/bots/api#sending-files)，不代表监听能接收附件。`sent` 和 `message_id` 表示平台受理，不是已读。超时、响应无法解析或缺少消息 ID 时，先核对收件端，不要直接重发。
+[发送文件](https://core.telegram.org/bots/api#sending-files)不会自动转码。`sent` 和 `message_id` 表示平台受理，不是已读。超时、响应无法解析或缺少消息 ID 时，先核对收件端，不要直接重发。
 
 ### 排错与断开 {#disconnect}
 
