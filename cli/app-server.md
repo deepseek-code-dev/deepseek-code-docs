@@ -32,7 +32,8 @@ dcl app-server
 
 - `initialize`，以及随后的 `initialized` 通知。
 - `account/read`：不需要 OpenAI 登录，返回 `requiresOpenaiAuth: false`。模型凭据来自 dcl 自己的 provider 配置。
-- `model/list`：列出已启用 provider 中已启用且未明确排除文本输入的模型，ID 形如 `provider::model`。`isDefault` 标出 dcl 的默认模型。`inputModalities` 是模型生效的[输入类型](./providers.md#输入类型)，未知时为 `null`，不代表 `turn/start` 接受同名内容块。
+- `model/list`：列出已启用 provider 中已启用且未明确排除文本输入的模型，ID 形如 `provider::model`。`isDefault` 标出 dcl 的默认模型。`inputModalities` 是模型生效的[输入类型](./providers.md#输入类型)，未知时为 `null`，不代表 `turn/start` 接受同名内容块。`supportedReasoningEfforts` 只列该模型支持的思考强度，不能调整的模型为空列表；`defaultReasoningEffort` 是新线程的默认强度，已换算成该模型支持的级别，没有设置默认值时为 `default`。
+- `permissionMode/list`：dcl 扩展方法，列出 `permissionMode` 可用的[权限模式](#mode)，每项含 `id`、`displayName`、`description` 和 `isDefault`。
 - `project/list`、`project/create`：列出 dcl 项目的目录，以及已有会话所在、不属于任何项目的目录。新建项目会在 dcl 中创建同名项目并信任该目录，同一目录重复创建会返回已有的项目。
 - `thread/start`、`thread/resume`、`thread/fork`：新建、恢复或复制线程。`thread/start` 立即在会话存储中创建一个空会话，之后读取会得到存在的线程和空的回合列表；第一个用户消息才产生回合记录。
 - `thread/list`：按更新时间列出会话，支持 `cwd`、`archived`、`searchTerm`（按标题）、排序和分页。
@@ -48,7 +49,7 @@ dcl app-server
 
 `thread/read` 默认不带回合，需传 `includeTurns: true`；`thread/resume` 和 `thread/fork` 可用 `excludeTurns: true` 跳过历史。线程和回合列表用 `limit`（默认 25，限制在 1–100）、字符串 `cursor` 和返回的 `nextCursor` 分页，`sortDirection: "asc"` 可从旧到新读取。
 
-线程或回合请求可带 `model`、`effort`（或 `reasoningEffort`）、`approvalPolicy` 和沙箱设置。思考强度 `none` 对应 `off`，`minimal` 对应 `low`；另有 `low`、`medium`、`high`、`xhigh`、`max`。
+线程或回合请求可带 `model`、`effort`（或 `reasoningEffort`）、`approvalPolicy`、[`permissionMode`](#mode) 和沙箱设置。思考强度 `none` 对应 `off`，另有 `minimal`、`low`、`medium`、`high`、`xhigh`、`max`；模型不支持的级别会换成最接近的一档。传 `default` 换回 dcl 保存的默认强度。选择的强度随会话保存，服务重启后仍然有效。新线程没有指定强度时使用 dcl 保存的默认强度，之后修改默认值不影响已有线程。
 
 ## 监听地址 {#listen}
 
@@ -118,6 +119,19 @@ dcl 的输出按以下方式转换为 Codex 条目：
 - `never`：使用 dcl 的 `bypass` 权限模式，工具不经确认直接执行，`workspace-write` 不额外限制写入目录。只读沙箱（`read-only`）配合 `never` 时，需要确认的工具会被拒绝。
 - `on-request` 或未设置策略：使用 dcl 的 [`auto` 权限模式](./auto-mode.md)。普通文件读写、非危险命令、公网标准端口 HTTPS 通常直接放行；危险命令、受保护路径、本机或内网取页仍需审批。未配置分类器不代表所有未知调用都会转给客户端。
 - 其他策略（例如 `untrusted`）：使用 `ask` 权限模式，需要确认的工具都会发给客户端审批。哪些工具需要确认，取决于 dcl 的[权限规则](./permissions.md)。
+
+### 直接选择权限模式 {#mode}
+
+`thread/start`、`thread/resume`、`thread/fork`、`thread/settings/update` 和 `turn/start` 都可以带 `permissionMode`，值为 `ask`、`accept-edits`、`plan`、`auto`、`dont-ask` 或 `bypass`：
+
+```json
+{"id":8,"method":"thread/settings/update","params":{"threadId":"THREAD_ID","permissionMode":"plan"}}
+```
+
+- 同一请求里 `permissionMode` 优先于 `approvalPolicy`。分开发送时以最后一次为准，所以只发 `approvalPolicy` 会取消之前选的模式。
+- `thread/start`、`thread/resume`、`thread/fork` 的响应和 `thread/settings/updated` 通知都带 `permissionMode`，即实际生效的模式。计划获批后，它会变成批准时选定的模式。
+- 未知的模式返回 `-32600`，设置不变。服务以 `--permission-mode` 启动时，`permissionMode/list` 只列这一个模式，选择其他模式也会返回 `-32600`。
+- 选择的模式不写入会话。服务重启后恢复线程时要重新发送，否则按审批策略决定。
 
 文件工具的审批请求为 `item/fileChange/requestApproval`，其他工具为 `item/commandExecution/requestApproval`。用原请求 `id` 回复，例如 `{"id":7,"result":{"decision":"accept"}}` 只允许这一次。`acceptForSession` 尝试添加会话规则：
 
