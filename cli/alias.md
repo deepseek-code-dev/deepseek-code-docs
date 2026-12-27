@@ -43,7 +43,7 @@
 
 ## 示例：用 deepseek-browser-use 检查网页
 
-[deepseek-browser-use](https://github.com/litongjava/deepseek-browser-use) 是让模型用 `dsb` 命令操作浏览器的技能。每个项目的网址和检查步骤不同，适合存成别名。
+[deepseek-browser-use](https://github.com/deepseek-code-dev/deepseek-browser-use) 是让模型用 `dsb` 命令操作浏览器的技能。每个项目的网址和检查步骤不同，适合存成别名。
 
 先用 `dcl skills state deepseek-browser-use` 确认模型能使用这个技能（`user`、`name-only` 或 `always`）。没有安装时，把仓库里的技能目录放到[数据目录](./data-directory.md)的 `skills/deepseek-browser-use/`，里面要有 `SKILL.md`。`dsb` 命令和后端的安装方法在技能的 `references/setup.md` 里。
 
