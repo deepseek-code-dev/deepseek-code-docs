@@ -2,7 +2,7 @@
 
 **Discord 不是 `dcl im run` 的内置渠道。** 接入时要同时运行 `dc-server` 和 `dsh-im`：前者负责会话、模型和工具，后者连接 Discord、接收消息并发回回复。不需要启动交互式 `dcl`，也不需要把 `dc-server` 暴露到公网。
 
-[微信、飞书、Lark、钉钉、Telegram、Slack 和 QQ](./im.md) 可用内置渠道。需要 Discord、WhatsApp（Baileys）、Matrix、iMessage、企业微信、企业微信应用或 Email 时，可使用 [litongjava/dsh-im](https://github.com/litongjava/dsh-im) 的 `deepseek-code` 后端。以下用 Discord 说明接入过程，另附 QQ 独立启动方法。
+[微信、飞书、Lark、钉钉、Telegram、Slack、QQ 和 HuLa](./im.md) 可用内置渠道。需要 Discord、WhatsApp（Baileys）、Matrix、iMessage、企业微信、企业微信应用或 Email 时，可使用 [litongjava/dsh-im](https://github.com/litongjava/dsh-im) 的 `deepseek-code` 后端。以下用 Discord 说明接入过程，另附 QQ 独立启动方法。
 
 ## 1. 准备适配器，选择启动方式
 

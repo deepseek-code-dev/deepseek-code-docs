@@ -39,7 +39,8 @@ features:
 ## 选择你的阅读路线
 
 - **我使用桌面客户端**：从 [Desktop 项目介绍](./desktop/guide/overview.md) 开始，再看[安装客户端](./desktop/guide/installation.md)和[首次使用](./desktop/guide/usage.md)。
-- **我用浏览器或多台设备访问**：查看[启动服务器](./desktop/guide/web-and-mobile.md#启动服务器)和[多人账号](./desktop/guide/accounts.md)。
+- **我只想在浏览器里处理几个文本文件**：用[独立网页版 dc-web](./desktop/guide/dc-web.md)，不用安装客户端或启动 `dc-server`。
+- **我想用手机接着做电脑上的项目**：查看[启动服务器](./desktop/guide/web-and-mobile.md#启动服务器)、[多人账号](./desktop/guide/accounts.md)和[手机操作](./desktop/guide/web-and-mobile.md#在手机上使用)。
 - **我在终端或自动化脚本里使用**：阅读 [dcl 概览](./cli/index.md)、[安装与构建](./cli/install.md)和[非交互模式](./cli/non-interactive.md)。
 - **我在路由器或小设备上使用**：阅读 [DCLite 概览](./dclite/index.md)和[协议与供应商配置](./dclite/providers.md)。
 - **我要给代理或队员分派任务**：启用内置的 [task-template](./cli/skills.md#task-template)，写清改动范围、验证方法和交付要求。

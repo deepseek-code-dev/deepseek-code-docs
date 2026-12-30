@@ -68,6 +68,7 @@ export default defineConfig({
         { text: '首次使用', link: '/desktop/guide/usage' },
         { text: '从源码运行', link: '/desktop/guide/quick-start' },
         { text: '在浏览器和手机上使用', link: '/desktop/guide/web-and-mobile' },
+        { text: '独立网页版 dc-web（WebAssembly）', link: '/desktop/guide/dc-web' },
         { text: '多人账号', link: '/desktop/guide/accounts' },
         { text: '自建远程中继服务（Cloudflare）', link: '/desktop/guide/remote-server' },
         { text: '远程 MCP 端点', link: '/desktop/guide/remote-mcp' }
@@ -161,6 +162,7 @@ export default defineConfig({
           { text: '桌面操作与截图', link: '/cli/computer-use' },
           { text: '! 命令模式', link: '/cli/shell-mode' },
           { text: '@ 引用文件', link: '/cli/file-mentions' },
+          { text: '本地语音识别与远程转写', link: '/cli/voice' },
           { text: '图片', link: '/cli/images' },
           { text: '本地 OCR', link: '/cli/ocr' },
           { text: '生成和编辑图片', link: '/cli/image-generation' },
@@ -220,6 +222,7 @@ export default defineConfig({
           { text: '接入 Telegram', link: '/cli/im-telegram' },
           { text: '接入 Slack', link: '/cli/im-slack' },
           { text: '接入 QQ', link: '/cli/im-qq' },
+          { text: '接入 HuLa', link: '/cli/im-hula' },
           { text: '通过 dsh-im 扩展其余渠道', link: '/cli/im-dsh-im' }
         ] },
         { text: '协作', items: [

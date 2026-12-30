@@ -189,7 +189,7 @@ ffprobe -version
 
 仍无法解码时，检查文件能否播放及执行端的 `PATH`。普通抽样解码限时 30 秒，[逐帧扫描](./file-mentions.md#video-scan)限时 50 秒、最多 20 万帧。超限请用 [Read 选短片段](./tools.md#read-media)。
 
-看到 `Audio not sent` 时，检查模型和接口能否接收音频。不能直接听时，可以[配置语音转写](./file-mentions.md#audio)。看到 `Audio transcription failed` 时，检查转写接口和凭据，或缩短片段。
+看到 `Audio not sent` 时，检查模型和接口能否接收音频。不能直接听时，可以[配置语音转写](./file-mentions.md#audio)。看到 `Audio transcription failed` 时，用 `dcl services voice` 确认转写方式。本地模式检查[模型文件和录音](./voice.md#排查问题)，远程模式检查转写地址、凭据和片段长度。
 
 ## 图片请求与终端文字显示
 

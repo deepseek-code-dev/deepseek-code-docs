@@ -20,7 +20,7 @@ dcl im run
 
 ## 2. 管理监听进程与访问范围
 
-`dcl im run` 可以先启动再登录。微信、Telegram、Slack、QQ 约每 2 秒检查一次账号变化，连接还需要时间。飞书、Lark 新增账号后重启监听。
+`dcl im run` 可以先启动再登录。微信、Telegram、Slack、QQ、[HuLa](./im-hula.md) 正常时约每 2 秒检查一次账号变化，连接还需要时间。飞书、Lark 新增账号后重启监听。
 
 ```bash
 dcl im run --workspace "/path/to/project" --model "模型 ID"
@@ -50,7 +50,7 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 }
 ```
 
-- `allowed_senders` 按**渠道**匹配发送者 ID。缺项或空列表不限制该渠道，默认不设名单。群聊默认还检查渠道是否把消息标记为提及机器人。开放给他人前先限制平台可用范围和发送者。
+- `allowed_senders` 按**渠道**匹配发送者 ID。缺项或空列表表示不额外限制，不能放宽渠道本身的规则。例如 HuLa 只处理创建者的消息。群聊默认还检查渠道是否把消息标记为提及机器人。开放给他人前先限制平台可用范围和发送者。
 - `strict_account_isolation` 默认开启。`/list` 和 `/switch` 按**渠道和机器人账号**区分归属，不按发消息的人区分。同一机器人的多个使用者不是独立租户。`/resume` 还可访问没有 IM 归属的本地会话，不能用它隔离本机资料。
 - `account_policies` 按 `渠道:账号ID` 设置。账号默认工作区优先于全局值。非空的 `allowed_workspace_roots` 限制 `/workspace` 选择范围，不是工具沙箱，也不限制 `/resume`。需要互不信任的用户隔离时，不要共用监听环境。
 
@@ -85,19 +85,20 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 
 机器人指令结果和提示跟随 `dcl` 的界面语言；在 `/config` 修改后重启监听生效。未设置时跟随系统语言。
 
-新会话使用 [Auto 权限模式](./permissions.md)，用 `/permissions` 修改。Auto 没有配置分类器，或分类器无法判断时，会在聊天里请你审批。`bypass` 会让此聊天中能给机器人发消息的人不经审批使用工具，多人群里不要选。10 分钟内没有回复的审批自动拒绝；等待审批时仍可发送 `/cancel` 等指令。Telegram 和 Slack 支持原生按钮；微信、飞书、Lark、QQ 按编号回复：
+新会话使用 [Auto 权限模式](./permissions.md)，用 `/permissions` 修改。Auto 没有配置分类器，或分类器无法判断时，会在聊天里请你审批。`bypass` 会让此聊天中能给机器人发消息的人不经审批使用工具，多人群里不要选。10 分钟内没有回复的审批自动拒绝；等待审批时仍可发送 `/cancel` 等指令。Telegram 和 Slack 支持原生按钮；微信、飞书、Lark、QQ、HuLa 按编号回复：
 
 - `1`、`y`、`允许`：只允许这一次。
 - `2`、`n`、`拒绝`：拒绝这一次。
 - `3`、`all`、`始终允许`：在当前监听进程内，自动批准**同一会话**之后交给 IM 的所有工具审批，不限当前工具。不要在多人共用的会话里轻易选择。用 `/permissions` 重新设置模式即可取消。
 
-## 4. 配置其他内置渠道（飞书 / Lark / 钉钉 / Telegram / Slack / QQ）
+## 4. 配置其他内置渠道 {#_4-配置其他内置渠道-飞书-lark-钉钉-telegram-slack-qq}
 
 - [国内飞书](./im-feishu.md)和[国际 Lark](./im-lark.md)：各用自己的应用凭证，CLI 使用长连接，需发布事件订阅。
 - [钉钉](./im-dingtalk.md)：企业内部机器人可向指定员工或群推送文字和附件；自定义 Webhook 只能向固定群发文字。`dcl im run` 不建立钉钉入站长连接。
 - [Telegram](./im-telegram.md)：Bot API 长轮询，支持收发附件和接收相册。
 - [Slack](./im-slack.md)：Socket Mode，无需公网回调地址。接收文件需要 `files:read`，发送需要 `files:write`。
 - [QQ](./im-qq.md)：扫码或应用凭证连接消息网关，支持私聊和群聊附件，无需公网回调地址。
+- [HuLa](./im-hula.md)：轮询自建 `tio-chat-server` 的机器人接口。只处理创建者私聊、授权群内的提及或回复，仅支持文字。
 
 凭据不必写在命令行参数里：登录命令会读取本渠道自己的环境变量。写成参数时，其他本机进程可能看到它。
 
@@ -109,6 +110,7 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 | QQ（应用凭证登录） | `DCL_IM_QQ_APP_SECRET` | `--app-secret` |
 | Telegram | `DCL_IM_TELEGRAM_TOKEN` | `--token` |
 | Slack | `DCL_IM_SLACK_TOKEN`、`DCL_IM_SLACK_APP_TOKEN` | `--token`、`--app-token` |
+| HuLa | `DCL_IM_HULA_TOKEN` | `--token`，另外用 `--server` 指定服务器地址 |
 
 `dcl im rename 渠道 账号ID "备注"` 修改显示名；`dcl im disconnect 渠道 --account 账号ID` 移除一个登录，**省略 `--account` 会移除该渠道全部账号**。
 
@@ -119,7 +121,7 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 附件保存到 `<数据目录>/cache/tool-outputs/im-inbound`。下载成功不代表模型能识别内容：
 
 - 图片按模型视觉能力、可用的 OCR 和输入预算处理。
-- 音频由支持原生音频的模型处理，或用 `dcl voice-config` 已配置的服务转写，否则只提供本地路径。
+- 音频由支持原生音频的模型处理，或用 `dcl voice-config` 配置的[本地模型或远程服务](./voice.md)转写，否则只提供本地路径。
 - 视频和其他文件提供本地路径。
 
 ## 5. 用 ImNotify 主动推送

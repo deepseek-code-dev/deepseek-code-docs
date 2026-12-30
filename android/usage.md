@@ -6,6 +6,8 @@
 
 本机模式指引擎和工具运行在手机上；模型服务由你配置的供应商提供。联网要求取决于模型服务和软件仓库的位置。
 
+在[底部导航](../desktop/guide/web-and-mobile.md#phone-navigation)点**运行中**可以回到还在生成回复的会话。要用语音输入，先在本机模式打开**设置 → 服务与团队 → 语音转写**，按[本地识别步骤](../desktop/configuration/services.md#语音转写)下载模型。录音需要系统授权和支持录音的 WebView。这里指 Android 应用，不是 [Termux 中的 dcl](../cli/android.md)。
+
 ## 打开 Ubuntu 终端
 
 在右侧面板选择**终端**。打开面板时会创建终端，也可以点加号新建。运行：

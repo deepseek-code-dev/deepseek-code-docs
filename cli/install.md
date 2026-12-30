@@ -38,6 +38,7 @@ curl -fsSL https://deepseek-code.dev/install.sh | DCL_VERSION=v1.0.0 DCL_INSTALL
 ### 环境要求
 
 - Rust 稳定版工具链（`cargo`、`rustc`）。
+- 构建[本地语音识别](./voice.md)需要 C++ 编译器、CMake 和 libclang。模型在首次配置时下载，不随编译下载。
 - Linux 需要 C/C++ 编译和链接工具以及系统开发库（Debian/Ubuntu 包名）：
   - `pkg-config`。
   - `libasound2-dev`：`dcl voice` 的麦克风采集（`cpal`）。
@@ -48,7 +49,7 @@ curl -fsSL https://deepseek-code.dev/install.sh | DCL_VERSION=v1.0.0 DCL_INSTALL
 在 Debian 或 Ubuntu 上，构建前执行：
 
 ```bash
-sudo apt install build-essential pkg-config libasound2-dev libxdo-dev
+sudo apt install build-essential cmake libclang-dev pkg-config libasound2-dev libxdo-dev
 ```
 
 ### 构建

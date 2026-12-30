@@ -44,4 +44,5 @@
 - [接入钉钉（DingTalk）](../../cli/im-dingtalk.md)
 - [接入 Slack](../../cli/im-slack.md)
 - [接入 QQ](../../cli/im-qq.md)
+- [通过 dcl 接入 HuLa](../../cli/im-hula.md)
 - [通过 `dsh-im` 扩展其余渠道](../../cli/im-dsh-im.md)
