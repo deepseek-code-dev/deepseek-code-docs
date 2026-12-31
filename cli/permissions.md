@@ -231,7 +231,7 @@ dcl --permission-mode ask --allowed-tools "Bash(npm test)" --disallowed-tools "R
 - `Python(*)`、`Node(*)` 和裸工具名都等价于放行任意代码；`Python(import *)`、`Node(const *)` 之类的窄规则只按字符串前缀匹配。`Node(const *)` 只限制源码开头，不能约束后续语句、解释器或 `env`。只在你确实信任这个会话时使用。
 - 代码中常见的括号、`;`、`$` 不会像 Bash 复合命令那样自动降级为询问；两种规则的粒度实际上就是“放行/不放行”。`Bash(node:*)` 和 `Node(*)` 是不同工具，互不代替。
 - 真正的隔离靠[沙箱](./sandbox.md)和权限模式，不能把代码规则当代码审查。`Node` 不在只读工具名单中，也不获得自动编辑授权。
-- Plan 拒绝 Python 和 Node，显式放行（包括 `Node(*)`）也不能覆盖。Auto 下未预先授权的调用走分类器或人工确认，不等同于 Bash；Deny/Ask 规则优先于放行，Hook 与按有效输入复核继续生效。
+- Plan 拒绝 Python 和 Node，显式放行（包括 `Node(*)`）也不能覆盖。Auto 下直接放行，不需要审批；想逐次确认时加 Ask 规则。Deny/Ask 规则优先于放行，Hook 与按有效输入复核继续生效。
 
 ## 受保护的编辑路径 {#始终需要确认的位置}
 

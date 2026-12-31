@@ -93,10 +93,33 @@ await app.getScreenshot();
 
 若能看到窗口但控件数为零，检查 `notes`。提示 PID 未注册时，核对 Chrome 和 DCL 是否使用同一用户会话的辅助功能总线；选中相同的 X11 显示器并不能保证这一点。窗口归属不唯一时先重新核对 PID 和窗口 ID，不要猜坐标点击。此时结果会自动附上窗口截图，可接着用 `await app.clickScreenshot([x, y])` 点击图中位置。操作后读回目标控件或网页结果，不能只看 `delivered`。
 
+### Linux：打开浏览器并一次完成多步 {#linux-browser}
+
+有些网站不接受带调试端口的浏览器。这时可以让 Computer Use 打开一个普通 Chrome，用类似 Playwright 的写法操作，多个步骤放在一次调用里：
+
+```js
+var app = await cua.openBrowser({ profile: 'work', url: 'https://example.com/login' });
+await app.getByLabel('Email').fill('demo@example.com');
+await app.getByRole('button', { name: '下一步' }).click();
+await app.waitForURL('/welcome');
+return await app.getByRole('heading').first().textContent();
+```
+
+- **profile**：和 Browser 工具、`browser-use` 命令共用同一批持久 profile，登录状态相通。同一个 profile 同时只能由一方使用，被占用时报 `PROFILE_BUSY`。该 profile 的窗口已由 Computer Use 打开时直接复用，dcl 退出或重启后窗口仍保留。
+- **默认 profile**：在用户配置 `~/.deepseek-code/config/settings.json` 中设置，未设置时用 `default`。项目配置不能指定。
+
+  ```json
+  { "computerUse": { "browser": { "profile": "work" } } }
+  ```
+
+- **定位**：`getByRole`、`getByLabel`、`getByText` 会等到唯一、可见、可用的控件再操作，输入只发送一次。找不到或匹配多个时，报错会列出候选控件。默认只在网页里找，`scope:'window'` 才包括工具栏和浏览器弹窗。
+- **与 Playwright 的区别**：它读的是辅助功能控件树，没有 CSS 选择器，也不能在网页里执行 JavaScript。需要这些时用 Browser 工具。
+- **密码**：`fill` 不填密码，用 [Vault](./vault.md#desktop-apps) 填写。
+
 ### Linux：激活窗口、键盘与密码 {#linux-input}
 
 - **操作前自动激活窗口**：点击、滚动、拖拽和键盘输入会先把目标窗口切到前台，不需要另外用 `xdotool` 或 `wmctrl`。窗口未获得焦点（例如同一应用还开着对话框）或操作点仍被遮挡时拒绝操作。
-- **键盘**：`typeText` 向当前焦点控件输入文字，支持中文，`\n` 是回车，一次最多 2000 个字符。`pressKey` 按单个键或组合键，例如 `Ctrl+C`。窗口中途失去焦点就停止，并说明已输入多少。`Alt+Tab`、`Super+…` 等桌面快捷键会被拒绝。较长的文字优先用 `setValue` 写入可编辑控件。
+- **键盘**：`typeText` 向当前焦点控件输入文字，支持中文，`\n` 是回车，一次最多 2000 个字符。`pressKey` 按单个键或组合键，例如 `Ctrl+C`。窗口中途失去焦点就停止，并说明已输入多少。你正按着鼠标键或 Ctrl、Shift 等键时，会等最多 1.5 秒，仍未松开才停止并说明原因。`Alt+Tab`、`Super+…` 等桌面快捷键会被拒绝。较长的文字优先用 `setValue` 写入可编辑控件。
 - **终端内容**：终端运行在 tmux 里时，用 Bash 执行 `tmux capture-pane -p` 读文字最省。没有 tmux 时，可从控件树读取终端文字（需要终端程序支持辅助功能），否则看截图。
 - **密码**：可以用 Vault 凭据填写桌面应用的密码框，见[桌面应用](./vault.md#desktop-apps)。
 

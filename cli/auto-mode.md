@@ -8,9 +8,9 @@
 
 - **直接放行**：只读工具、普通文件编辑、未命中[危险规则](./dangerous-commands.md)的 Bash / PowerShell、`TodoWrite`、`TaskCreate`、`TaskUpdate`、只读 MCP 和 `GitHub` 操作、`Config` 读取、`Agent`、`team`、`SendMessage`、`TaskStop`。`WebFetch` 访问公网标准端口 HTTPS 通常直接放行。沙箱代理也允许这类连接超出允许列表，但仍执行[沙箱拒绝列表](./sandbox.md#网络)。
 - **人工确认**：危险 Shell 命令、[受保护路径编辑](./permissions.md#始终需要确认的位置)、本机或内网 `WebFetch`、非只读 MCP、`GitHub` 和 `Config` 写入、`CronCreate`、`CronDelete`、`ScheduleWakeup`。MCP 是否只读由服务元数据决定，`node_repl` 不算只读。
-- **交给分类器**：未归类的工具（例如未授权的 `Python`）、未预先放行的公网 HTTP 或非默认端口 HTTPS `WebFetch`，以及沙箱代理需要判断的其他连接（包括本机、内网、明文或其他端口）。`WebFetch` 真正发出明文请求前还需[单独授权](./web-fetch.md#明文-http-的四档授权)。
+- **交给分类器**：未归类的工具、未预先放行的公网 HTTP 或非默认端口 HTTPS `WebFetch`，以及沙箱代理需要判断的其他连接（包括本机、内网、明文或其他端口）。`WebFetch` 真正发出明文请求前还需[单独授权](./web-fetch.md#明文-http-的四档授权)。
 
-未命中危险规则不代表脚本已经审计。用 Bash 运行 `python`、`awk` 或其他脚本仍按 Shell 判断，和直接调用 `Python` 工具不同。Auto 不采用针对 Bash、PowerShell、Browser、SSH、Agent、Task 或 team 的整类或带通配符的宽泛放行规则；危险 Shell 命令即使匹配具体放行规则仍须确认。
+未命中危险规则不代表脚本已经审计。用 Bash 运行 `python`、`awk` 或其他脚本仍按 Shell 判断，直接调用 `Python`、`Node` 工具则直接放行，不经过分类器，`Confirm` 和 `Deny` 规则仍然有效。Auto 不采用针对 Bash、PowerShell、Browser、SSH、Agent、Task 或 team 的整类或带通配符的宽泛放行规则；危险 Shell 命令即使匹配具体放行规则仍须确认。
 
 在 Shell 中运行 `gh` 与直接调用 `GitHub` 的审批不同，见[GitHub 写入规则](./permissions.md#github-工具与-bash-中的-gh-怎么选)。
 
