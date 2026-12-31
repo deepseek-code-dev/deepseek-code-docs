@@ -111,6 +111,8 @@ return (reply.result ?? []).map(symbol => symbol.name);
 
 React 的 JSX/TSX 由 TypeScript 语言服务器负责。
 
+TypeScript 固定安装 6.x：7.x 不再带 `tsserver.js`，语言服务器无法启动。旧版 dcl 装到 7.x 时会显示为未安装，重新执行一次安装命令即可。
+
 Vue 使用 2.x 版本的语言服务器：3.x 只能通过 TypeScript 服务器插件工作，普通 LSP 客户端用不了。dcl 会自动传入它需要的 TypeScript 路径。
 
 ## 一键安装：`/lsp install <语言>`
@@ -118,7 +120,7 @@ Vue 使用 2.x 版本的语言服务器：3.x 只能通过 TypeScript 服务器�
 ```text
 ❯ /lsp install typescript
 Install typescript-language-server for TypeScript/JavaScript?
-  This installs typescript and typescript-language-server from npm.
+  This installs typescript@6 and typescript-language-server from npm.
   Location: ~/.deepseek-code/resources/lsp
 Continue? [y/N] y
 Installing typescript-language-server for TypeScript/JavaScript... (Ctrl+C to cancel)
