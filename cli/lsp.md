@@ -91,8 +91,8 @@ return (reply.result ?? []).map(symbol => symbol.name);
 | `DEEPSEEK_CODE_LSP_MIN_FREE_MB` | `512` | Linux 可用内存或 cgroup 剩余额度低于此值时回收空闲服务，单位 MiB，0–1048576，0 关闭此检查 |
 
 - **找到 Rust 命令却启动失败**：在项目目录运行 `rust-analyzer --version`、`rustup show active-toolchain` 和 `rustup which rust-analyzer`。若当前工具链缺组件，用 `/lsp install rust`。若 `rustup which` 指向的程序能运行而 `PATH` 中的同名程序失败，检查 `PATH` 顺序及启动 dcl 时的 Rust 工具链环境。
-- **内存不足或索引拖慢构建**：先看 `/lsp status` 的 `RSS` 和 `low memory`，按需降低服务器上限或缩短空闲时间。dcl 默认给 `rust-analyzer` 设置 `numThreads: 2`、`cachePriming.numThreads: 1`，另用 `cargo.extraEnv.CARGO_BUILD_JOBS: "1"` 限制它启动的 Cargo，不改变你在终端运行的 Cargo。默认关闭构建脚本、过程宏和保存时检查；需要这些功能时可在插件的 `initializationOptions` 中显式配置。显式配置会替代整组默认选项。
-- **查到一半断开或超时**：先看错误里的启动或内存提示，再核对服务端路径和项目配置。查询默认超时 30 秒。若服务端报告文件在查询中发生变化（`ContentModified`），dcl 会在原时限内重读并重试一次；仍失败时等文件稳定后再查。
+- **内存不足或索引拖慢构建**：先看 `/lsp status` 的 `RSS` 和 `low memory`，按需降低服务器上限或缩短空闲时间。dcl 默认给 `rust-analyzer` 设置 `numThreads: 2`，另用 `cargo.extraEnv.CARGO_BUILD_JOBS: "1"` 限制它启动的 Cargo，不改变你在终端运行的 Cargo。默认关闭构建脚本、过程宏和保存时检查；需要这些功能时可在插件的 `initializationOptions` 中显式配置。显式配置会替代整组默认选项。由查引用、查实现、查调用方或搜索工作区符号启动 `rust-analyzer` 时，若内存充足，dcl 会先用四分之一的 CPU 线程（最多 4 个）并行预热，缩短首次查询；跳转定义等查询不预热，占用内存较少。
+- **查到一半断开或超时**：先看错误里的启动或内存提示，再核对服务端路径和项目配置。查询默认超时 30 秒，`rust-analyzer` 的上述四类全项目查询为 90 秒。若服务端报告文件在查询中发生变化（`ContentModified`），dcl 会在原时限内重读并重试一次；仍失败时等文件稳定后再查。
 
 ## 支持的语言
 
