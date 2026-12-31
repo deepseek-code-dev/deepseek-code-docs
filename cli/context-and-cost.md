@@ -54,7 +54,7 @@
 2. 最近请求的提供商和模型仍与当前一致，并且有缓存读取或写入用量。
 3. 从最近请求开始计时，DeepSeek 按 1 小时估算有效期，其他提供商按 5 分钟。分别从到期前约 6 分钟、1 分钟开始尝试；只剩 10 秒或已过期时不再启动。休眠错过时机或刚恢复尚未继续的会话不会补做。
 
-状态栏显示 `Idle compacting…` 时可继续打字，不丢草稿。按 `Enter` 提交新消息会取消尚未完成的压缩，优先用原上下文发消息；已完成则显示 `Idle conversation compacted` 并使用新上下文。取消或失败后，等下一轮结束才再尝试。
+输入框上方显示 `Compacting idle conversation… (12s)` 和大致用量时可继续打字，不丢草稿。按 `Enter` 提交新消息会取消尚未完成的压缩，优先用原上下文发消息；已完成则显示 `Idle conversation compacted` 并使用新上下文。取消或失败后，等下一轮结束才再尝试。
 
 只关空闲压缩：在 `/config` 的 **Config** 页将 **Idle compaction** 改为 `off`，或在数据目录的 `config/settings.json` 设置 `"idleCompaction": false`。
 
