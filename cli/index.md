@@ -128,6 +128,7 @@ dcl -p "只读 README，概括安装步骤"  # 配好模型后执行一次
 - `dcl services status` 查看服务，`dcl services team-sync` 和 `dcl services voice` 查看对应配置。
 - `dcl cron create <UTC计划> <提示词> --description <说明>` 只保存定时文本生成任务。用 `dcl cron list` 或 `dcl cron get <ID>` 查询，`dcl cron delete <ID>` 删除。`dcl cron host --provider <ID> --model <模型>` 前台执行，`dcl cron stop` 停止。会调用模型但不执行工具，与[会话内定时任务](./scheduling.md)不同。
 - `dcl voice-config local` 安装本地 Whisper，`dcl voice --push-to-talk` 录一段，或用 `dcl voice --file speech.wav` 转写文件。加 `--send` 才会把文字发给聊天模型。语言、连续录音和远程接口见[本地语音识别与远程转写](./voice.md)。
+- `dcl phone setup` 准备语音文件，`dcl phone add` 把电话号码接到项目，再由 `dcl im run` 接听。呼入和呼出都会保存为会话，见[接听和拨打电话](./phone.md)。
 :::
 
 ## 恢复会话

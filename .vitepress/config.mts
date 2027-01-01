@@ -163,6 +163,7 @@ export default defineConfig({
           { text: '! 命令模式', link: '/cli/shell-mode' },
           { text: '@ 引用文件', link: '/cli/file-mentions' },
           { text: '本地语音识别与远程转写', link: '/cli/voice' },
+          { text: '接听和拨打电话', link: '/cli/phone' },
           { text: '图片', link: '/cli/images' },
           { text: '本地 OCR', link: '/cli/ocr' },
           { text: '生成和编辑图片', link: '/cli/image-generation' },
