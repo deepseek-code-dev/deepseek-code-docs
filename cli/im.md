@@ -125,8 +125,8 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 1. 在 Discord 选 **Add a Server → Create My Own → For me and my friends**，阅读并同意社区准则后创建测试服务器，不发邀请。可以使用默认的文字频道和普通语音频道。在文字频道顶部选 **Threads → Create Thread**，填写线程名，不勾选 **Private Thread**，发一条无敏感内容的消息完成创建。公开线程对能访问父频道的成员可见。
 2. 在 [Discord Developer Portal](https://discord.com/developers/applications) 点击 **New Application**，填写应用名，阅读并同意开发者服务条款和开发者政策后创建。新应用已有 **Bot** 页面。保持 **Interactions Endpoint URL** 为空，让按钮事件也走 Gateway。
 3. 在 **Installation → Install Link** 选 **None** 并保存，再到 **Bot** 关闭 **Public Bot**。在 **Privileged Gateway Intents** 开启 **Message Content Intent** 并保存。语音版自动请求普通的 `GUILD_VOICE_STATES`，无需开启成员或在线状态特权 Intent。
-4. 在 **OAuth2 → URL Generator** 的 **Scopes** 只选 `bot`。文字需要 **View Channels**、**Send Messages**、**Send Messages in Threads**、**Attach Files**、**Read Message History**（`274878008320`）。语音再加 **Connect**（共 `274879056896`）。不要选 Administrator、Speak 或创建线程权限。
-5. 用应用所有者账号打开生成的链接，选刚建的服务器，核对权限后点 **Authorize**。创建应用和授权时都可能要求本人完成人机验证。看到成功提示后，在服务器成员列表确认机器人带有 **APP** 标记。登录监听前显示离线是正常的。检查频道权限有没有覆盖角色权限：机器人要能在父频道发公告、在线程发消息，并能连接语音频道。
+4. 在 **OAuth2 → URL Generator** 的 **Scopes** 只选 `bot`。文字需要 **View Channels**、**Send Messages**、**Send Messages in Threads**、**Attach Files**、**Read Message History**（`274878008320`）。语音再加 **Connect** 和 **Create Public Threads**（共 `309238795264`），后者让机器人在 `join` 时自动建线程。不要选 Administrator 或 Speak。
+5. 用应用所有者账号打开生成的链接，选刚建的服务器，核对权限后点 **Authorize**。创建应用和授权时都可能要求本人完成人机验证。机器人不能通过 `discord.gg` 邀请链接加入。把这种链接或 `/invite` 发给机器人，它会回复添加链接；添加者需要目标服务器的 **Manage Server** 权限，关闭 **Public Bot** 时只有应用所有者能添加。看到成功提示后，在服务器成员列表确认机器人带有 **APP** 标记。登录监听前显示离线是正常的。检查频道权限有没有覆盖角色权限：机器人要能在父频道发公告、在线程发消息，并能连接语音频道。
 
 #### 先限制发送者，再登录
 
@@ -152,12 +152,12 @@ dcl voice --file speech.wav
 
 在刚建的线程中输入 `@` 和机器人名。若出现两个同名候选，选择显示用户名和编号的成员，不选提示会通知整个角色的那一项。确认输入框属于线程而非父频道，发送 `@机器人 你好`，等收到正式回答再测语音。频道和线程里的每条消息都要明确提及机器人成员，只回复消息或手打名称不行。
 
-#### 在已有线程控制通话 {#discord-voice}
+#### 控制通话 {#discord-voice}
 
 1. 先征得所有参与者同意，确认大家都能看到父频道公告和线程文字。白名单用户本人进入语音频道，机器人不会自动加入。
-2. 在同一服务器的**已有文字线程**发送 `@机器人 join`。提及和小写命令之间留一个空格，不要附带频道名。机器人只加入发起人当前所在的语音频道，不接受私信、父频道或口头入会指令。
+2. 在同一服务器的文字频道或线程发送 `@机器人 join`，不要附带频道名。在频道里发送时，机器人会在这条消息下新建线程，并沿用该频道当前的会话；要带上已有会话，先在频道发 `@机器人 /resume <会话ID>`。机器人只加入发起人当前所在的语音频道，不接受私信或口头入会指令。
 3. 等父文字频道公开提示「正在录音和转写」、文件仅保存在本机及停止方法，再说一段话。公告失败会退出，不录音。机器人只听不说，线程里约每两秒更新一次按说话人区分的文字，停顿后定稿。
-4. 在同一线程发 `@机器人 leave` 停止。所有真人离开、连接超时或达到默认每通 60 分钟或 512 MiB 的上限时也会停止。机器人不会跟随换房或在重启后自动重入。
+4. 在同一线程或父频道发 `@机器人 leave` 停止。所有真人离开、连接超时或达到默认每通 60 分钟或 512 MiB 的上限时也会停止。机器人不会跟随换房或在重启后自动重入。
 
 通话用本机 TinyASR，不上传音频到转写服务。**线程文字对有权限的 Discord 成员可见，白名单不限制阅读。** 通话中在同一线程向机器人提问时，最近的定稿会随问题交给会话模型，可能是远程模型。发言本身不作为指令。
 
