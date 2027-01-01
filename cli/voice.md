@@ -1,6 +1,8 @@
 # 本地语音识别与远程转写
 
-用 `dcl voice` 把录音转成文字。想让录音留在本机，选本地 Whisper；已有兼容 OpenAI 的语音服务，可以[改用远程接口](#remote)。只想在聊天输入框里说话，见[桌面和手机应用的语音输入](../desktop/configuration/services.md#语音转写)。`dclite` 和独立网页版 `dc-web` 不提供这项功能。
+用 `dcl voice` 把录音转成文字。想让录音留在本机，选 TinyASR 或 Whisper；已有兼容 OpenAI 的语音服务，可以[改用远程接口](#remote)。只想在聊天输入框里说话，见[桌面和手机应用的语音输入](../desktop/configuration/services.md#语音转写)。`dclite` 和独立网页版 `dc-web` 不提供这项功能。
+
+[Discord 通话转写](./im.md#discord-voice)需要带 `discord-voice` 的监听程序和本机 TinyASR，不走远程转写接口。先运行 `dcl services voice` 检查共享配置，确认可以切换后用 `dcl voice-config local --model tinyasr --language auto` 准备模型。无需在监听机器上打开麦克风。
 
 ## 第一次使用本地识别
 
@@ -11,11 +13,11 @@ dcl voice-config local
 dcl voice --push-to-talk
 ```
 
-1. 第一个命令会从 Hugging Face 下载并校验约 190 MB 的多语言 Whisper Small 模型。安装成功后由本机 CPU 转写，不需要 API 密钥，也不需要保持联网。
+1. 首次配置本地识别时，默认下载并校验 TinyASR（约 75 MB）。省略 `--model` 会沿用已有的本地模型。要用 Whisper Small（约 190 MB），运行 `dcl voice-config local --model whisper`。安装成功后由本机 CPU 转写，不需要 API 密钥，也不需要保持联网。
 2. 看到 `Press Enter to record` 后按 `Enter`，说一句话，再按一次 `Enter` 停止并转写。**不用按住按键**。录音中按 `Ctrl+C` 可取消。
 3. 默认在终端输出含 `text` 字段的结果，不发给聊天模型。要把识别结果当作一条指令发送，才加 `--send`，例如 `dcl voice --push-to-talk --send`。这会直接发送文字，可能调用工具；想先校对时不要加这个参数。
 
-本地默认自动识别语言。短句识别不准时，按需执行下列一条命令。语言选项指定的是说话的语言，不会把内容翻译成另一种语言。
+本地默认自动识别语言。TinyASR 按停顿分段，每段在中文和英文中选一种，句内混说可能不准。短句识别不准时，按需执行下列一条命令。语言选项指定的是说话的语言，不会把内容翻译成另一种语言。
 
 ```bash
 dcl voice-config local --language zh
@@ -59,6 +61,6 @@ dcl voice --file meeting.m4a
 
 ## 排查问题
 
-- **模型下载失败或提示 `Missing or invalid local model`**：检查网络能否访问 Hugging Face、磁盘空间和数据目录，再运行 `dcl voice-config local`。模型文件位于数据目录下的 `resources/voice/ggml-small-q5_1.bin`，校验失败时会重新下载。
+- **模型下载失败或提示 `Missing or invalid local model`**：检查网络、磁盘空间和数据目录下的 `resources/voice/`。重新运行 `dcl voice-config local --model tinyasr` 或 `dcl voice-config local --model whisper`，复用已校验的文件。识别时不会自动补下载或切换到远程服务。
 - **提示 `No speech was recognized`**：检查默认录音设备和麦克风权限，确认录音不是静音或过短。用一段能正常播放的 WAV 测试，可区分录音和识别问题。
 - **提示 `Microphone mode requires interactive stdin`**：在交互终端录音，脚本中改用 `--file`。

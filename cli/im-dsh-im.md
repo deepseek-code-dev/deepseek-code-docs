@@ -1,8 +1,8 @@
 # 通过 `dsh-im` 扩展其余渠道
 
-**Discord 不是 `dcl im run` 的内置渠道。** 接入时要同时运行 `dc-server` 和 `dsh-im`：前者负责会话、模型和工具，后者连接 Discord、接收消息并发回回复。不需要启动交互式 `dcl`，也不需要把 `dc-server` 暴露到公网。
+只想用 Discord 收发消息或转写通话？请用[内置 Discord](./im.md#discord)，不需要 `dsh-im`。本文只介绍可选的外部适配器。它的权限、白名单和线程行为与内置渠道不同，不要让两者同时监听同一个机器人。
 
-[微信、飞书、Lark、钉钉、Telegram、Slack、QQ 和 HuLa](./im.md) 可用内置渠道。需要 Discord、WhatsApp（Baileys）、Matrix、iMessage、企业微信、企业微信应用或 Email 时，可使用 [litongjava/dsh-im](https://github.com/litongjava/dsh-im) 的 `deepseek-code` 后端。以下用 Discord 说明接入过程，另附 QQ 独立启动方法。
+[微信、飞书、Lark、钉钉、Telegram、Slack、Discord、QQ 和 HuLa](./im.md) 可用内置渠道。需要 WhatsApp（Baileys）、Matrix、iMessage、企业微信、企业微信应用或 Email 时，可使用 [litongjava/dsh-im](https://github.com/litongjava/dsh-im) 的 `deepseek-code` 后端。此时同时运行 `dc-server` 和 `dsh-im`：前者负责会话、模型和工具，后者收发消息。不需要启动交互式 `dcl`，也不需要把 `dc-server` 暴露到公网。以下用 Discord 举例，另附 QQ 独立启动方法。
 
 ## 1. 准备适配器，选择启动方式
 
@@ -59,6 +59,8 @@ node bin/dsh-im-standalone.mjs --check
 如果模型组数量也为 0，先检查 `dc-server` 所用数据目录中的模型配置。下文在终端二启动所选渠道，让它继承环境变量。`DCD_AUTH_TOKEN` 只用于访问 `dc-server`，不能拿它登录 Discord，也不要把 Discord Bot Token 填到这里。
 
 ## 3. 接入 Discord
+
+以下适配器会尝试自行创建公开线程。要在已有线程用 `@机器人 join` 转写通话，请改用[内置渠道的邀请权限和登录步骤](./im.md#discord)，不要照搬下图的权限。
 
 ### 配置机器人
 
