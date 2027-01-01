@@ -1,8 +1,8 @@
 # 本地语音识别与远程转写
 
-用 `dcl voice` 把录音转成文字。想让录音留在本机，选 TinyASR 或 Whisper；已有兼容 OpenAI 的语音服务，可以[改用远程接口](#remote)。只想在聊天输入框里说话，见[桌面和手机应用的语音输入](../desktop/configuration/services.md#语音转写)。`dclite` 和独立网页版 `dc-web` 不提供这项功能。
+用 `dcl voice` 把录音转成文字。想让录音留在本机，选 TinyASR、Whisper 或 Qwen3-ASR；已有兼容 OpenAI 的语音服务，可以[改用远程接口](#remote)。只想在聊天输入框里说话，见[桌面和手机应用的语音输入](../desktop/configuration/services.md#语音转写)。`dclite` 和独立网页版 `dc-web` 不提供这项功能。
 
-[Discord 通话转写](./im.md#discord-voice)需要带 `discord-voice` 的监听程序和本机 TinyASR，不走远程转写接口。先运行 `dcl services voice` 检查共享配置，确认可以切换后用 `dcl voice-config local --model tinyasr --language auto` 准备模型。无需在监听机器上打开麦克风。
+[Discord 通话转写](./im.md#discord-voice)需要带 `discord-voice` 的监听程序和本机 TinyASR，不走远程转写接口。先运行 `dcl services voice` 检查共享配置，确认可以切换后用 `dcl voice-config local --model tinyasr --language auto` 准备模型；改用 `--model qwen3-asr` 时，每句话停顿后由更准确的 Qwen3-ASR 写定稿。无需在监听机器上打开麦克风。
 
 ## 第一次使用本地识别
 
@@ -13,7 +13,7 @@ dcl voice-config local
 dcl voice --push-to-talk
 ```
 
-1. 首次配置本地识别时，默认下载并校验 TinyASR（约 75 MB）。省略 `--model` 会沿用已有的本地模型。要用 Whisper Small（约 190 MB），运行 `dcl voice-config local --model whisper`。安装成功后由本机 CPU 转写，不需要 API 密钥，也不需要保持联网。
+1. 首次配置本地识别时，默认下载并校验 TinyASR（约 75 MB）。省略 `--model` 会沿用已有的本地模型。要用 Whisper Small（约 190 MB），运行 `dcl voice-config local --model whisper`。要更准确，尤其是带口音的英文或通话记录，运行 `dcl voice-config local --model qwen3-asr`，下载约 925 MB，运行时约占 1.5 GB 内存。安装成功后由本机 CPU 转写，不需要 API 密钥，也不需要保持联网。
 2. 看到 `Press Enter to record` 后按 `Enter`，说一句话，再按一次 `Enter` 停止并转写。**不用按住按键**。录音中按 `Ctrl+C` 可取消。
 3. 默认在终端输出含 `text` 字段的结果，不发给聊天模型。要把识别结果当作一条指令发送，才加 `--send`，例如 `dcl voice --push-to-talk --send`。这会直接发送文字，可能调用工具；想先校对时不要加这个参数。
 
