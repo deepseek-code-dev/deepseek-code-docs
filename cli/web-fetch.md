@@ -35,7 +35,7 @@
 
 终端里显示为 `Fetch(https://...)`。网页文本中的长 Base64 数据会先折叠为一行占位符。需要原始响应正文时，可通过 `Bash` 运行 `curl -o page.html https://example.com/`。
 
-- **内容协商**：直接抓取时默认发送 `Accept: text/markdown, text/html, */*`。响应类型为 `text/markdown`（可带 `charset`）时按 Markdown 读取，HTML 则提取可读正文。
+- **内容协商**：直接抓取时默认发送 `Accept: text/markdown, text/html, */*`。响应类型为 `text/markdown`（可带 `charset`）时按 Markdown 读取，HTML 则提取可读正文。提取时保留标题层级、列表和代码块的缩进。页面按服务器或网页声明的编码解码，GBK 等非 UTF-8 网页也能正常读取。
 - **缓存与超时**：HTTPS 网页缓存 15 分钟，明文 HTTP 不进入共享缓存。网页上限 2 MiB，请求超时 **30 秒**（建连超时 **10 秒**），Jina Reader 超时 **30 秒**。
 - **PDF**：上限 20 MiB，优先提取文字，扫描页使用本地 OCR。超过 10 页时默认读取前 10 页，可传 `pages: "11-20"` 继续读。单次最多处理 50,000 个字符。
 - **协议与重定向**：没有匹配的明文授权时，公网 `http://` 先试 `https://`，不会静默回退到 HTTP。HTTPS 抓取可跟随同主机及跨主机公网重定向（最多 10 跳），但严格拦截公网跳转到本机/内网地址（防 SSRF）。仅支持 HTTP/HTTPS，`file://`、`ftp://` 等协议继续拒绝。
