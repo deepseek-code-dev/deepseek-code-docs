@@ -53,7 +53,7 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 
 - `dcl im allow` 管理 `allowed_senders`，不能放宽渠道本身的规则。例如 HuLa 只处理创建者的消息。群聊默认还检查渠道是否把消息标记为提及机器人。
 - `strict_account_isolation` 默认开启。`/list` 和 `/switch` 按**渠道和机器人账号**区分归属，不按发消息的人区分。同一机器人的多个使用者不是独立租户。`/resume` 还可访问没有 IM 归属的本地会话，不能用它隔离本机资料。
-- `account_policies` 按 `渠道:账号ID` 设置。账号默认工作区优先于全局值。非空的 `allowed_workspace_roots` 限制 `/workspace` 选择范围，不是工具沙箱，也不限制 `/resume`。需要互不信任的用户隔离时，不要共用监听环境。
+- `account_policies` 按 `渠道:账号ID` 设置。账号默认工作区优先于全局值。非空的 `allowed_workspace_roots` 限制 `/projects` 选择范围，不是工具沙箱，也不限制 `/resume`。需要互不信任的用户隔离时，不要共用监听环境。
 
 ## 3. 聊天指令与工具审批
 
@@ -73,8 +73,7 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 | `/skills [名称] [状态]` | 查看、搜索或设置技能：`off`、`user`、`name-only`、`user-only`、`always` |
 | `/mcp [名称] [状态]` | 查看或设置 MCP 服务器：`off`、`user`、`on-demand`、`user-only`；`/mcp 名称 reconnect` 重新连接 |
 | `/tools [名称] [状态]` | 查看、搜索或设置内置工具：`on`、`resident`、`on-demand`、`off` |
-| `/projects [编号\|名称]` | 列出仍存在的工程，最近使用的在前；发编号或名称切换，并在该工程新建会话。之后可用 `/resume` 继续那里以前的会话。临时目录和隐藏目录不列出 |
-| `/workspace [绝对路径]`、`/ws` | 不带参数查看；指定路径会在该目录新建会话。解析后必须是现有目录，不能是文件系统根目录 |
+| `/projects [编号\|名称\|绝对路径]` | 列出仍存在的工程，最近使用的在前；加编号、名称或绝对路径切换，并在该工程新建会话。之后可用 `/resume` 继续那里以前的会话。临时目录和隐藏目录不列出，但可以用绝对路径切换。旧名称 `/workspace`、`/ws` 仍可用 |
 | `/compact` | 压缩上下文 |
 | `/cancel`、`/stop` | 中断当前生成 |
 | `/restart` | 重启 `dcl im run`；其他宿主不一定支持 |
@@ -181,9 +180,9 @@ dcl voice --file speech.wav
 
 ### 用 Telegram、Slack、Discord、QQ 接收附件 {#inbound}
 
-运行 `dcl im run` 后，可以一次发一个或多个附件，说明文字可省略。监听先检查 `allowed_senders` 和群聊提及要求，再下载附件，不跟随重定向。每批只处理前 10 个，单件最多 200 MiB，合计最多 500 MiB；Telegram 只允许机器人下载 20 MB 以内的文件。连续 30 秒收不到数据算下载失败，超限或失败会提示。随附文字会保留，即使以 `/` 开头也不作为指令执行。
+运行 `dcl im run` 后，可以一次发一个或多个附件，说明文字可省略。监听先检查 `allowed_senders` 和群聊提及要求，再下载附件，不跟随重定向。每批只处理前 10 个，dcl 不限制文件大小，只在电脑剩余磁盘空间会低于 1 GiB 时拒收；平台自身有限制，例如 Telegram 只允许机器人下载 20 MB 以内的文件。连续 30 秒收不到数据算下载失败，超限或失败会提示。随附文字会保留，即使以 `/` 开头也不作为指令执行。
 
-附件保存到 `<数据目录>/cache/tool-outputs/im-inbound`。下载成功不代表模型能识别内容：
+附件保存到 `<数据目录>/data/im-attachments`。下载成功不代表模型能识别内容：
 
 - 图片按模型视觉能力、可用的 OCR 和输入预算处理。
 - 音频由支持原生音频的模型处理，或用 `dcl voice-config` 配置的[本地模型或远程服务](./voice.md)转写，否则只提供本地路径。
