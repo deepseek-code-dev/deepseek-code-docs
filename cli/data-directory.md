@@ -52,7 +52,7 @@ Linux 上可以显式开启[本地协调](./local-coordination.md)，再用 `dcl
 | `data/media/` | 会话引用的 [PDF 快照、录音和视频采样](#媒体快照与采样) |
 | `data/session-tasks/` | 旧版 `tasks/` 的会话任务数据库迁到这里；`projects/` 保存项目任务数据库 |
 | `data/workspaces/` | 应用托管的会话工作区 |
-| `data/im-attachments/` | 在聊天里发给机器人的附件 |
+| `data/im/<会话 ID>/attachments/` | 在聊天里发给机器人的附件 |
 | `data/pasted-images/` | 用 `Ctrl+V` 粘贴的图片 |
 | `memory/profile/MEMORY.md` | [用户画像](./memory.md#用户画像)正文；同目录的 Markdown 引用文件按需读取 |
 | `data/connections.sqlite` | [数据库工具](./database-tools.md)和 [SSH 工具](./ssh.md)保存的连接，其中的密码是明文 |
