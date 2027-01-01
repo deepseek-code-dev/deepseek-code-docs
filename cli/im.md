@@ -73,10 +73,11 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 | `/skills [名称] [状态]` | 查看、搜索或设置技能：`off`、`user`、`name-only`、`user-only`、`always` |
 | `/mcp [名称] [状态]` | 查看或设置 MCP 服务器：`off`、`user`、`on-demand`、`user-only`；`/mcp 名称 reconnect` 重新连接 |
 | `/tools [名称] [状态]` | 查看、搜索或设置内置工具：`on`、`resident`、`on-demand`、`off` |
+| `/projects [编号\|名称]` | 列出仍存在的工程，最近使用的在前；发编号或名称切换，并在该工程新建会话。之后可用 `/resume` 继续那里以前的会话。临时目录和隐藏目录不列出 |
 | `/workspace [绝对路径]`、`/ws` | 不带参数查看；指定路径会在该目录新建会话。解析后必须是现有目录，不能是文件系统根目录 |
 | `/compact` | 压缩上下文 |
 | `/cancel`、`/stop` | 中断当前生成 |
-| `/restart [--continue]` | 重启 `dcl im run`，加 `--continue` 请求重启后继续当前会话；其他宿主不一定支持 |
+| `/restart` | 重启 `dcl im run`；其他宿主不一定支持 |
 
 `/skills`、`/mcp`、`/tools` 的修改和终端面板写入同一份设置，**对所有会话生效**。列表每页 20 个，末尾加 `page 2` 翻页。指令多打、少打或打错一个字母时，机器人会提示正确的指令，不会把它发给模型。
 
@@ -180,7 +181,7 @@ dcl voice --file speech.wav
 
 ### 用 Telegram、Slack、Discord、QQ 接收附件 {#inbound}
 
-运行 `dcl im run` 后，可以一次发一个或多个附件，说明文字可省略。监听先检查 `allowed_senders` 和群聊提及要求，再下载附件，不跟随重定向。每批只处理前 10 个，单件最多 20 MiB，合计最多 50 MiB。超限或下载失败会提示。随附文字会保留，即使以 `/` 开头也不作为指令执行。
+运行 `dcl im run` 后，可以一次发一个或多个附件，说明文字可省略。监听先检查 `allowed_senders` 和群聊提及要求，再下载附件，不跟随重定向。每批只处理前 10 个，单件最多 200 MiB，合计最多 500 MiB；Telegram 只允许机器人下载 20 MB 以内的文件。连续 30 秒收不到数据算下载失败，超限或失败会提示。随附文字会保留，即使以 `/` 开头也不作为指令执行。
 
 附件保存到 `<数据目录>/cache/tool-outputs/im-inbound`。下载成功不代表模型能识别内容：
 
