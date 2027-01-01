@@ -93,7 +93,7 @@ await app.getScreenshot();
 
 若能看到窗口但控件数为零，检查 `notes`。提示 PID 未注册时，核对 Chrome 和 DCL 是否使用同一用户会话的辅助功能总线；选中相同的 X11 显示器并不能保证这一点。窗口归属不唯一时先重新核对 PID 和窗口 ID，不要猜坐标点击。此时结果会自动附上窗口截图，可接着用 `await app.clickScreenshot([x, y])` 点击图中位置。操作后读回目标控件或网页结果，不能只看 `delivered`。
 
-### Linux：打开浏览器并一次完成多步 {#linux-browser}
+### Linux 和 macOS：打开浏览器并一次完成多步 {#linux-browser}
 
 有些网站不接受带调试端口的浏览器。这时可以让 Computer Use 打开一个普通 Chrome，用类似 Playwright 的写法操作，多个步骤放在一次调用里：
 
@@ -114,6 +114,7 @@ return await app.getByRole('heading').first().textContent();
 
 - **定位**：`getByRole`、`getByLabel`、`getByText` 会等到唯一、可见、可用的控件再操作，输入只发送一次。找不到或匹配多个时，报错会列出候选控件。默认只在网页里找，`scope:'window'` 才包括工具栏和浏览器弹窗。
 - **与 Playwright 的区别**：它读的是辅助功能控件树，没有 CSS 选择器，也不能在网页里执行 JavaScript。需要这些时用 Browser 工具。
+- **macOS**：定位、`fill`、`click(index)` 和 `goto` 在其他窗口后面也能操作，不占用键盘。`typeText` 和 `pressKey` 只在该窗口位于前台时有效，否则直接报错，不会假装已发送；需要按键时先用 `await app.activateWindow()`，表单尽量点击提交按钮。你正在用同一个 Chrome 的另一个窗口时，`goto` 会让目标窗口短暂成为当前窗口，随后立即切回。首次打开网址时，macOS 会询问是否允许 “DeepSeek Computer Use” 控制 Google Chrome，选择允许；误选后可在“系统设置 → 隐私与安全性 → 自动化”中修改。升级后若提示 helper 版本过旧，重新运行 `dcl cua helper install`。
 - **密码**：`fill` 不填密码，用 [Vault](./vault.md#desktop-apps) 填写。
 
 ### Linux：激活窗口、键盘与密码 {#linux-input}
