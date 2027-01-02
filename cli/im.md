@@ -198,6 +198,8 @@ dcl im voice --voice aiden --speed 1.1 --recognition local   # 全部改回本�
 
 两项可以只开一项。打开在线识别后，**通话中每个人的语音都会发给 DeepSeek**，不只是提问的人，请先征得同意。服务出错时自动改用本机识别和声音（如已安装）。
 
+只有一两个词的回答（地名、人名等）靠上下文才能听准，而在线识别不能参考上下文。装有最准确的本机模型时（`dcl voice-config local --model qwen3-asr-1.7b`，约 1.6 GB），这类短句会在本机结合机器人刚问的问题识别。
+
 #### 语音版构建前提 {#discord-build}
 
 只有自行编译时才需要这些工具。在 DeepSeek Code 源码仓库根目录运行 `cargo build --locked -p deepseek-code-cli --features discord-voice`。除常规 Rust 构建环境外，Opus 还需要：
