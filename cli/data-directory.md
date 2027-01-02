@@ -44,7 +44,7 @@ Linux 上可以显式开启[本地协调](./local-coordination.md)，再用 `dcl
 | `mcp-servers.json`、`mcp-servers.lock` | 应用级 MCP 配置和锁，见 [MCP](./mcp.md) |
 | `mcp/server/` | [远程 MCP](../desktop/guide/remote-mcp.md) 的客户端、设置与授权，不是本机接入的 MCP 列表 |
 | `accounts/` | 多用户服务器的账号库 `users.db` 和各账号的数据根目录，见[账号](../desktop/guide/accounts.md) |
-| `config/` | `config.json` 保存提供商和模型，`settings.json` 保存[用户设置](./settings.md)，`cli.json` 保存 CLI 偏好，`modes.json` 保存[模式](./modes.md)，`backups/` 保存配置备份 |
+| `config/` | `config.json` 保存提供商和模型，`settings.json` 保存[用户设置](./settings.md)，`cli.json` 保存 CLI 偏好，`modes.json` 保存[模式](./modes.md)，`project-overrides.json` 保存[单独设置某个项目](./modes.md#project)的开关，`backups/` 保存配置备份 |
 | `config/` 下的功能文件 | `providers.json`、`keybindings.json`、`tips.json`、`customization.json`、`skill-states.json`、`mcp-states.json`、`agent-models.json`、`remote-control.json`、`github-token.json`、`startup-prompts.json`、`statusline.json`、`composio_config.json`、`orchestrator.toml`、`anthropic-oauth.dat`、`anthropic-oauth.lock`、`scroll-speed` 等 |
 | `data/sessions/<storage_key>/session.db` | 每个会话独立的 SQLite 库，保存消息、工具调用和请求历史。目录名不一定是会话 ID；用 ID [导出](#导出一个会话)即可 |
 | `knowledge/favorites/<标题>.md` | 在终端输入 `/favorite` 收藏的助手回复，每条一个 Markdown 文件；不在 `data/knowledge/` 中 |

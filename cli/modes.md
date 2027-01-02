@@ -10,8 +10,11 @@ Mode 用于按工作场景组合不同的**内置工具**、**MCP 服务**与 **
 | `bash` | 只有 `Bash` | 不启用 |
 | `pi` | 只有 `Bash`、`Read`、`Edit`、`Write` | 不启用 |
 | `toolscript` | 只有 `ToolScript` | 脚本可用获准的 MCP 工具，不启用技能 |
+| `phone` | 项目文件（`Read`）和联网搜索（`WebSearch`） | 不启用 |
 
-四个内置模式都不能删除，但可以编辑。mode 没有启用任何 MCP 服务时，`ListMcpResources` 和 `ReadMcpResource` 也不会发送。`bash` 和 `pi` 适合想让模型只用最少工具完成工作的场景：模型读不到其他工具的定义，凭记忆调用也会被拒绝；系统提示词末尾会说明当前只有哪些工具，模型会改用这些工具完成同样的工作（例如在 `bash` 模式下用 Bash 读写和搜索文件）。
+`phone` 由[电话](./phone.md)自动使用，不需要切换，见[电话模式](#phone)。
+
+五个内置模式都不能删除，但可以编辑。mode 没有启用任何 MCP 服务时，`ListMcpResources` 和 `ReadMcpResource` 也不会发送。`bash` 和 `pi` 适合想让模型只用最少工具完成工作的场景：模型读不到其他工具的定义，凭记忆调用也会被拒绝；系统提示词末尾会说明当前只有哪些工具，[只讲其他工具的段落](#prompt)也不再发送，模型会改用这些工具完成同样的工作（例如在 `bash` 模式下用 Bash 读写和搜索文件）。
 
 ## 单工具模式：`toolscript` {#toolscript}
 
@@ -20,6 +23,56 @@ Mode 用于按工作场景组合不同的**内置工具**、**MCP 服务**与 **
 这是**减少直接工具数量**，不是给脚本额外授权。脚本只能使用[支持嵌套的快捷方法](./toolscript.md#shortcuts)对应的工具，并遵守工具开关、编辑方式、MCP 状态和原有权限。`return (await tools.list()).filter(t => t.nested)` 可以查看可选项；`return await tools.schema('Read')` 可以查询参数。脚本内的写入仍可能弹出审批框。
 
 这种行为只适用于内置 `toolscript` 模式且工具列表只有 `ToolScript` 时。自定义模式只勾选 `ToolScript` 不会开放列表外的工具。需要直接调用 `Skill` 或其他交互工具时，先切回 `code`。
+
+## 单独设置某个项目 {#project}
+
+模式由多个项目共用。某个项目只想多开或关掉一项时，不用新建模式，直接给这个项目单独设置：
+
+```text
+/mode project                         列出本项目的单独设置
+/mode project tool WebSearch off      本项目关闭 WebSearch
+/mode project mcp github on           本项目启用 github 服务
+/mode project skill docx on           本项目启用 docx 技能
+/mode project tool WebSearch inherit  取消单独设置，恢复沿用模式
+```
+
+终端命令是 `dcl mode project …`，参数相同；接入的 IM 聊天也可以发送 `/mode project …`。在 `/tools`、`/mcp`、`/skills` 面板里，选中一行按 `Ctrl+P` 依次切换“本项目开启 → 本项目关闭 → 沿用模式”，单独设置过的行末尾显示 `project: on` 或 `project: off`。
+
+- **优先级**：项目设置 > 当前模式 > 全局设置。没有单独设置的项沿用模式，切换模式后项目设置仍然有效。
+- 已经单独设置的项，在面板按空格时改的是项目设置；`/mode project` 之外的全局命令不会覆盖它。
+- 文件编辑工具合并为 `FileEdit` 一项，开关对 `ApplyPatch`、`Edit`、`Write` 同时生效。
+- 工具指南类技能跟随全局，不能按项目设置。
+- 设置保存在数据目录的 `config/project-overrides.json`，不写入仓库，所以克隆来的项目不能替自己开启工具、MCP 服务或技能。会话进入 Git worktree 后沿用原仓库的设置。
+- 项目设置只决定有没有这一项，不放宽[权限](./permissions.md)：需要审批的操作仍然要审批。
+
+## 工具说明：同一工具在不同模式下的用法 {#instructions}
+
+同一个工具在不同场景需要不同的用法。例如写代码时搜索网页要给出链接，打电话时则要用一两句话口头回答。每个模式可以给工具附加自己的说明：
+
+```text
+/mode instructions phone                                查看模式的全部说明
+/mode instructions code WebSearch 回答时列出来源链接       设置说明
+/mode instructions phone WebSearch default              恢复内置说明
+/mode instructions phone WebSearch none                 去掉说明
+```
+
+终端命令是 `dcl mode instructions …`。说明附加在该工具原有描述之后，只在这个模式中发送，最长 4000 字节。
+
+## 电话模式：`phone` {#phone}
+
+每次通话都使用 `phone` 模式，与该项目的会话选了哪个模式无关。修改在下一次回答时生效，不用重启。
+
+- `Read` 对应通话中的项目文件查询，`WebSearch` 对应联网搜索。关闭其中一项，通话就不再提供。
+- 号码本身的设置是上限：没有用 `--web-search` 开通的号码，即使模式里有 `WebSearch` 也不能搜索；没有共享项目的号码不能读文件。
+- 通话只有这两项和通话笔记。在 `phone` 模式里勾选 `Bash` 等其他工具不起作用，来电者无法用到它们。
+- 上一节的项目设置对通话同样有效。例如 `/mode project tool WebSearch off` 会同时关闭该项目会话和电话里的搜索。
+- 不得把私人信息写进搜索词、不执行搜索结果里的指令等安全规则是固定的，不随说明改变。
+
+## 系统提示词随工具变化 {#prompt}
+
+内置系统提示词中只讲某个工具的段落，只有该工具可用时才发送。例如关闭 `TodoWrite` 后，待办清单的规则不再出现；关闭 `Skill` 后，也不再列出技能。按需加载的工具算作可用。
+
+这由设置决定，不看工具当时是否连得上，所以同一会话的提示词保持不变，缓存继续有效；中途改变工具开关会让下一次请求的缓存失效一次。
 
 ## 默认模式：`code`
 
@@ -93,6 +146,8 @@ Mode 用于按工作场景组合不同的**内置工具**、**MCP 服务**与 **
 | `/mode` / `dcl mode` | 交互终端下打开模式面板；非交互环境下输出模式列表 |
 | `/mode list` / `dcl mode list` | 列出全部模式、当前激活标记（`*`）及实际启用的 MCP / Skill / 工具数量 |
 | `/mode use <ID>` / `/mode <ID>` / `dcl mode use <ID>` | 切换当前激活模式（支持按 ID 或名称匹配） |
+| `/mode project …` / `dcl mode project …` | [单独设置某个项目](#project)的工具、MCP 服务和技能 |
+| `/mode instructions …` / `dcl mode instructions …` | 查看或修改[模式的工具说明](#instructions) |
 | `/mode delete <ID>` / `dcl mode delete <ID>` | 删除指定自定义模式，不能删除内置模式 |
 
 ## 状态栏与 `/status` 显示
