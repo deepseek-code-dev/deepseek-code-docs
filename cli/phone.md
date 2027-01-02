@@ -2,7 +2,7 @@
 
 用 `dcl phone` 把一个电话号码接到一个项目。来电由 AI 接听，也可以让它拨出。同一号码的来电和去电共用一个会话，AI 能接着上次聊，你也能随时回看。
 
-语音识别（Qwen3-ASR）和语音合成（Qwen3-TTS）都在本机 CPU 上运行，声音不会发给模型平台；识别出的**文字**会发给你配置的聊天模型。
+语音识别（Qwen3-ASR）和语音合成（Qwen3-TTS）默认都在本机 CPU 上运行，声音不会发给模型平台（可按线路[改用在线语音](#online-speech)）；识别出的**文字**会发给你配置的聊天模型。
 
 ::: warning 开始前确认
 - 只支持 Linux x86-64（glibc 2.34 以上，CPU 支持 AVX2、FMA 和 F16C），需要约 1.9 GB 磁盘和 2 GB 以上空闲内存。
@@ -123,6 +123,23 @@ AI 会把称呼、偏好、约定、待办等记到该会话自己的一份笔�
 
 通话使用内置的[电话模式](./modes.md#phone)，可以在那里调整搜索和项目查询的用法，或临时关闭它们，不用重新添加线路。
 
+## 改用在线语音 {#online-speech}
+
+DeepSeek 和 OpenAI 的声音比本机的更自然，识别也不占用本机算力。默认关闭，按线路打开，不用重新添加线路，也不用再输密码：
+
+```bash
+dcl phone voice +12025550100                                       # 查看
+dcl phone voice +12025550100 --voice marin --recognition openai    # OpenAI
+dcl phone voice +12025550100 --voice stella --recognition deepseek # DeepSeek
+dcl phone voice +12025550100 --voice serena --recognition local    # 改回本机
+```
+
+- 声音和识别可以只改一项。可选的声音见 `dcl phone voice --help`。
+- 需要在 [`/provider`](./providers.md) 中配置 `api.deepseek.com` 或 `api.openai.com` 的 API 密钥，按量计费。
+- 打开在线识别后，**对方说的话会以音频发给所选的公司**，开场说明会告诉对方发给谁。使用在线声音时，AI 说的文字会发给该公司。
+- 仍需先运行 `dcl phone setup`：停顿由本机判断，在线服务出错时也改用本机识别和声音。
+- 修改几秒内生效，正在进行的通话会结束。
+
 ## 让它了解项目 {#project}
 
 在 Linux 上，只接受获准号码或只用于拨出的线路，**默认允许** AI 在通话中只读地列出、搜索和读取项目文件。它不能运行命令或修改项目，即使监听程序用了 `--yolo`。
@@ -148,7 +165,7 @@ dcl phone add … --media-network 192.0.2.0/24 --media-network 198.51.100.7/32
 
 ## 修改、删除和排错
 
-更改设置时先运行 `dcl phone remove 号码`，再用完整参数重新添加。删除正在通话的线路会结束通话，已有会话保留。
+声音和识别用 [`dcl phone voice`](#online-speech) 修改。更改其他设置时先运行 `dcl phone remove 号码`，再用完整参数重新添加。删除正在通话的线路会结束通话，已有会话保留。
 
 - **未注册**：核对服务器、登录名、密码、端口和传输方式，再看监听程序的输出。
 - **`media address not allowed; see --media-network`**：线路商的语音地址不在允许范围内，查它的媒体网段后重新添加线路。

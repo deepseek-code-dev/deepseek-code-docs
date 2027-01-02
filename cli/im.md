@@ -188,7 +188,7 @@ dcl im voice --speed 1.2      # 语速 0.8–1.5，默认 1.1
 
 #### 使用 DeepSeek 或 OpenAI 语音服务 {#discord-deepseek-speech}
 
-在线服务的声音比本机声音更自然。需要在 [`/provider`](./providers.md) 中配置对应平台的 API 密钥（`api.deepseek.com` 或 `api.openai.com`），按量计费。价格见 DeepSeek 的[语音合成](https://api-docs.deepseek.com/guides/tts)、[语音识别](https://api-docs.deepseek.com/guides/asr)文档和 [OpenAI 价格](https://developers.openai.com/api/docs/pricing)。ChatGPT 订阅不能代替 OpenAI API 密钥。
+在线服务的声音比本机声音更自然。需要在 [`/provider`](./providers.md) 中配置对应平台的 API 密钥（`api.deepseek.com` 或 `api.openai.com`），按量计费。价格见 DeepSeek 的[语音合成](https://api-docs.deepseek.com/guides/tts)、[语音识别](https://api-docs.deepseek.com/guides/asr)文档和 [OpenAI 价格](https://developers.openai.com/api/docs/pricing)。ChatGPT 订阅不能代替 OpenAI API 密钥。只需保存密钥，不用挑选语音模型：`/provider` 里选中 `gpt-transcribe` 这类语音模型时只检查连接并保存，不会加入聊天模型列表。
 
 ```bash
 # DeepSeek：女声 stella，男声 tide
