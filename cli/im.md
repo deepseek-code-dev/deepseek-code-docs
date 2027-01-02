@@ -160,13 +160,13 @@ dcl voice --file speech.wav
 3. 等父文字频道公开提示「正在录音和转写」、文件仅保存在本机及停止方法，再说一段话。公告失败会退出，不录音。除了[回答点名的提问](#discord-ask)，机器人只听不说。线程里约每两秒更新一次按说话人区分的文字，停顿后定稿。
 4. 在同一线程或父频道发 `@机器人 leave` 停止。所有真人离开、连接超时或达到默认每通 60 分钟或 512 MiB 的上限时也会停止。机器人不会跟随换房或在重启后自动重入。
 
-通话用本机模型识别，不上传音频到转写服务。**线程文字对有权限的 Discord 成员可见，白名单不限制阅读。** 通话中在同一线程向机器人提问时，还没交给过模型的定稿会随问题交给会话模型；通话结束后在同一线程说“总结”也可以。会话模型可能是远程模型。发言本身不作为指令。
+通话默认用本机模型识别，不上传音频；改用[DeepSeek 语音服务](#discord-deepseek-speech)后，所有人的语音会发给 DeepSeek，入会公告会说明。**线程文字对有权限的 Discord 成员可见，白名单不限制阅读。** 通话中在同一线程向机器人提问时，还没交给过模型的定稿会随问题交给会话模型；通话结束后在同一线程说“总结”也可以。会话模型可能是远程模型。发言本身不作为指令。
 
 每次通话保存在 `<数据目录>/data/sessions/<storage_key>/calls/<通话编号>/`，包括各轨 `track-*.wav` 和带时间、说话人、定稿及缺口的 `transcript.jsonl`。停止后删除该通话子目录即可清除本地文件，Discord 消息和问答历史须另行清理。
 
 #### 在通话中出声提问 {#discord-ask}
 
-在运行监听的电脑上执行一次 `dcl phone setup`，安装本机语音（目前仅支持 Linux x64）。之后名单内的用户可以在通话中直接问机器人，它会出声回答，转写照常进行：
+在运行监听的电脑上执行一次 `dcl phone setup`，安装本机语音（目前仅支持 Linux x64）；也可以改用 [DeepSeek 的声音](#discord-deepseek-speech)，不需要安装。之后名单内的用户可以在通话中直接问机器人，它会出声回答，转写照常进行：
 
 - **直接对话**：在通话线程或发起频道发送 `@机器人 start_chat`。之后你在通话中说的每句话它都会回答，不用叫名字；发送 `@机器人 stop_chat` 结束。只对发送命令的人生效，其他人的话照常只转写。还没入会时，`start_chat` 会先加入通话。
 - **不用 `start_chat` 时要点名**：“助手，刚才定了哪天？”、“Hey assistant, what did we decide?”，或“几点了，助手？”。也可以先说“助手”，停一下再问。没有点名的话只转写，不回答。
@@ -185,6 +185,18 @@ dcl im voice --speed 1.2      # 语速 0.8–1.5，默认 1.1
 ```
 
 修改从下一次 `join` 起生效。机器人提示不能说话时，检查它在语音频道的 **Speak** 权限，以及是否被服务器静音。
+
+#### 使用 DeepSeek 语音服务 {#discord-deepseek-speech}
+
+DeepSeek 的声音比本机声音更自然，识别也不占用本机算力。需要已配置 `api.deepseek.com` 的 API 密钥，按量计费，价格见官方的[语音合成](https://api-docs.deepseek.com/guides/tts)和[语音识别](https://api-docs.deepseek.com/guides/asr)文档。
+
+```bash
+dcl im voice --voice stella --speed 1   # 女声；男声用 tide。--speed 1 为原速
+dcl im voice --recognition deepseek     # 通话语音发给 DeepSeek 识别
+dcl im voice --voice aiden --speed 1.1 --recognition local   # 全部改回本机
+```
+
+两项可以只开一项。打开在线识别后，**通话中每个人的语音都会发给 DeepSeek**，不只是提问的人，请先征得同意。服务出错时自动改用本机识别和声音（如已安装）。
 
 #### 语音版构建前提 {#discord-build}
 
