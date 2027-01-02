@@ -142,8 +142,8 @@ dcl im allow discord
 要用语音，先用 `dcl services voice` 查看本机设置。以下命令会更改共享的[语音配置](./voice.md)，请先确认可以切换。用一段已有的短语音验证，文件须为 16 位整数 PCM WAV，不需要麦克风：
 
 ```bash
-# 通话记录更准确，约 925 MB；内存不足 4 GB 时改用 --model tinyasr
-dcl voice-config local --model qwen3-asr --language auto
+# 通话记录最准确，约 1.6 GB；电脑较慢时用 qwen3-asr（925 MB），内存不足 4 GB 时用 tinyasr
+dcl voice-config local --model qwen3-asr-1.7b --language auto
 dcl voice --file speech.wav
 ```
 
@@ -168,7 +168,8 @@ dcl voice --file speech.wav
 
 在运行监听的电脑上执行一次 `dcl phone setup`，安装本机语音（目前仅支持 Linux x64）。之后名单内的用户可以在通话中直接问机器人，它会出声回答，转写照常进行：
 
-- **每次都要点名**：“助手，刚才定了哪天？”、“Hey assistant, what did we decide?”，或“几点了，助手？”。也可以先说“助手”，停一下再问。没有点名的话只转写，不回答。
+- **直接对话**：在通话线程或发起频道发送 `@机器人 start_chat`。之后你在通话中说的每句话它都会回答，不用叫名字；发送 `@机器人 stop_chat` 结束。只对发送命令的人生效，其他人的话照常只转写。还没入会时，`start_chat` 会先加入通话。
+- **不用 `start_chat` 时要点名**：“助手，刚才定了哪天？”、“Hey assistant, what did we decide?”，或“几点了，助手？”。也可以先说“助手”，停一下再问。没有点名的话只转写，不回答。
 - **只回答名单内的人**。每个问题都按 Discord 账号核对 `dcl im allow discord` 的名单，其他人点名也不会触发。
 - **打断**：说“停”或 “stop”。再点名问新问题会替换正在说的回答。
 - 回答能查阅会话所在的项目和搜索网页，不能修改文件或执行命令。频道里所有人都听得到，不要问不该公开的内容。文字也会出现在线程中。

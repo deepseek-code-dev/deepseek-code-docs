@@ -13,7 +13,7 @@ dcl voice-config local
 dcl voice --push-to-talk
 ```
 
-1. 首次配置本地识别时，默认下载并校验 TinyASR（约 75 MB）。省略 `--model` 会沿用已有的本地模型。要用 Whisper Small（约 190 MB），运行 `dcl voice-config local --model whisper`。要更准确，尤其是带口音的英文或通话记录，运行 `dcl voice-config local --model qwen3-asr`，下载约 925 MB，运行时约占 1.5 GB 内存。安装成功后由本机 CPU 转写，不需要 API 密钥，也不需要保持联网。
+1. 首次配置本地识别时，默认下载并校验 TinyASR（约 75 MB）。省略 `--model` 会沿用已有的本地模型。要用 Whisper Small（约 190 MB），运行 `dcl voice-config local --model whisper`。要更准确，尤其是带口音的英文或通话记录，运行 `dcl voice-config local --model qwen3-asr`，下载约 925 MB，运行时约占 1.5 GB 内存。口音重或短句多时，用 `--model qwen3-asr-1.7b` 更准，下载约 1.6 GB，运行时约占 2.5 GB 内存。安装成功后由本机 CPU 转写，不需要 API 密钥，也不需要保持联网。
 2. 看到 `Press Enter to record` 后按 `Enter`，说一句话，再按一次 `Enter` 停止并转写。**不用按住按键**。录音中按 `Ctrl+C` 可取消。
 3. 默认在终端输出含 `text` 字段的结果，不发给聊天模型。要把识别结果当作一条指令发送，才加 `--send`，例如 `dcl voice --push-to-talk --send`。这会直接发送文字，可能调用工具；想先校对时不要加这个参数。
 
