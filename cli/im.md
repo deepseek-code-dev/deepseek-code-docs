@@ -179,6 +179,9 @@ dcl im voice                  # 查看当前设置
 dcl im voice --name Hana      # 改用自己的称呼，可重复
 dcl im voice --default-name   # 恢复“assistant / 助手”
 dcl im voice --off            # 只转写，不出声；--on 重新打开
+dcl im voice --model 平台::模型  # 语音回答专用的模型；--session-model 恢复为会话模型
+dcl im voice --voice serena   # 换声音，默认 aiden
+dcl im voice --speed 1.2      # 语速 0.8–1.5，默认 1.1
 ```
 
 修改从下一次 `join` 起生效。机器人提示不能说话时，检查它在语音频道的 **Speak** 权限，以及是否被服务器静音。
