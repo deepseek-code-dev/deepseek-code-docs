@@ -125,7 +125,7 @@ Windows 可将路径换为 `"D:\projects\demo"`。`--workspace` 把指定的已�
 1. 在 Discord 选 **Add a Server → Create My Own → For me and my friends**，阅读并同意社区准则后创建测试服务器，不发邀请。可以使用默认的文字频道和普通语音频道。在文字频道顶部选 **Threads → Create Thread**，填写线程名，不勾选 **Private Thread**，发一条无敏感内容的消息完成创建。公开线程对能访问父频道的成员可见。
 2. 在 [Discord Developer Portal](https://discord.com/developers/applications) 点击 **New Application**，填写应用名，阅读并同意开发者服务条款和开发者政策后创建。新应用已有 **Bot** 页面。保持 **Interactions Endpoint URL** 为空，让按钮事件也走 Gateway。
 3. 在 **Installation → Install Link** 选 **None** 并保存，再到 **Bot** 关闭 **Public Bot**。在 **Privileged Gateway Intents** 开启 **Message Content Intent** 并保存。语音版自动请求普通的 `GUILD_VOICE_STATES`，无需开启成员或在线状态特权 Intent。
-4. 在 **OAuth2 → URL Generator** 的 **Scopes** 只选 `bot`。文字需要 **View Channels**、**Send Messages**、**Send Messages in Threads**、**Attach Files**、**Read Message History**（`274878008320`）。语音再加 **Connect** 和 **Create Public Threads**（共 `309238795264`），后者让机器人在 `join` 时自动建线程。不要选 Administrator 或 Speak。
+4. 在 **OAuth2 → URL Generator** 的 **Scopes** 只选 `bot`。文字需要 **View Channels**、**Send Messages**、**Send Messages in Threads**、**Attach Files**、**Read Message History**（`274878008320`）。语音再加 **Connect**、**Speak** 和 **Create Public Threads**（共 `309240892416`）：Speak 用于[出声回答](#discord-ask)，Create Public Threads 让机器人在 `join` 时自动建线程。不要选 Administrator。
 5. 用应用所有者账号打开生成的链接，选刚建的服务器，核对权限后点 **Authorize**。创建应用和授权时都可能要求本人完成人机验证。机器人不能通过 `discord.gg` 邀请链接加入。把这种链接或 `/invite` 发给机器人，它会回复添加链接；添加者需要目标服务器的 **Manage Server** 权限，关闭 **Public Bot** 时只有应用所有者能添加。看到成功提示后，在服务器成员列表确认机器人带有 **APP** 标记。登录监听前显示离线是正常的。检查频道权限有没有覆盖角色权限：机器人要能在父频道发公告、在线程发消息，并能连接语音频道。
 
 #### 先限制发送者，再登录
@@ -157,12 +157,30 @@ dcl voice --file speech.wav
 
 1. 先征得所有参与者同意，确认大家都能看到父频道公告和线程文字。白名单用户本人进入语音频道，机器人不会自动加入。
 2. 在同一服务器的文字频道或线程发送 `@机器人 join`，不要附带频道名。在频道里发送时，机器人会在这条消息下新建线程，并沿用该频道当前的会话；要带上已有会话，先在频道发 `@机器人 /resume <会话ID>`。机器人只加入发起人当前所在的语音频道，不接受私信或口头入会指令。
-3. 等父文字频道公开提示「正在录音和转写」、文件仅保存在本机及停止方法，再说一段话。公告失败会退出，不录音。机器人只听不说，线程里约每两秒更新一次按说话人区分的文字，停顿后定稿。
+3. 等父文字频道公开提示「正在录音和转写」、文件仅保存在本机及停止方法，再说一段话。公告失败会退出，不录音。除了[回答点名的提问](#discord-ask)，机器人只听不说。线程里约每两秒更新一次按说话人区分的文字，停顿后定稿。
 4. 在同一线程或父频道发 `@机器人 leave` 停止。所有真人离开、连接超时或达到默认每通 60 分钟或 512 MiB 的上限时也会停止。机器人不会跟随换房或在重启后自动重入。
 
 通话用本机模型识别，不上传音频到转写服务。**线程文字对有权限的 Discord 成员可见，白名单不限制阅读。** 通话中在同一线程向机器人提问时，还没交给过模型的定稿会随问题交给会话模型；通话结束后在同一线程说“总结”也可以。会话模型可能是远程模型。发言本身不作为指令。
 
 每次通话保存在 `<数据目录>/data/sessions/<storage_key>/calls/<通话编号>/`，包括各轨 `track-*.wav` 和带时间、说话人、定稿及缺口的 `transcript.jsonl`。停止后删除该通话子目录即可清除本地文件，Discord 消息和问答历史须另行清理。
+
+#### 在通话中出声提问 {#discord-ask}
+
+在运行监听的电脑上执行一次 `dcl phone setup`，安装本机语音（目前仅支持 Linux x64）。之后名单内的用户可以在通话中直接问机器人，它会出声回答，转写照常进行：
+
+- **每次都要点名**：“助手，刚才定了哪天？”、“Hey assistant, what did we decide?”，或“几点了，助手？”。也可以先说“助手”，停一下再问。没有点名的话只转写，不回答。
+- **只回答名单内的人**。每个问题都按 Discord 账号核对 `dcl im allow discord` 的名单，其他人点名也不会触发。
+- **打断**：说“停”或 “stop”。再点名问新问题会替换正在说的回答。
+- 回答能查阅会话所在的项目和搜索网页，不能修改文件或执行命令。频道里所有人都听得到，不要问不该公开的内容。文字也会出现在线程中。
+
+```bash
+dcl im voice                  # 查看当前设置
+dcl im voice --name Hana      # 改用自己的称呼，可重复
+dcl im voice --default-name   # 恢复“assistant / 助手”
+dcl im voice --off            # 只转写，不出声；--on 重新打开
+```
+
+修改从下一次 `join` 起生效。机器人提示不能说话时，检查它在语音频道的 **Speak** 权限，以及是否被服务器静音。
 
 #### 语音版构建前提 {#discord-build}
 
